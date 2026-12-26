@@ -40,6 +40,7 @@
             <a href="/Customer/Plans.aspx">Gói dịch vụ</a>
             <a href="/Compare.aspx">So sánh gói</a>
             <a href="/Status.aspx">Trạng thái</a>
+            <a href="/Guide.aspx">Hướng dẫn</a>
             <a href="/Help.aspx">Trợ giúp</a>
             <asp:PlaceHolder ID="phCustomer" runat="server" Visible="false">
                 <a href="/Customer/MyMachines.aspx">Máy của tôi</a>
@@ -47,11 +48,15 @@
                 <a href="/Customer/Invoices.aspx">Hóa đơn</a>
                 <a href="/Customer/Notifications.aspx">Thông báo</a>
                 <a href="/Customer/ApiKeys.aspx">API Key</a>
+                <a href="/Customer/Snapshots.aspx">Snapshot</a>
+                <a href="/Customer/Marketplace.aspx">Ứng dụng</a>
+                <a href="/Customer/Referral.aspx">Giới thiệu</a>
                 <a href="/Customer/Profile.aspx">Hồ sơ</a>
                 <a href="/Customer/Support.aspx">Hỗ trợ</a>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
                 <a href="/Admin/Dashboard.aspx">Quản trị</a>
+                <a href="/Admin/Monitoring.aspx">Giám sát</a>
                 <a href="/Admin/ExportCsv.aspx">Xuất CSV</a>
                 <a href="/Admin/AuditLogs.aspx">Nhật ký</a>
             </asp:PlaceHolder>

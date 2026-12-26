@@ -13,6 +13,7 @@ GO
 USE CloudCampus;
 GO
 
+IF OBJECT_ID('Snapshots') IS NOT NULL DROP TABLE Snapshots;
 IF OBJECT_ID('ApiKeys') IS NOT NULL DROP TABLE ApiKeys;
 IF OBJECT_ID('AuditLogs') IS NOT NULL DROP TABLE AuditLogs;
 IF OBJECT_ID('UsageLogs') IS NOT NULL DROP TABLE UsageLogs;
@@ -43,7 +44,9 @@ CREATE TABLE Users (
     FailedLoginCount INT NOT NULL DEFAULT 0,
     LockedUntil DATETIME NULL,
     IsActive BIT NOT NULL DEFAULT 1,
-    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    /* Người giới thiệu (mã ?ref= khi đăng ký); NULL nếu đăng ký trực tiếp. */
+    ReferredByUserId INT NULL REFERENCES Users(UserId)
 );
 
 /* API key của khách hàng: chỉ lưu SHA-256 hex của key gốc (KeyHash),
@@ -111,6 +114,17 @@ CREATE TABLE VirtualMachines (
     StartAt DATETIME NOT NULL DEFAULT GETDATE(),
     ExpireAt DATETIME NOT NULL
 );
+
+/* Ảnh chụp trạng thái máy ảo (mô phỏng): chỉ ghi siêu dữ liệu,
+   không sao lưu đĩa thật. Xóa máy/hủy máy không tự xóa snapshot. */
+CREATE TABLE Snapshots (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
+    Name NVARCHAR(100) NOT NULL,
+    SizeGB DECIMAL(10,2) NOT NULL CHECK (SizeGB > 0),
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
 
 CREATE TABLE Transactions (
     TransactionId INT IDENTITY(1,1) PRIMARY KEY,

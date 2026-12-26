@@ -16,13 +16,18 @@ CloudCampus/
 │   ├── PasswordHasher.cs      PBKDF2 + salt, so sánh hằng thời gian
 │   ├── AuthHelper.cs          Session + phân quyền server-side + AuditLog
 │   ├── WalletService.cs       Ví, giao dịch, mã giảm giá (transaction + khóa dòng)
-│   └── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
-├── Account/    Login, Register (khóa 15 phút sau 5 lần sai), ChangePassword
+│   ├── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
+│   └── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
+├── Account/    Login, Register (khóa 15 phút sau 5 lần sai, nhận ?ref= giới thiệu),
+│               ChangePassword
 ├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Console (mô phỏng),
-│               Wallet, Invoices, Notifications, ApiKeys, Profile, Support
-├── Admin/      Dashboard (biểu đồ doanh thu CSS), Plans/Nodes/Coupons (sửa trực tiếp
-│               trên GridView), Users, Reports, ExportCsv, AuditLogs
-├── Status.aspx Trạng thái node công khai (uptime mô phỏng), Compare, Help, Error
+│               Snapshots (mô phỏng), Marketplace (ứng dụng một chạm, mô phỏng),
+│               Referral, Wallet, Invoices, Notifications, ApiKeys, Profile, Support
+├── Admin/      Dashboard (biểu đồ doanh thu CSS), Monitoring (giám sát node/cảnh báo),
+│               Plans/Nodes/Coupons (sửa trực tiếp trên GridView), Users, Reports,
+│               ExportCsv, AuditLogs
+├── Guide.aspx  Hướng dẫn RDP/SSH/NAS/nạp ví công khai; Status.aspx trạng thái node
+│               công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
 ├── Database/   CloudCampus.sql (tạo DB + seed)
 ├── Scripts/    TaoHashMatKhau.ps1
@@ -31,7 +36,7 @@ CloudCampus/
 ```
 
 Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
-Transactions, Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`
+Snapshots, Transactions, Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`
 — khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
 số dư không âm, trạng thái máy/ticket theo danh sách).
 
@@ -55,6 +60,21 @@ số dư không âm, trạng thái máy/ticket theo danh sách).
        LastUsedAt DATETIME NULL
    );
    CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
+   ```
+
+   Và migration cho snapshot + giới thiệu bạn bè:
+
+   ```sql
+   ALTER TABLE Users ADD ReferredByUserId INT NULL REFERENCES Users(UserId);
+
+   CREATE TABLE Snapshots (
+       Id INT IDENTITY(1,1) PRIMARY KEY,
+       VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
+       Name NVARCHAR(100) NOT NULL,
+       SizeGB DECIMAL(10,2) NOT NULL CHECK (SizeGB > 0),
+       CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+   );
+   CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
    ```
 2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
    (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
@@ -100,6 +120,21 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
   node và tổng máy đang chạy; uptime là mô phỏng, ghi rõ trên trang.
 - **Giao diện sáng/tối**: nút chuyển theme trên header, lưu lựa chọn ở
   `localStorage` khóa `cloudcampus-theme`, không dùng CDN.
+- **Snapshot**: mỗi máy tối đa 10 ảnh chụp mô phỏng (chỉ ghi siêu dữ liệu
+  tên/dung lượng ước lượng, không sao lưu đĩa thật); tạo/xóa đều kiểm tra
+  quyền sở hữu máy ở server và ghi audit log.
+- **Marketplace một chạm**: WordPress/JupyterLab/Ollama/n8n/MySQL/Redis theo
+  danh mục whitelist trong code; cài mô phỏng lên máy đang chạy của chính
+  mình, ghi `UsageLogs` + `AuditLogs` làm lịch sử cài đặt.
+- **Giới thiệu bạn bè**: mã `CC-000123-45` suy ra từ UserId kèm số kiểm tra,
+  link đăng ký `?ref=MÃ`; đăng ký kiểm tra lại người giới thiệu tồn tại/đang
+  hoạt động rồi lưu `Users.ReferredByUserId`. Trang thống kê che email người
+  được giới thiệu; thưởng 20.000 đ/người chỉ là con số mô phỏng, chưa cộng ví.
+- **Giám sát Admin**: mức dùng CPU/RAM/SSD/GPU từng node, máy đang chạy và
+  cảnh báo node tạm ngưng/tài nguyên từ 85%/máy tạm ngưng/sắp hết hạn 7 ngày.
+- **Hướng dẫn công khai** (`Guide.aspx`): kết nối RDP cho Windows, SSH cho
+  Linux, NAS bền vững (ổ Z: / `/mnt/nas`), nạp ví/gia hạn và cảnh báo
+  hủy máy mất dữ liệu vĩnh viễn.
 
 ## Bảo mật (phần trình bày với thầy)
 
@@ -138,7 +173,8 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 ## Giới hạn đã biết
 
 - Cấp máy và nạp tiền là **mô phỏng** (không tạo VM thật, không cổng thanh toán).
-  Console và uptime trên trang trạng thái cũng là mô phỏng, không kết nối máy thật.
+  Console, snapshot, cài ứng dụng Marketplace, thưởng giới thiệu và uptime trên
+  trang trạng thái cũng là mô phỏng, không kết nối máy thật.
   API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
 - Chưa có quên mật khẩu; biểu đồ doanh thu tính từ Transactions âm (thuê/gia hạn), chưa trừ hoàn tiền.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).
