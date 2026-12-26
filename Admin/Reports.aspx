@@ -1,7 +1,7 @@
 <%@ Page Title="Báo cáo" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Reports.aspx.cs" Inherits="CloudCampus.AdminReports" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Báo cáo - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx" class="active">Báo cáo</a></nav>
+<nav class="subnav"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx" class="active">Báo cáo</a><a href="AuditLogs.aspx">Nhật ký</a></nav>
 <div class="page-head"><h2>Báo cáo</h2>
 <p>Doanh thu theo tháng, gói được thuê nhiều nhất và tỉ lệ sử dụng node.</p></div>
 <h3>Doanh thu theo tháng</h3>

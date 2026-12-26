@@ -36,6 +36,8 @@ số dư không âm, trạng thái máy/ticket theo danh sách).
 
 1. Cài SQL Server (Express/LocalDB) và SSMS. Mở `Database/CloudCampus.sql`,
    chạy toàn bộ — script tự tạo database `CloudCampus` và dữ liệu mẫu.
+   Nếu database đã tạo từ bản cũ và muốn giữ dữ liệu, chỉ cần chạy thêm:
+   `ALTER TABLE Users ADD Phone NVARCHAR(20) NULL;` (cột số điện thoại cho trang Hồ sơ).
 2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
    (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
    file `.sln`/`.csproj` hay `.designer.cs`).
