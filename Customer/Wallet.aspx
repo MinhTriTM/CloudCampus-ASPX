@@ -9,6 +9,14 @@
 <p class="kpi-note">Thuê/gia hạn trừ trực tiếp vào ví, hủy máy hoàn phần chưa dùng.</p>
 </div>
 <div class="card form-card"><h3>Nạp tiền mô phỏng</h3>
+<p class="muted">Nạp nhanh theo mệnh giá (mô phỏng):</p>
+<div class="denom-row">
+<asp:Button ID="btnDenom50k" runat="server" Text="50.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="50000" OnCommand="btnDenom_Command" />
+<asp:Button ID="btnDenom100k" runat="server" Text="100.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="100000" OnCommand="btnDenom_Command" />
+<asp:Button ID="btnDenom200k" runat="server" Text="200.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="200000" OnCommand="btnDenom_Command" />
+<asp:Button ID="btnDenom500k" runat="server" Text="500.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="500000" OnCommand="btnDenom_Command" />
+<asp:Button ID="btnDenom1tr" runat="server" Text="1.000.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="1000000" OnCommand="btnDenom_Command" />
+</div>
 <label>Số tiền nạp (VNĐ)</label>
 <asp:TextBox ID="txtAmount" runat="server" TextMode="Number" />
 <asp:Button ID="btnDeposit" runat="server" Text="Nạp tiền" CssClass="btn" OnClick="btnDeposit_Click" /></div>

@@ -14,7 +14,7 @@ namespace CloudCampus
             {
                 // Bảng giá lấy trực tiếp từ CSDL (gói đang bật), nhóm theo loại.
                 rptPlans.DataSource = DataAccess.Query(
-                    "SELECT * FROM Plans WHERE IsActive=1 ORDER BY Category, PricePerMonth");
+                    "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE IsActive=1 ORDER BY Category, PricePerMonth");
                 rptPlans.DataBind();
             }
             catch (Exception)
@@ -24,6 +24,9 @@ namespace CloudCampus
                 lblMsg.Visible = true;
             }
         }
+
+        protected string SlotBadge(object item) { return PlanPricing.SlotBadge(item); }
+        protected string TermPrices(object item) { return PlanPricing.TermPricesText(item); }
 
         // Dòng thông số gọn theo loại gói, bỏ thành phần bằng 0.
         protected string SpecText(object dataItem)

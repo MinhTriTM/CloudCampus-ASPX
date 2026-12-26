@@ -38,6 +38,11 @@ kiểm tra nhanh tình trạng máy.</p>
 <div class="console-commands">
 <asp:Literal ID="litCommands" runat="server" />
 </div></div>
+<div class="warn-box"><strong>⚠ Lưu ý vận hành:</strong>
+Máy được <strong>tự động gia hạn trừ vào ví</strong> khi tới hạn cho tới khi bạn hủy/xóa máy;
+hãy giữ đủ số dư hoặc hủy máy nếu không còn dùng.
+<strong>Hủy/xóa máy là mất dữ liệu vĩnh viễn</strong> — hãy sao lưu dữ liệu quan trọng
+trước khi hủy, thao tác này không khôi phục được.</div>
 <div class="card"><h3>Thao tác</h3>
 <asp:Button ID="btnStart" runat="server" Text="Bật máy" CssClass="btn secondary" OnClick="btnStart_Click" />
 <asp:Button ID="btnStop" runat="server" Text="Tắt máy" CssClass="btn secondary" OnClick="btnStop_Click" />

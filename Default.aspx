@@ -34,11 +34,13 @@
             <div class="card plan-card<%# Container.ItemIndex == 1 ? " featured" : "" %>"
                  data-cat="<%# HttpUtility.HtmlEncode(Eval("Category")) %>">
                 <%# Container.ItemIndex == 1 ? "<span class=\"flag\">Phổ biến</span>" : "" %>
+                <%# SlotBadge(Container.DataItem) %>
                 <span class="badge cat"><%# HttpUtility.HtmlEncode(Eval("Category")) %></span>
                 <h3><%# HttpUtility.HtmlEncode(Eval("Name")) %></h3>
                 <p><%# HttpUtility.HtmlEncode(Eval("Description")) %></p>
                 <p class="spec"><%# SpecText(Container.DataItem) %></p>
                 <p class="price"><%# PriceText(Container.DataItem) %></p>
+                <p class="term-prices"><%# TermPrices(Container.DataItem) %></p>
                 <a class="btn" href="/Customer/Plans.aspx">Chọn gói này</a>
             </div>
         </ItemTemplate></asp:Repeater>

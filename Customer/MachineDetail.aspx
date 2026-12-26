@@ -27,6 +27,11 @@ RAM: <asp:Label ID="lblUsageRam" runat="server" /><br />
 Băng thông: <asp:Label ID="lblBandwidth" runat="server" /><br />
 Ghi nhận: <asp:Label ID="lblUsageAt" runat="server" /></p></div>
 </div>
+<div class="warn-box"><strong>⚠ Lưu ý vận hành:</strong>
+Máy được <strong>tự động gia hạn trừ vào ví</strong> khi tới hạn cho tới khi bạn hủy/xóa máy;
+hãy giữ đủ số dư hoặc hủy máy nếu không còn dùng.
+<strong>Hủy/xóa máy là mất dữ liệu vĩnh viễn</strong> — hãy sao lưu dữ liệu quan trọng
+trước khi hủy, thao tác này không khôi phục được.</div>
 <div class="card"><h3>Thao tác</h3>
 <asp:Button ID="btnStart" runat="server" Text="Bật máy" CssClass="btn secondary" OnClick="btnStart_Click" />
 <asp:Button ID="btnStop" runat="server" Text="Tắt máy" CssClass="btn secondary" OnClick="btnStop_Click" />
@@ -39,7 +44,7 @@ Ghi nhận: <asp:Label ID="lblUsageAt" runat="server" /></p></div>
 </asp:DropDownList>
 <asp:Button ID="btnRenew" runat="server" Text="Gia hạn (trừ ví)" CssClass="btn" OnClick="btnRenew_Click" />
 <asp:Button ID="btnCancel" runat="server" Text="Hủy máy + hoàn tiền phần chưa dùng" CssClass="btn danger"
- OnClick="btnCancel_Click" OnClientClick="return confirm('Hủy máy và hoàn tiền phần chưa dùng?');" />
+ OnClick="btnCancel_Click" OnClientClick="return confirm('Hủy máy sẽ XÓA VĨNH VIỄN dữ liệu trên máy và hoàn tiền phần chưa dùng. Tiếp tục?');" />
 <p>Gia hạn trừ tiền từ ví nội bộ; không đủ số dư máy sẽ bị tạm dừng (Suspended).
 Máy đã hủy không thể bật/gia hạn lại.</p></div>
 <h3>Hóa đơn của máy này</h3>

@@ -18,6 +18,21 @@ namespace CloudCampus
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
             gv.DataBind();
         }
+        // Nạp nhanh mệnh giá sẵn (mô phỏng); whitelist số tiền ở server.
+        protected void btnDenom_Command(object sender, CommandEventArgs e)
+        {
+            AuthHelper.RequireRole(Roles.Customer);
+            decimal amount;
+            var allowed = new decimal[] { 50000, 100000, 200000, 500000, 1000000 };
+            if (decimal.TryParse(Convert.ToString(e.CommandArgument), out amount)
+                && Array.IndexOf(allowed, amount) >= 0)
+            {
+                WalletService.Deposit(AuthHelper.CurrentUserId.Value, amount,
+                    "Nạp tiền mô phỏng mệnh giá " + amount.ToString("N0") + " đ");
+                AuditLog.Write("Deposit", amount.ToString("N0"));
+            }
+            Bind();
+        }
         protected void btnDeposit_Click(object sender, EventArgs e)
         {
             decimal amount;

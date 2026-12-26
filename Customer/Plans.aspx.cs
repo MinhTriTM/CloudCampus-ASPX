@@ -13,12 +13,15 @@ namespace CloudCampus
         private void Bind(string keyword)
         {
             rptPlans.DataSource = DataAccess.Query(
-                "SELECT * FROM Plans WHERE IsActive=1 AND (@cat='' OR Category=@cat) " +
+                "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE IsActive=1 AND (@cat='' OR Category=@cat) " +
                 "AND (@kw='' OR Name LIKE '%' + @kw + '%' OR Description LIKE '%' + @kw + '%') ORDER BY PricePerMonth",
                 DataAccess.Param("@cat", ddlCategory.SelectedValue),
                 DataAccess.Param("@kw", keyword));
             rptPlans.DataBind();
         }
+        protected string SlotBadge(object item) { return PlanPricing.SlotBadge(item); }
+        protected bool HasSlot(object item) { return PlanPricing.HasSlot(item); }
+        protected string TermPrices(object item) { return PlanPricing.TermPricesText(item); }
         protected void btnSearch_Click(object sender, EventArgs e) { Bind(txtSearch.Text.Trim()); }
         protected void rptPlans_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
