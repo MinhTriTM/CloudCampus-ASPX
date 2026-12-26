@@ -6,6 +6,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">CloudCampus</asp:ContentPlaceHolder></title>
     <link href="~/Content/site.css" rel="stylesheet" />
+    <script>
+    // Áp giao diện đã lưu trước khi vẽ trang để tránh nhấp nháy sáng/tối.
+    (function () {
+        try {
+            var t = localStorage.getItem('cloudcampus-theme');
+            if (t === 'dark' || t === 'light')
+                document.documentElement.setAttribute('data-theme', t);
+        } catch (e) { /* localStorage bị chặn: giữ giao diện sáng mặc định */ }
+    })();
+    function ccToggleTheme() {
+        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        var next = cur === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('cloudcampus-theme', next); } catch (e) { }
+        var b = document.getElementById('btnTheme');
+        if (b) b.textContent = next === 'dark' ? '☀ Sáng' : '☾ Tối';
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+        var b = document.getElementById('btnTheme');
+        if (b && document.documentElement.getAttribute('data-theme') === 'dark')
+            b.textContent = '☀ Sáng';
+    });
+    </script>
 </head>
 <body>
 <form id="form1" runat="server">
@@ -16,17 +39,20 @@
             <a href="/Default.aspx#bang-gia">Bảng giá</a>
             <a href="/Customer/Plans.aspx">Gói dịch vụ</a>
             <a href="/Compare.aspx">So sánh gói</a>
+            <a href="/Status.aspx">Trạng thái</a>
             <a href="/Help.aspx">Trợ giúp</a>
             <asp:PlaceHolder ID="phCustomer" runat="server" Visible="false">
                 <a href="/Customer/MyMachines.aspx">Máy của tôi</a>
                 <a href="/Customer/Wallet.aspx">Ví</a>
                 <a href="/Customer/Invoices.aspx">Hóa đơn</a>
                 <a href="/Customer/Notifications.aspx">Thông báo</a>
+                <a href="/Customer/ApiKeys.aspx">API Key</a>
                 <a href="/Customer/Profile.aspx">Hồ sơ</a>
                 <a href="/Customer/Support.aspx">Hỗ trợ</a>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
                 <a href="/Admin/Dashboard.aspx">Quản trị</a>
+                <a href="/Admin/ExportCsv.aspx">Xuất CSV</a>
                 <a href="/Admin/AuditLogs.aspx">Nhật ký</a>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="phTech" runat="server" Visible="false">
@@ -34,6 +60,8 @@
             </asp:PlaceHolder>
         </nav>
         <div class="userbox">
+            <button type="button" id="btnTheme" class="theme-toggle"
+                onclick="ccToggleTheme()" title="Chuyển giao diện sáng/tối">☾ Tối</button>
             <asp:Label ID="lblUser" runat="server" />
             <asp:HyperLink ID="lnkChangePassword" runat="server" Visible="false"
                 NavigateUrl="~/Account/ChangePassword.aspx" ForeColor="White">Đổi mật khẩu</asp:HyperLink>

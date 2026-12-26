@@ -18,8 +18,11 @@ CloudCampus/
 │   ├── WalletService.cs       Ví, giao dịch, mã giảm giá (transaction + khóa dòng)
 │   └── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
 ├── Account/    Login, Register (khóa 15 phút sau 5 lần sai), ChangePassword
-├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Wallet, Invoices, Support
-├── Admin/      Dashboard (biểu đồ doanh thu CSS), Plans/Nodes/Coupons (sửa trực tiếp trên GridView), Users, Reports
+├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Console (mô phỏng),
+│               Wallet, Invoices, Notifications, ApiKeys, Profile, Support
+├── Admin/      Dashboard (biểu đồ doanh thu CSS), Plans/Nodes/Coupons (sửa trực tiếp
+│               trên GridView), Users, Reports, ExportCsv, AuditLogs
+├── Status.aspx Trạng thái node công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
 ├── Database/   CloudCampus.sql (tạo DB + seed)
 ├── Scripts/    TaoHashMatKhau.ps1
@@ -27,7 +30,7 @@ CloudCampus/
 └── Web.config  Chuỗi kết nối CloudCampusDb
 ```
 
-Bảng dữ liệu: `Roles, Users, Plans, Nodes, Wallets, VirtualMachines,
+Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
 Transactions, Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`
 — khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
 số dư không âm, trạng thái máy/ticket theo danh sách).
@@ -37,7 +40,22 @@ số dư không âm, trạng thái máy/ticket theo danh sách).
 1. Cài SQL Server (Express/LocalDB) và SSMS. Mở `Database/CloudCampus.sql`,
    chạy toàn bộ — script tự tạo database `CloudCampus` và dữ liệu mẫu.
    Nếu database đã tạo từ bản cũ và muốn giữ dữ liệu, chỉ cần chạy thêm:
-   `ALTER TABLE Users ADD Phone NVARCHAR(20) NULL;` (cột số điện thoại cho trang Hồ sơ).
+   `ALTER TABLE Users ADD Phone NVARCHAR(20) NULL;` (cột số điện thoại cho trang Hồ sơ)
+   và tạo bảng API Key:
+
+   ```sql
+   CREATE TABLE ApiKeys (
+       Id INT IDENTITY(1,1) PRIMARY KEY,
+       UserId INT NOT NULL REFERENCES Users(UserId),
+       Name NVARCHAR(100) NOT NULL,
+       KeyHash NVARCHAR(64) NOT NULL,
+       Prefix NVARCHAR(20) NOT NULL,
+       IsActive BIT NOT NULL DEFAULT 1,
+       CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+       LastUsedAt DATETIME NULL
+   );
+   CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
+   ```
 2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
    (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
    file `.sln`/`.csproj` hay `.designer.cs`).
@@ -71,6 +89,17 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - **Gia hạn**: không đủ số dư thì máy chuyển `Suspended` thay vì trừ âm.
 - **Hủy máy**: trả tài nguyên về node, hoàn tiền phần ngày chưa dùng.
 - **Ví**: nạp mô phỏng, mọi biến động ghi `Transactions`.
+- **API Key**: khách tự tạo/thu hồi key `cc_live_…`, hiển thị key gốc đúng
+  một lần, database chỉ lưu hash SHA-256 + prefix; tối đa 10 key đang
+  hoạt động mỗi tài khoản.
+- **Console**: khối console mô phỏng theo từng máy (không SSH/RDP thật),
+  kèm lệnh mẫu chỉ-đọc và nhật ký sử dụng.
+- **Xuất CSV**: Admin xuất doanh thu/giao dịch/người dùng (không xuất
+  mật khẩu/hash), có BOM UTF-8 cho Excel và chống CSV injection.
+- **Trạng thái hệ thống**: trang `Status.aspx` công khai hiện mức dùng
+  node và tổng máy đang chạy; uptime là mô phỏng, ghi rõ trên trang.
+- **Giao diện sáng/tối**: nút chuyển theme trên header, lưu lựa chọn ở
+  `localStorage` khóa `cloudcampus-theme`, không dùng CDN.
 
 ## Bảo mật (phần trình bày với thầy)
 
@@ -84,6 +113,10 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - **Upload ảnh hỗ trợ**: whitelist jpg/png, tối đa 2MB, đổi tên ngẫu nhiên GUID.
 - **Audit log**: đăng nhập, thuê/hủy máy, nạp tiền, thao tác admin đều ghi log kèm IP.
 - Session timeout 30 phút; thông báo lỗi đăng nhập không tiết lộ email có tồn tại hay không.
+- **API Key**: sinh bằng bộ ngẫu nhiên mật mã học, chỉ lưu SHA-256 hex,
+  key gốc không vào ViewState/audit log; thu hồi kiểm tra đúng chủ sở hữu.
+- **CSV injection**: ô bắt đầu bằng `=`, `+`, `-`, `@` được tiền tố dấu
+  nháy đơn khi xuất CSV để Excel không chạy công thức.
 
 ## Phân công
 
@@ -105,5 +138,7 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 ## Giới hạn đã biết
 
 - Cấp máy và nạp tiền là **mô phỏng** (không tạo VM thật, không cổng thanh toán).
+  Console và uptime trên trang trạng thái cũng là mô phỏng, không kết nối máy thật.
+  API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
 - Chưa có quên mật khẩu; biểu đồ doanh thu tính từ Transactions âm (thuê/gia hạn), chưa trừ hoàn tiền.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).

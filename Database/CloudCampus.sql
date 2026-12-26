@@ -13,6 +13,7 @@ GO
 USE CloudCampus;
 GO
 
+IF OBJECT_ID('ApiKeys') IS NOT NULL DROP TABLE ApiKeys;
 IF OBJECT_ID('AuditLogs') IS NOT NULL DROP TABLE AuditLogs;
 IF OBJECT_ID('UsageLogs') IS NOT NULL DROP TABLE UsageLogs;
 IF OBJECT_ID('SupportTickets') IS NOT NULL DROP TABLE SupportTickets;
@@ -44,6 +45,20 @@ CREATE TABLE Users (
     IsActive BIT NOT NULL DEFAULT 1,
     CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
 );
+
+/* API key của khách hàng: chỉ lưu SHA-256 hex của key gốc (KeyHash),
+   Prefix chỉ để nhận diện trên giao diện; key gốc không khôi phục được. */
+CREATE TABLE ApiKeys (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL REFERENCES Users(UserId),
+    Name NVARCHAR(100) NOT NULL,
+    KeyHash NVARCHAR(64) NOT NULL,
+    Prefix NVARCHAR(20) NOT NULL,
+    IsActive BIT NOT NULL DEFAULT 1,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    LastUsedAt DATETIME NULL
+);
+CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
 
 CREATE TABLE Plans (
     PlanId INT IDENTITY(1,1) PRIMARY KEY,

@@ -17,6 +17,8 @@
 <asp:TemplateField HeaderText="Chi tiết"><ItemTemplate>
 <asp:HyperLink runat="server" Text="Xem chi tiết" CssClass="btn secondary btn-sm"
  NavigateUrl='<%# "MachineDetail.aspx?id=" + Eval("VmId") %>' />
+<asp:HyperLink runat="server" Text="Console" CssClass="btn ghost btn-sm"
+ NavigateUrl='<%# "Console.aspx?id=" + Eval("VmId") %>' />
 </ItemTemplate></asp:TemplateField>
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
 <asp:Button runat="server" Text="Bật" CssClass="btn secondary btn-sm" CommandName="Start" CommandArgument='<%# Eval("VmId") %>' />
