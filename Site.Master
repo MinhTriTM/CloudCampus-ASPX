@@ -1,0 +1,49 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="CloudCampus.SiteMaster" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">CloudCampus</asp:ContentPlaceHolder></title>
+    <link href="~/Content/site.css" rel="stylesheet" />
+</head>
+<body>
+<form id="form1" runat="server">
+    <header class="top">
+        <a class="logo" href="/Default.aspx"><span class="logo-mark">☁</span>CloudCampus</a>
+        <nav>
+            <a href="/Default.aspx">Trang chủ</a>
+            <a href="/Default.aspx#bang-gia">Bảng giá</a>
+            <a href="/Customer/Plans.aspx">Gói dịch vụ</a>
+            <asp:PlaceHolder ID="phCustomer" runat="server" Visible="false">
+                <a href="/Customer/MyMachines.aspx">Máy của tôi</a>
+                <a href="/Customer/Wallet.aspx">Ví</a>
+                <a href="/Customer/Invoices.aspx">Hóa đơn</a>
+                <a href="/Customer/Support.aspx">Hỗ trợ</a>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
+                <a href="/Admin/Dashboard.aspx">Quản trị</a>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder ID="phTech" runat="server" Visible="false">
+                <a href="/Tech/Nodes.aspx">Kỹ thuật</a>
+            </asp:PlaceHolder>
+        </nav>
+        <div class="userbox">
+            <asp:Label ID="lblUser" runat="server" />
+            <asp:HyperLink ID="lnkChangePassword" runat="server" Visible="false"
+                NavigateUrl="~/Account/ChangePassword.aspx" ForeColor="White">Đổi mật khẩu</asp:HyperLink>
+            <asp:LinkButton ID="btnLogout" runat="server" Visible="false"
+                OnClick="btnLogout_Click">Đăng xuất</asp:LinkButton>
+            <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Account/Login.aspx"
+                CssClass="btn-login">Đăng nhập</asp:HyperLink>
+            <asp:HyperLink ID="lnkRegister" runat="server" NavigateUrl="~/Account/Register.aspx"
+                CssClass="btn">Bắt đầu miễn phí</asp:HyperLink>
+        </div>
+    </header>
+    <main>
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </main>
+    <footer>CloudCampus — nền tảng cloud cho sinh viên · Bài tập lớn ASP.NET Web Forms 4.8.1</footer>
+</form>
+</body>
+</html>

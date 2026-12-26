@@ -1,0 +1,170 @@
+/* CloudCampus — áp từ Google Stitch design system (cloudcampus_design_system.md).
+   Offline: không CDN/font/ảnh ngoài; font Stitch (Mulish/Commissioner/Source Code Pro)
+   dùng nếu máy có sẵn, còn lại rơi về font hệ thống hỗ trợ tiếng Việt. */
+:root{
+  --primary:#00507D; --primary-container:#0369A1; --on-primary-container:#CBE4FF;
+  --secondary:#006A61; --secondary-container:#86F2E4; --on-secondary-container:#006F66;
+  --accent-blue:#0284C7; --accent-teal:#0D9488;
+  --gradient:linear-gradient(120deg,var(--primary-container),var(--accent-teal));
+  --background:#F8F9FF; --surface:#FFFFFF; --surface-low:#EFF4FF;
+  --surface-container:#E5EEFF; --surface-high:#DCE9FF;
+  --on-surface:#0B1C30; --on-surface-variant:#40474F;
+  --outline:#707881; --outline-variant:#C0C7D1;
+  --success:#15803D; --success-container:#DCFCE7; --on-success-container:#14532D;
+  --warning:#B45309; --warning-container:#FEF3C7; --on-warning-container:#78350F;
+  --error:#BA1A1A; --error-container:#FFDAD6; --on-error-container:#93000A;
+  --radius-sm:6px; --radius:10px; --radius-md:12px; --radius-lg:16px;
+  --radius-xl:24px; --radius-full:9999px;
+  --shadow-card:0 4px 20px -2px rgba(11,28,48,.05);
+  --shadow-lift:0 12px 32px -8px rgba(3,105,161,.18);
+  --font-display:"Mulish","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-body:"Commissioner","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"Source Code Pro",Consolas,"Courier New",monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);font-size:16px;line-height:1.5;
+  background:var(--background);color:var(--on-surface)}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;line-height:1.22;margin:.2em 0 .5em}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+a{color:var(--primary-container)}
+.mono,.price{font-variant-numeric:tabular-nums}
+
+/* ===== Header (Site.Master) ===== */
+header.top{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:24px;
+  flex-wrap:wrap;padding:12px 32px;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--surface-high)}
+header.top .logo{display:flex;align-items:center;gap:10px;text-decoration:none;
+  font-family:var(--font-display);font-size:22px;font-weight:800;color:var(--primary)}
+.logo-mark{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
+  border-radius:var(--radius-md);background:var(--gradient);color:#fff;font-size:20px;
+  box-shadow:var(--shadow-lift)}
+header.top nav{display:flex;flex-wrap:wrap;gap:4px}
+header.top nav a{color:var(--on-surface-variant);text-decoration:none;font-size:15px;
+  font-weight:600;padding:8px 14px;border-radius:var(--radius-full);
+  transition:background 150ms ease-out,color 150ms ease-out}
+header.top nav a:hover{background:var(--surface-low);color:var(--primary)}
+header.top .userbox{margin-left:auto;display:flex;align-items:center;gap:12px;
+  font-size:14px;color:var(--on-surface-variant)}
+header.top .userbox a{font-weight:600;text-decoration:none}
+.btn-login{padding:8px 16px;border:1px solid var(--outline-variant);
+  border-radius:var(--radius-full);color:var(--primary)!important;background:var(--surface)}
+.btn-login:hover{background:var(--surface-low)}
+main{max-width:1280px;margin:0 auto;padding:32px 32px 64px}
+footer{text-align:center;color:var(--on-surface-variant);font-size:13px;
+  padding:32px;border-top:1px solid var(--surface-high);background:var(--surface)}
+
+/* ===== Thẻ / lưới dùng chung ===== */
+.card{background:var(--surface);border:1px solid var(--outline-variant);
+  border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card);
+  margin-bottom:24px;transition:transform 150ms ease-out,box-shadow 150ms ease-out}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:24px}
+.grid .card{margin-bottom:0}
+.price{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--primary)}
+.price small{font-size:14px;font-weight:600;color:var(--on-surface-variant)}
+.spec{font-family:var(--font-mono);font-size:13px;color:var(--on-surface-variant)}
+.muted{color:var(--on-surface-variant)}
+
+/* ===== Nút ===== */
+.btn{display:inline-block;background:var(--gradient);color:#fff;border:0;
+  border-radius:var(--radius-full);padding:11px 22px;font-family:var(--font-body);
+  font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;
+  transition:filter 150ms ease-out,transform 150ms ease-out}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.secondary{background:var(--surface-low);color:var(--primary)}
+.btn.secondary:hover{background:var(--surface-container);filter:none}
+.btn.danger{background:var(--error)}
+.btn.ghost{background:transparent;color:var(--primary);
+  box-shadow:inset 0 0 0 1px var(--outline-variant)}
+
+/* ===== Bảng / form / thông báo / badge ===== */
+table.data{width:100%;border-collapse:collapse;background:var(--surface);
+  border:1px solid var(--outline-variant);border-radius:var(--radius-lg);
+  overflow:hidden;box-shadow:var(--shadow-card)}
+table.data th,table.data td{padding:12px 16px;border-bottom:1px solid var(--surface-container);
+  text-align:left;font-size:14px}
+table.data th{background:var(--surface-low);font-weight:600;color:var(--primary)}
+table.data tr:last-child td{border-bottom:0}
+input[type=text],input[type=email],input[type=password],input[type=number],
+input[type=file],select,textarea{width:100%;padding:11px 14px;font-family:var(--font-body);
+  font-size:15px;color:var(--on-surface);background:var(--surface);
+  border:1px solid var(--outline-variant);border-radius:var(--radius-md);margin:6px 0 16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-blue);
+  outline-offset:1px;border-color:var(--accent-blue)}
+label{font-weight:600;font-size:14px}
+.msg-error{background:var(--error-container);color:var(--on-error-container);
+  border-radius:var(--radius-md);padding:12px 16px;margin-bottom:16px}
+.msg-ok{background:var(--success-container);color:var(--on-success-container);
+  border-radius:var(--radius-md);padding:12px 16px;margin-bottom:16px}
+.badge{display:inline-block;padding:3px 12px;border-radius:var(--radius-full);
+  font-size:12px;font-weight:600;background:var(--surface-container);color:var(--primary)}
+.badge.running{background:var(--success-container);color:var(--on-success-container)}
+.badge.stopped,.badge.suspended{background:var(--warning-container);color:var(--on-warning-container)}
+.badge.cancelled{background:var(--error-container);color:var(--on-error-container)}
+
+/* ===== Trang chủ / bảng giá (Default.aspx) ===== */
+.hero{position:relative;overflow:hidden;text-align:center;
+  background:linear-gradient(135deg,var(--surface-low),var(--surface-container) 55%,#D9F6F0);
+  border:1px solid var(--surface-high);border-radius:var(--radius-xl);
+  padding:64px 32px;margin-bottom:64px}
+.hero .pill{display:inline-block;background:var(--surface);color:var(--secondary);
+  border:1px solid var(--secondary-container);border-radius:var(--radius-full);
+  padding:6px 16px;font-size:13px;font-weight:600;margin-bottom:20px}
+.hero p.lead{max-width:680px;margin:0 auto 28px;font-size:18px;color:var(--on-surface-variant)}
+.hero .actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.grad-text{background:var(--gradient);-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+.section-head{text-align:center;max-width:720px;margin:0 auto 32px}
+.section-head p{color:var(--on-surface-variant)}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.tab{border:1px solid var(--outline-variant);background:var(--surface);
+  color:var(--on-surface-variant);border-radius:var(--radius-full);
+  padding:9px 22px;font-family:var(--font-body);font-size:15px;font-weight:600;
+  cursor:pointer;transition:all 150ms ease-out}
+.tab:hover{border-color:var(--accent-blue);color:var(--primary)}
+.tab.active{background:var(--gradient);border-color:transparent;color:#fff}
+.plan-card{display:flex;flex-direction:column;gap:8px;border-radius:var(--radius-xl)}
+.plan-card .cat{align-self:flex-start}
+.plan-card p{margin:0;color:var(--on-surface-variant)}
+.plan-card .btn{margin-top:auto;text-align:center}
+.plan-card.featured{border:2px solid var(--accent-teal);position:relative}
+.plan-card .flag{position:absolute;top:-13px;right:20px;background:var(--gradient);
+  color:#fff;font-size:12px;font-weight:700;padding:4px 14px;border-radius:var(--radius-full)}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:24px;margin-top:64px}
+.feature{background:var(--surface);border:1px solid var(--outline-variant);
+  border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card)}
+.feature .ico{display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:var(--radius-md);font-size:22px;
+  background:var(--surface-low);margin-bottom:12px}
+.feature p{margin:0;color:var(--on-surface-variant);font-size:14px}
+
+/* ===== Responsive ===== */
+@media (max-width:768px){
+  header.top{padding:12px 16px;gap:12px}
+  header.top .userbox{margin-left:0}
+  main{padding:20px 16px 48px}
+  .hero{padding:40px 20px;margin-bottom:40px}
+  .grid{grid-template-columns:1fr}
+  table.data{display:block;overflow-x:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+}
+
+/* Biểu đồ cột ngang CSS thuần (Admin Dashboard) */
+.chart { display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.bar-row { display:flex; align-items:center; gap:12px; }
+.bar-label { flex:0 0 110px; font-size:14px; font-weight:600; }
+.bar-track { flex:1; background:#e8f1f8; border-radius:999px; height:22px; overflow:hidden; }
+.bar-fill { display:block; height:100%; min-width:4px; border-radius:999px;
+  background:linear-gradient(90deg,#0b5fa5,#0aa6a6); }
+.bar-value { flex:0 0 130px; text-align:right; font-size:14px; font-weight:600; color:#0b5fa5; }
+@media (max-width:640px) {
+  .bar-label { flex-basis:84px; }
+  .bar-value { flex-basis:96px; }
+}

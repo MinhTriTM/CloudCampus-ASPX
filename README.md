@@ -1,0 +1,107 @@
+# CloudCampus — Web bán/thuê cloud cho sinh viên
+
+Bài tập lớn **ASP.NET Web Forms (.NET Framework 4.8.1) + SQL Server**.
+Thuê VPS làm bài tập, GPU train AI theo giờ, lưu trữ dataset, gói API —
+trả bằng ví nội bộ, không cần thẻ ngân hàng. Cấp máy mô phỏng có kiểm tra
+tài nguyên node thật trong database.
+
+Repo: https://github.com/MinhTriTM/CloudCampus
+
+## Kiến trúc
+
+```
+CloudCampus/
+├── App_Code/
+│   ├── DataAccess.cs          Truy cập DB, 100% SqlParameter (chống SQL Injection)
+│   ├── PasswordHasher.cs      PBKDF2 + salt, so sánh hằng thời gian
+│   ├── AuthHelper.cs          Session + phân quyền server-side + AuditLog
+│   ├── WalletService.cs       Ví, giao dịch, mã giảm giá (transaction + khóa dòng)
+│   └── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
+├── Account/    Login, Register (khóa 15 phút sau 5 lần sai), ChangePassword
+├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Wallet, Invoices, Support
+├── Admin/      Dashboard (biểu đồ doanh thu CSS), Plans/Nodes/Coupons (sửa trực tiếp trên GridView), Users, Reports
+├── Tech/       Nodes, Tickets
+├── Database/   CloudCampus.sql (tạo DB + seed)
+├── Scripts/    TaoHashMatKhau.ps1
+├── Site.Master + Content/site.css
+└── Web.config  Chuỗi kết nối CloudCampusDb
+```
+
+Bảng dữ liệu: `Roles, Users, Plans, Nodes, Wallets, VirtualMachines,
+Transactions, Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`
+— khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
+số dư không âm, trạng thái máy/ticket theo danh sách).
+
+## Cách chạy (Windows + Visual Studio)
+
+1. Cài SQL Server (Express/LocalDB) và SSMS. Mở `Database/CloudCampus.sql`,
+   chạy toàn bộ — script tự tạo database `CloudCampus` và dữ liệu mẫu.
+2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
+   (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
+   file `.sln`/`.csproj` hay `.designer.cs`).
+3. Sửa chuỗi kết nối trong `Web.config` nếu máy không dùng `.\SQLEXPRESS`
+   (ví dụ LocalDB: `(localdb)\MSSQLLocalDB`).
+4. Nhấn F5 (IIS Express). Trang chủ hiện danh sách gói mẫu.
+
+## Tài khoản mẫu (chỉ dùng local/demo)
+
+> Cảnh báo: các tài khoản và mật khẩu dưới đây chỉ dành cho chạy local và
+> demo trên lớp. Trước khi triển khai thật phải đổi mật khẩu hoặc xóa
+> toàn bộ dữ liệu seed mẫu.
+
+| Vai trò | Email | Mật khẩu |
+|---|---|---|
+| Admin | admin@cloudcampus.local | Admin@123 |
+| Technician | tech@cloudcampus.local | Tech@123 |
+| Customer | user@cloudcampus.local | User@123 |
+
+Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá mẫu:
+`SINHVIEN20` (giảm 20%), `GPU10` (giảm 10% gói GPU T4).
+Đổi mật khẩu: chạy `Scripts/TaoHashMatKhau.ps1` lấy hash rồi UPDATE Users.
+
+## Cơ chế nghiệp vụ
+
+- **Tính giá** theo tháng (và hiển thị giá/giờ cho GPU), áp mã giảm giá
+  có hạn dùng, giới hạn lượt, giới hạn theo gói.
+- **Cấp máy**: chỉ cấp khi node còn đủ CPU/RAM/SSD/GPU; trừ ví trong
+  transaction có khóa dòng chống bấm đúp/race condition; ghi hóa đơn,
+  log sử dụng và audit log.
+- **Gia hạn**: không đủ số dư thì máy chuyển `Suspended` thay vì trừ âm.
+- **Hủy máy**: trả tài nguyên về node, hoàn tiền phần ngày chưa dùng.
+- **Ví**: nạp mô phỏng, mọi biến động ghi `Transactions`.
+
+## Bảo mật (phần trình bày với thầy)
+
+- **SQL Injection**: mọi truy vấn qua `DataAccess` với `SqlParameter`,
+  không nối chuỗi SQL với input người dùng ở bất kỳ đâu.
+- **Mật khẩu**: PBKDF2-SHA256 100.000 vòng + salt ngẫu nhiên 16 byte,
+  so sánh hằng thời gian; khóa tài khoản 15 phút sau 5 lần đăng nhập sai.
+- **XSS**: `HtmlEncode` khi hiển thị tên/ghi chú/tiêu đề do người dùng nhập.
+- **Phân quyền**: `AuthHelper.RequireRole` kiểm tra ở server từng trang
+  (Admin/Technician/Customer), ẩn menu chỉ là giao diện.
+- **Upload ảnh hỗ trợ**: whitelist jpg/png, tối đa 2MB, đổi tên ngẫu nhiên GUID.
+- **Audit log**: đăng nhập, thuê/hủy máy, nạp tiền, thao tác admin đều ghi log kèm IP.
+- Session timeout 30 phút; thông báo lỗi đăng nhập không tiết lộ email có tồn tại hay không.
+
+## Phân công
+
+- **Ly Ly**: khung project, App_Code (bảo mật, ví, cấp máy), database, trang khách.
+- **Trinh (TrinhTrinh-TM)**: UI/design system, trang người dùng, review code
+  (gồm logic ví/hóa đơn), kiểm thử, tài liệu/demo.
+- **MinhTriTM**: chốt yêu cầu, demo, nộp bài.
+
+## Checklist 7 ngày (26/12/2026 → nộp)
+
+- [x] Ngày 1: khung project, database, đăng nhập/phân quyền, thuê máy, ví
+- [ ] Ngày 2: chạy thật trên VS + SQL Server, sửa lỗi biên dịch/kết nối
+- [x] Ngày 3: hoàn thiện CRUD Admin (sửa trực tiếp trên GridView), biểu đồ doanh thu CSS trên Dashboard
+- [x] Ngày 4: trang chi tiết máy (gia hạn/hủy), đổi mật khẩu; còn quên mật khẩu mô phỏng
+- [ ] Ngày 5: kiểm thử bảo mật (SQLi/XSS/phân quyền), dữ liệu demo đẹp
+- [ ] Ngày 6: viết báo cáo + slide, chụp màn hình
+- [ ] Ngày 7: đóng gói nộp, rehearsal vấn đáp
+
+## Giới hạn đã biết
+
+- Cấp máy và nạp tiền là **mô phỏng** (không tạo VM thật, không cổng thanh toán).
+- Chưa có quên mật khẩu; biểu đồ doanh thu tính từ Transactions âm (thuê/gia hạn), chưa trừ hoàn tiền.
+- Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).
