@@ -17,15 +17,19 @@ CloudCampus/
 │   ├── AuthHelper.cs          Session + phân quyền server-side + AuditLog
 │   ├── WalletService.cs       Ví, giao dịch, mã giảm giá (transaction + khóa dòng)
 │   ├── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
-│   └── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
+│   ├── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
+│   ├── SystemSettings.cs      Cài đặt hệ thống mô phỏng (bảng Settings, đọc fail-safe)
+│   └── CsvExport.cs           Xuất CSV dùng chung: quote chuẩn + chống CSV injection
 ├── Account/    Login, Register (khóa 15 phút sau 5 lần sai, nhận ?ref= giới thiệu),
 │               ChangePassword
 ├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Console (mô phỏng),
 │               Snapshots (mô phỏng), Marketplace (ứng dụng một chạm, mô phỏng),
+│               Firewall (quy tắc theo máy, mô phỏng), DockerGpu (thuê container GPU
+│               theo giờ, mô phỏng), Reports (báo cáo cá nhân + xuất CSV),
 │               Referral, Wallet, Invoices, Notifications, ApiKeys, Profile, Support
 ├── Admin/      Dashboard (biểu đồ doanh thu CSS), Monitoring (giám sát node/cảnh báo),
 │               Plans/Nodes/Coupons (sửa trực tiếp trên GridView), Users, Reports,
-│               ExportCsv, AuditLogs
+│               ExportCsv, SystemSettings (bảo trì/giảm kỳ/thưởng giới thiệu), AuditLogs
 ├── Guide.aspx  Hướng dẫn RDP/SSH/NAS/nạp ví công khai; Status.aspx trạng thái node
 │               công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
@@ -36,7 +40,8 @@ CloudCampus/
 ```
 
 Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
-Snapshots, Transactions, Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`
+Snapshots, FirewallRules, Settings, Transactions, Invoices, Coupons, UsageLogs,
+SupportTickets, AuditLogs`
 — khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
 số dư không âm, trạng thái máy/ticket theo danh sách).
 
@@ -75,6 +80,33 @@ số dư không âm, trạng thái máy/ticket theo danh sách).
        CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
    );
    CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
+   ```
+
+   Và migration cho tường lửa + cài đặt hệ thống:
+
+   ```sql
+   CREATE TABLE FirewallRules (
+       Id INT IDENTITY(1,1) PRIMARY KEY,
+       VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
+       Port INT NOT NULL CHECK (Port BETWEEN 1 AND 65535),
+       Protocol NVARCHAR(10) NOT NULL CHECK (Protocol IN ('TCP','UDP')),
+       Action NVARCHAR(10) NOT NULL CHECK (Action IN ('Allow','Deny')),
+       SourceIp NVARCHAR(45) NOT NULL,
+       CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+   );
+   CREATE INDEX IX_FirewallRules_VmId ON FirewallRules(VmId, Port);
+
+   CREATE TABLE Settings (
+       [Key] NVARCHAR(100) NOT NULL PRIMARY KEY,
+       [Value] NVARCHAR(500) NOT NULL
+   );
+   INSERT INTO Settings([Key], [Value]) VALUES
+   ('maintenance_mode', '0'),
+   ('maintenance_message', N'Hệ thống đang bảo trì theo kế hoạch. Máy ảo hiện tại vẫn hoạt động; vui lòng quay lại sau ít phút.'),
+   ('term_discount_3m', '5'),
+   ('term_discount_6m', '10'),
+   ('term_discount_12m', '15'),
+   ('referral_reward', '20000');
    ```
 2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
    (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
@@ -135,6 +167,23 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - **Hướng dẫn công khai** (`Guide.aspx`): kết nối RDP cho Windows, SSH cho
   Linux, NAS bền vững (ổ Z: / `/mnt/nas`), nạp ví/gia hạn và cảnh báo
   hủy máy mất dữ liệu vĩnh viễn.
+- **Tường lửa theo máy** (`Customer/Firewall.aspx?vm=`): CRUD quy tắc
+  cổng/giao thức TCP-UDP/Cho phép-Chặn/IP nguồn (IPv4 hoặc CIDR, validate
+  ở server), tối đa 50 quy tắc/máy; cảnh báo rõ khi mở cổng quản trị
+  22/3389 cho `0.0.0.0/0`. Quy tắc là mô phỏng, chưa áp lên firewall thật.
+- **Docker GPU theo giờ** (`Customer/DockerGpu.aspx`): chọn image whitelist
+  PyTorch/TensorFlow/JupyterLab/Ollama, gói GPU và số giờ (1–72); trừ ví,
+  giữ tài nguyên node, tạo máy/container mô phỏng, ghi `Transactions` +
+  `UsageLogs` + `AuditLogs` trong **một transaction SQL nguyên tử** —
+  thiếu số dư hoặc hết GPU trống thì rollback, không trừ tiền.
+- **Báo cáo cá nhân** (`Customer/Reports.aspx`): lọc theo khoảng ngày
+  (tối đa 366 ngày), tổng nạp/chi/hoàn, giao dịch và máy thuê trong kỳ,
+  xuất CSV giao dịch của chính mình có chống CSV injection.
+- **Cài đặt hệ thống** (`Admin/SystemSettings.aspx`): bật/tắt banner bảo trì
+  trên `Status.aspx` (không khóa đăng nhập/thuê máy), % giảm giá kỳ
+  3/6/12 tháng áp vào hiển thị giá theo kỳ, thưởng giới thiệu áp vào con số
+  mô phỏng trang Referral. Lưu bảng `Settings`, ghi audit; đọc cài đặt
+  fail-safe nên DB cũ chưa có bảng vẫn chạy với giá trị mặc định.
 
 ## Bảo mật (phần trình bày với thầy)
 
@@ -173,8 +222,10 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 ## Giới hạn đã biết
 
 - Cấp máy và nạp tiền là **mô phỏng** (không tạo VM thật, không cổng thanh toán).
-  Console, snapshot, cài ứng dụng Marketplace, thưởng giới thiệu và uptime trên
-  trang trạng thái cũng là mô phỏng, không kết nối máy thật.
+  Console, snapshot, cài ứng dụng Marketplace, thưởng giới thiệu, quy tắc tường
+  lửa, container Docker GPU, banner bảo trì và uptime trên trang trạng thái cũng
+  là mô phỏng, không kết nối máy thật. Máy Docker GPU hết giờ không tự xóa —
+  hủy máy để trả tài nguyên về node.
   API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
 - Chưa có quên mật khẩu; biểu đồ doanh thu tính từ Transactions âm (thuê/gia hạn), chưa trừ hoàn tiền.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).

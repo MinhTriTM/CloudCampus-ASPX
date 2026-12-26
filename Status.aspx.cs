@@ -21,6 +21,18 @@ namespace CloudCampus
         private void Bind()
         {
             lblCheckedAt.Text = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+
+            // Banner bảo trì từ cài đặt hệ thống (Admin/SystemSettings.aspx).
+            // SystemSettings.Get* fail-safe: DB cũ chưa có bảng Settings thì
+            // coi như không bảo trì, trang công khai vẫn mở bình thường.
+            // Bảo trì ở bản demo chỉ hiện banner, không khóa đăng nhập/thuê máy.
+            if (SystemSettings.GetBool(SystemSettings.MaintenanceMode, false))
+            {
+                pnlMaintenance.Visible = true;
+                lblMaintenanceMessage.Text = System.Web.HttpUtility.HtmlEncode(
+                    SystemSettings.Get(SystemSettings.MaintenanceMessage,
+                        SystemSettings.DefaultMaintenanceMessage));
+            }
             try
             {
                 var nodes = DataAccess.Query(

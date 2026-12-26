@@ -6,6 +6,10 @@
 Cập nhật lúc <asp:Label ID="lblCheckedAt" runat="server" />.</p>
 <p class="muted">Lưu ý: cột <strong>uptime là số liệu mô phỏng</strong> suy ra cố định từ mã node
 để minh họa giao diện, không phải số đo thật từ máy chủ.</p></div>
+<asp:Panel ID="pnlMaintenance" runat="server" Visible="false" CssClass="warn-box">
+<strong>⚠ Hệ thống đang bảo trì.</strong>
+<asp:Label ID="lblMaintenanceMessage" runat="server" />
+</asp:Panel>
 <asp:Label ID="lblMsg" runat="server" Visible="false" CssClass="msg-info" />
 <asp:Panel ID="pnlStatus" runat="server">
 <div class="kpi-grid">

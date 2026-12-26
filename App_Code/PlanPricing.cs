@@ -30,13 +30,27 @@ namespace CloudCampus
                 : "<span class=\"badge noslot\">Hết slot</span>";
         }
 
-        // Giá kỳ 1/3/6/12 tháng, giảm mô phỏng 0/5/10/15%.
+        // Giá kỳ 1/3/6/12 tháng; % giảm kỳ dài đọc từ cài đặt hệ thống
+        // (Admin/SystemSettings.aspx), mặc định mô phỏng 0/5/10/15% khi
+        // database cũ chưa có bảng Settings. Kẹp 0-90 để giá không âm.
+        private static int TermDiscount(string key, int defaultPercent)
+        {
+            var value = SystemSettings.GetInt(key, defaultPercent);
+            return Math.Max(0, Math.Min(90, value));
+        }
+
         public static string TermPricesText(object dataItem)
         {
             var row = (DataRowView)dataItem;
             decimal perMonth = Convert.ToDecimal(row["PricePerMonth"]);
             int[] months = { 1, 3, 6, 12 };
-            int[] discounts = { 0, 5, 10, 15 };
+            int[] discounts =
+            {
+                0,
+                TermDiscount(SystemSettings.TermDiscount3M, 5),
+                TermDiscount(SystemSettings.TermDiscount6M, 10),
+                TermDiscount(SystemSettings.TermDiscount12M, 15)
+            };
             var parts = new System.Collections.Generic.List<string>();
             for (int i = 0; i < months.Length; i++)
             {

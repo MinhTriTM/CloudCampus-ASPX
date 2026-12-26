@@ -50,6 +50,8 @@
                 <a href="/Customer/ApiKeys.aspx">API Key</a>
                 <a href="/Customer/Snapshots.aspx">Snapshot</a>
                 <a href="/Customer/Marketplace.aspx">Ứng dụng</a>
+                <a href="/Customer/DockerGpu.aspx">Docker GPU</a>
+                <a href="/Customer/Reports.aspx">Báo cáo</a>
                 <a href="/Customer/Referral.aspx">Giới thiệu</a>
                 <a href="/Customer/Profile.aspx">Hồ sơ</a>
                 <a href="/Customer/Support.aspx">Hỗ trợ</a>
@@ -58,6 +60,7 @@
                 <a href="/Admin/Dashboard.aspx">Quản trị</a>
                 <a href="/Admin/Monitoring.aspx">Giám sát</a>
                 <a href="/Admin/ExportCsv.aspx">Xuất CSV</a>
+                <a href="/Admin/SystemSettings.aspx">Cài đặt hệ thống</a>
                 <a href="/Admin/AuditLogs.aspx">Nhật ký</a>
             </asp:PlaceHolder>
             <asp:PlaceHolder ID="phTech" runat="server" Visible="false">

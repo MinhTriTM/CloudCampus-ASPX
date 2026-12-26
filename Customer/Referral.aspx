@@ -14,7 +14,7 @@ thưởng vào ví thật.</p></div>
 <div class="card"><h3>Đã giới thiệu</h3>
 <p class="price"><asp:Label ID="lblCount" runat="server" /> người</p>
 <p class="muted">Thưởng mô phỏng dự kiến: <asp:Label ID="lblReward" runat="server" /> đ
-(20.000 đ/người, chưa cộng vào ví ở bản demo).</p></div>
+(theo mức thưởng trong cài đặt hệ thống, chưa cộng vào ví ở bản demo).</p></div>
 </div>
 
 <div class="card form-card">

@@ -13,7 +13,17 @@ namespace CloudCampus
     /// </summary>
     public partial class CustomerReferral : Page
     {
-        private const decimal SimulatedRewardPerPerson = 20000m;
+        // Thưởng mô phỏng mỗi người: đọc từ cài đặt hệ thống
+        // (Admin/SystemSettings.aspx), mặc định 20.000 đ khi DB cũ
+        // chưa có bảng Settings. Kẹp 0-10.000.000 cho an toàn hiển thị.
+        private static decimal SimulatedRewardPerPerson
+        {
+            get
+            {
+                var value = SystemSettings.GetDecimal(SystemSettings.ReferralReward, 20000m);
+                return Math.Max(0m, Math.Min(10000000m, value));
+            }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {

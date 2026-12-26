@@ -13,6 +13,8 @@ GO
 USE CloudCampus;
 GO
 
+IF OBJECT_ID('FirewallRules') IS NOT NULL DROP TABLE FirewallRules;
+IF OBJECT_ID('Settings') IS NOT NULL DROP TABLE Settings;
 IF OBJECT_ID('Snapshots') IS NOT NULL DROP TABLE Snapshots;
 IF OBJECT_ID('ApiKeys') IS NOT NULL DROP TABLE ApiKeys;
 IF OBJECT_ID('AuditLogs') IS NOT NULL DROP TABLE AuditLogs;
@@ -126,6 +128,26 @@ CREATE TABLE Snapshots (
 );
 CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
 
+/* Quy tắc tường lửa theo máy (mô phỏng): chỉ ghi cấu hình,
+   chưa áp lên firewall thật của máy chủ. */
+CREATE TABLE FirewallRules (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
+    Port INT NOT NULL CHECK (Port BETWEEN 1 AND 65535),
+    Protocol NVARCHAR(10) NOT NULL CHECK (Protocol IN ('TCP','UDP')),
+    Action NVARCHAR(10) NOT NULL CHECK (Action IN ('Allow','Deny')),
+    SourceIp NVARCHAR(45) NOT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+CREATE INDEX IX_FirewallRules_VmId ON FirewallRules(VmId, Port);
+
+/* Cài đặt hệ thống mô phỏng (Admin/SystemSettings.aspx):
+   bảo trì, % giảm giá theo kỳ, thưởng giới thiệu. */
+CREATE TABLE Settings (
+    [Key] NVARCHAR(100) NOT NULL PRIMARY KEY,
+    [Value] NVARCHAR(500) NOT NULL
+);
+
 CREATE TABLE Transactions (
     TransactionId INT IDENTITY(1,1) PRIMARY KEY,
     UserId INT NOT NULL REFERENCES Users(UserId),
@@ -214,6 +236,14 @@ INSERT INTO Plans(Name, Category, CpuCores, RamGb, SsdGb, GpuCount, PricePerHour
 INSERT INTO Nodes(Name, Location, CpuTotal, RamTotalGb, SsdTotalGb, GpuTotal) VALUES
 (N'Node Đồng Tháp 01', N'Phòng lab trường', 64, 256, 4000, 4),
 (N'Node Cần Thơ 01', N'Trung tâm dữ liệu thuê', 128, 512, 8000, 8);
+
+INSERT INTO Settings([Key], [Value]) VALUES
+('maintenance_mode', '0'),
+('maintenance_message', N'Hệ thống đang bảo trì theo kế hoạch. Máy ảo hiện tại vẫn hoạt động; vui lòng quay lại sau ít phút.'),
+('term_discount_3m', '5'),
+('term_discount_6m', '10'),
+('term_discount_12m', '15'),
+('referral_reward', '20000');
 
 INSERT INTO Coupons(Code, DiscountPercent, PlanId, MaxUses, ExpiresAt) VALUES
 ('SINHVIEN20', 20, NULL, 200, DATEADD(MONTH, 3, GETDATE())),

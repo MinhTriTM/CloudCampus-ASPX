@@ -21,6 +21,8 @@
  NavigateUrl='<%# "Console.aspx?id=" + Eval("VmId") %>' />
 <asp:HyperLink runat="server" Text="Snapshot" CssClass="btn ghost btn-sm"
  NavigateUrl='<%# "Snapshots.aspx?vm=" + Eval("VmId") %>' />
+<asp:HyperLink runat="server" Text="Tường lửa" CssClass="btn ghost btn-sm"
+ NavigateUrl='<%# "Firewall.aspx?vm=" + Eval("VmId") %>' />
 </ItemTemplate></asp:TemplateField>
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
 <asp:Button runat="server" Text="Bật" CssClass="btn secondary btn-sm" CommandName="Start" CommandArgument='<%# Eval("VmId") %>' />
