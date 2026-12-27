@@ -15,7 +15,8 @@ CloudCampus/
 │   ├── DataAccess.cs          Truy cập DB, 100% SqlParameter (chống SQL Injection)
 │   ├── PasswordHasher.cs      PBKDF2 + salt, so sánh hằng thời gian
 │   ├── AuthHelper.cs          Session + phân quyền server-side + AuditLog
-│   ├── WalletService.cs       Ví, giao dịch, mã giảm giá (transaction + khóa dòng)
+│   ├── WalletService.cs       Ví, giao dịch, token chống bấm đúp (transaction + khóa dòng)
+│   ├── RequestToken.cs        Token idempotency cho form thuê/nạp/gia hạn/Docker GPU
 │   ├── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
 │   ├── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
 │   ├── SystemSettings.cs      Cài đặt hệ thống mô phỏng (bảng Settings, đọc fail-safe)
@@ -105,9 +106,22 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
   có hạn dùng, giới hạn lượt, giới hạn theo gói.
 - **Cấp máy**: chỉ cấp khi node còn đủ CPU/RAM/SSD/GPU; khóa gói/ví/node/
   coupon và trừ ví + cấp máy + hóa đơn trong **một transaction** chống
-  bấm đúp/race condition; thiếu tiền/hết node thì không tiêu lượt coupon.
-- **Gia hạn**: không đủ số dư thì máy chuyển `Suspended` thay vì trừ âm.
-- **Hủy máy**: trả tài nguyên về node, hoàn tiền theo tỉ lệ thời gian còn lại của hóa đơn đã trả gần nhất, không vượt số đã trả; hủy hai lần không hoàn hai lần.
+  race condition; thiếu tiền/hết node thì không tiêu lượt coupon. Coupon
+  đã nhập mà sai/hết hạn/hết lượt/không đúng gói thì báo lỗi rõ và không
+  thuê, không lặng lẽ thuê giá đầy đủ.
+- **Chống bấm đúp**: thuê/nạp/gia hạn/Docker GPU mang token idempotency
+  trong ViewState, lưu ở `Transactions.IdempotencyKey` với index unique
+  theo người dùng; bấm đúp hoặc F5 gửi lại không trừ/cộng tiền lần hai.
+  Sau mỗi lần thành công token được đổi mới cho thao tác chủ đích tiếp theo.
+- **Bật/tắt máy**: chỉ bật `Running` khi máy không `Suspended`, không
+  `Cancelled` và còn hạn; máy tạm dừng/quá hạn phải nạp tiền + gia hạn,
+  không bật trực tiếp miễn phí và không lách qua trạng thái `Stopped`.
+- **Gia hạn**: thiếu số dư chỉ tạm dừng máy **đã quá hạn**; máy còn hạn
+  đã trả giữ nguyên trạng thái khi gia hạn sớm thất bại.
+- **Hủy máy**: trả tài nguyên về node, hoàn tiền cộng theo từng kỳ hóa
+  đơn (`PeriodStart`/`PeriodEnd`) nên gia hạn sớm chồng kỳ không hoàn
+  trùng phần đã dùng; mỗi kỳ trần bằng số đã trả của kỳ đó, hủy hai lần
+  không hoàn hai lần.
 - **Ví**: nạp mô phỏng, mọi biến động ghi `Transactions`.
 - **API Key**: khách tự tạo/thu hồi key `cc_live_…`, hiển thị key gốc đúng
   một lần, database chỉ lưu hash SHA-256 + prefix; tối đa 10 key đang
@@ -194,6 +208,10 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - [ ] Đăng nhập đủ 3 vai trò demo (Admin/Technician/Customer)
 - [ ] Thuê thử 1 gói bằng ví mẫu + mã `SINHVIEN20`, thấy máy ở Máy của tôi, hóa đơn và giao dịch ví khớp
 - [ ] Gia hạn và hủy máy thử: hoàn tiền phần chưa dùng vào ví, hủy lần hai không hoàn nữa
+- [ ] Chạy lại `Database/CloudCampus.sql` lần hai trong SSMS: vẫn đủ 16 dòng `OK`, dữ liệu cũ còn nguyên
+- [ ] Test máy `Suspended`/quá hạn: bấm Bật máy bị chặn kèm thông báo, phải gia hạn mới mở lại được
+- [ ] Test gia hạn sớm khi ví thiếu tiền nhưng máy còn hạn: báo thiếu tiền, máy không bị `Suspended`
+- [ ] Test coupon sai/hết hạn: báo lỗi, không thuê và không trừ ví; bấm đúp thuê/nạp/gia hạn không trừ/cộng hai lần
 - [ ] Thuê Docker GPU theo giờ thử, hủy máy hoàn theo số đã trả
 - [ ] Kiểm tra dark mode, thu nhỏ cửa sổ (bảng Admin cuộn ngang), Tab thấy vòng focus
 - [ ] Chụp màn hình thật thay/đối chiếu ảnh Stitch trong báo cáo + slide

@@ -9,6 +9,7 @@
 <p class="kpi-note">Thuê/gia hạn trừ trực tiếp vào ví, hủy máy hoàn phần chưa dùng.</p>
 </div>
 <div class="card form-card"><h3>Nạp tiền mô phỏng</h3>
+<p><asp:Label ID="lblMsg" runat="server" Visible="false" /></p>
 <p class="muted">Nạp nhanh theo mệnh giá (mô phỏng):</p>
 <div class="denom-row">
 <asp:Button ID="btnDenom50k" runat="server" Text="50.000 đ" CssClass="btn secondary" CommandName="Denom" CommandArgument="50000" OnCommand="btnDenom_Command" />

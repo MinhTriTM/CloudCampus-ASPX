@@ -21,7 +21,7 @@ namespace CloudCampus
             // Chỉ Customer, và truy vấn luôn kèm UserId nên không xem được máy người khác
             // dù sửa id trên URL (chống IDOR).
             AuthHelper.RequireRole(Roles.Customer);
-            if (!IsPostBack) Bind();
+            if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(); }
         }
 
         private void ShowMsg(string text, bool ok)
@@ -124,15 +124,15 @@ namespace CloudCampus
 
         protected void btnStart_Click(object sender, EventArgs e)
         {
-            ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, VmId, "Running");
-            ShowMsg("Đã bật máy.", true);
+            var error = ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, VmId, "Running");
+            ShowMsg(error ?? "Đã bật máy.", error == null);
             Bind();
         }
 
         protected void btnStop_Click(object sender, EventArgs e)
         {
-            ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, VmId, "Stopped");
-            ShowMsg("Đã tắt máy.", true);
+            var error = ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, VmId, "Stopped");
+            ShowMsg(error ?? "Đã tắt máy.", error == null);
             Bind();
         }
 
@@ -142,7 +142,10 @@ namespace CloudCampus
             if (!int.TryParse(ddlMonths.SelectedValue, out months) ||
                 (months != 1 && months != 3 && months != 6 && months != 12))
             { ShowMsg("Số tháng gia hạn không hợp lệ.", false); return; }
-            var error = ProvisioningService.RenewMachine(AuthHelper.CurrentUserId.Value, VmId, months);
+            var error = ProvisioningService.RenewMachine(AuthHelper.CurrentUserId.Value, VmId, months,
+                RequestToken.Get(ViewState));
+            if (error == null || RequestToken.IsDuplicateMessage(error))
+                RequestToken.Rotate(ViewState);
             ShowMsg(error ?? "Đã gia hạn " + months + " tháng.", error == null);
             Bind();
         }

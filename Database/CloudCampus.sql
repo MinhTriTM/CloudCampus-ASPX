@@ -11,9 +11,12 @@
    Mật khẩu lưu dạng hash PBKDF2 (iterations.salt.hash), xem
    Scripts/TaoHashMatKhau.ps1 để tạo hash mới.
    ============================================================ */
+SET XACT_ABORT ON;
 IF DB_ID('CloudCampus') IS NULL CREATE DATABASE CloudCampus;
 GO
 USE CloudCampus;
+GO
+SET XACT_ABORT ON;
 GO
 
 
@@ -75,9 +78,6 @@ BEGIN
         LastUsedAt DATETIME NULL
     );
 END
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ApiKeys_UserId_IsActive' AND object_id = OBJECT_ID('dbo.ApiKeys'))
-    CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
-
 IF OBJECT_ID('dbo.Plans', 'U') IS NULL
 BEGIN
     CREATE TABLE Plans (
@@ -154,9 +154,6 @@ BEGIN
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Snapshots_VmId_CreatedAt' AND object_id = OBJECT_ID('dbo.Snapshots'))
-    CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
-
 /* Quy tắc tường lửa theo máy (mô phỏng): chỉ ghi cấu hình,
    chưa áp lên firewall thật của máy chủ. */
 IF OBJECT_ID('dbo.FirewallRules', 'U') IS NULL
@@ -171,9 +168,6 @@ BEGIN
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_FirewallRules_VmId' AND object_id = OBJECT_ID('dbo.FirewallRules'))
-    CREATE INDEX IX_FirewallRules_VmId ON FirewallRules(VmId, Port);
-
 /* Cài đặt hệ thống mô phỏng (Admin/SystemSettings.aspx):
    bảo trì, % giảm giá theo kỳ, thưởng giới thiệu. */
 IF OBJECT_ID('dbo.Settings', 'U') IS NULL
@@ -192,6 +186,9 @@ BEGIN
         Type NVARCHAR(30) NOT NULL,
         Amount DECIMAL(18,0) NOT NULL,
         Note NVARCHAR(300) NULL,
+        /* Token chống bấm đúp/F5: unique theo (UserId, IdempotencyKey)
+           ở index lọc phía dưới; giao dịch nội bộ để NULL. */
+        IdempotencyKey NVARCHAR(64) NULL,
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
@@ -205,6 +202,10 @@ BEGIN
         Amount DECIMAL(18,0) NOT NULL,
         DiscountPercent INT NOT NULL DEFAULT 0 CHECK (DiscountPercent BETWEEN 0 AND 100),
         Status NVARCHAR(20) NOT NULL DEFAULT 'Paid' CHECK (Status IN ('Paid','Unpaid','Refunded')),
+        /* Kỳ đã thanh toán của hóa đơn: gia hạn sớm kỳ sau bắt đầu khi kỳ
+           trước kết thúc, hủy máy hoàn theo từng kỳ không chồng/trùng. */
+        PeriodStart DATETIME NULL,
+        PeriodEnd DATETIME NULL,
         CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
     );
 END
@@ -264,6 +265,222 @@ BEGIN
 END
 GO
 
+/* ---------- Bổ sung đủ cột cho DB cũ (idempotent) ----------
+/* Bảng đã có từ bản cũ mà thiếu cột nào thì thêm cột đó kèm DEFAULT để
+   không lỗi trên dữ liệu cũ; cột khóa chính identity của bảng cũ được
+   giữ nguyên. Chạy lại: COL_LENGTH đã có giá trị nên bỏ qua hết. */
+IF OBJECT_ID('dbo.Roles', 'U') IS NOT NULL AND COL_LENGTH('dbo.Roles', 'Name') IS NULL
+    ALTER TABLE Roles ADD Name NVARCHAR(50) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'RoleId') IS NULL
+    ALTER TABLE Users ADD RoleId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'FullName') IS NULL
+    ALTER TABLE Users ADD FullName NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'Phone') IS NULL
+    ALTER TABLE Users ADD Phone NVARCHAR(20) NULL;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'Email') IS NULL
+    ALTER TABLE Users ADD Email NVARCHAR(150) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'PasswordHash') IS NULL
+    ALTER TABLE Users ADD PasswordHash NVARCHAR(300) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'FailedLoginCount') IS NULL
+    ALTER TABLE Users ADD FailedLoginCount INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'LockedUntil') IS NULL
+    ALTER TABLE Users ADD LockedUntil DATETIME NULL;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'IsActive') IS NULL
+    ALTER TABLE Users ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'CreatedAt') IS NULL
+    ALTER TABLE Users ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'ReferredByUserId') IS NULL
+    ALTER TABLE Users ADD ReferredByUserId INT NULL;
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'UserId') IS NULL
+    ALTER TABLE ApiKeys ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'Name') IS NULL
+    ALTER TABLE ApiKeys ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'KeyHash') IS NULL
+    ALTER TABLE ApiKeys ADD KeyHash NVARCHAR(64) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'Prefix') IS NULL
+    ALTER TABLE ApiKeys ADD Prefix NVARCHAR(20) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'IsActive') IS NULL
+    ALTER TABLE ApiKeys ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'CreatedAt') IS NULL
+    ALTER TABLE ApiKeys ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'LastUsedAt') IS NULL
+    ALTER TABLE ApiKeys ADD LastUsedAt DATETIME NULL;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'Name') IS NULL
+    ALTER TABLE Plans ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'Category') IS NULL
+    ALTER TABLE Plans ADD Category NVARCHAR(30) NOT NULL DEFAULT 'VPS';
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'CpuCores') IS NULL
+    ALTER TABLE Plans ADD CpuCores INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'RamGb') IS NULL
+    ALTER TABLE Plans ADD RamGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'SsdGb') IS NULL
+    ALTER TABLE Plans ADD SsdGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'GpuCount') IS NULL
+    ALTER TABLE Plans ADD GpuCount INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'PricePerHour') IS NULL
+    ALTER TABLE Plans ADD PricePerHour DECIMAL(18,0) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'PricePerMonth') IS NULL
+    ALTER TABLE Plans ADD PricePerMonth DECIMAL(18,0) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'Description') IS NULL
+    ALTER TABLE Plans ADD Description NVARCHAR(500) NULL;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'IsActive') IS NULL
+    ALTER TABLE Plans ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Name') IS NULL
+    ALTER TABLE Nodes ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Location') IS NULL
+    ALTER TABLE Nodes ADD Location NVARCHAR(100) NULL;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'CpuTotal') IS NULL
+    ALTER TABLE Nodes ADD CpuTotal INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'CpuUsed') IS NULL
+    ALTER TABLE Nodes ADD CpuUsed INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'RamTotalGb') IS NULL
+    ALTER TABLE Nodes ADD RamTotalGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'RamUsedGb') IS NULL
+    ALTER TABLE Nodes ADD RamUsedGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'SsdTotalGb') IS NULL
+    ALTER TABLE Nodes ADD SsdTotalGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'SsdUsedGb') IS NULL
+    ALTER TABLE Nodes ADD SsdUsedGb INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'GpuTotal') IS NULL
+    ALTER TABLE Nodes ADD GpuTotal INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'GpuUsed') IS NULL
+    ALTER TABLE Nodes ADD GpuUsed INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'IsActive') IS NULL
+    ALTER TABLE Nodes ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.Wallets', 'U') IS NOT NULL AND COL_LENGTH('dbo.Wallets', 'UserId') IS NULL
+    ALTER TABLE Wallets ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Wallets', 'U') IS NOT NULL AND COL_LENGTH('dbo.Wallets', 'Balance') IS NULL
+    ALTER TABLE Wallets ADD Balance DECIMAL(18,0) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'UserId') IS NULL
+    ALTER TABLE VirtualMachines ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'PlanId') IS NULL
+    ALTER TABLE VirtualMachines ADD PlanId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'NodeId') IS NULL
+    ALTER TABLE VirtualMachines ADD NodeId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'OsName') IS NULL
+    ALTER TABLE VirtualMachines ADD OsName NVARCHAR(50) NOT NULL DEFAULT N'Ubuntu 22.04';
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'IpAddress') IS NULL
+    ALTER TABLE VirtualMachines ADD IpAddress NVARCHAR(50) NULL;
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'Status') IS NULL
+    ALTER TABLE VirtualMachines ADD Status NVARCHAR(20) NOT NULL DEFAULT 'Stopped';
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'StartAt') IS NULL
+    ALTER TABLE VirtualMachines ADD StartAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND COL_LENGTH('dbo.VirtualMachines', 'ExpireAt') IS NULL
+    ALTER TABLE VirtualMachines ADD ExpireAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'VmId') IS NULL
+    ALTER TABLE Snapshots ADD VmId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'Name') IS NULL
+    ALTER TABLE Snapshots ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'SizeGB') IS NULL
+    ALTER TABLE Snapshots ADD SizeGB DECIMAL(10,2) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'CreatedAt') IS NULL
+    ALTER TABLE Snapshots ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'VmId') IS NULL
+    ALTER TABLE FirewallRules ADD VmId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'Port') IS NULL
+    ALTER TABLE FirewallRules ADD Port INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'Protocol') IS NULL
+    ALTER TABLE FirewallRules ADD Protocol NVARCHAR(10) NOT NULL DEFAULT 'TCP';
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'Action') IS NULL
+    ALTER TABLE FirewallRules ADD Action NVARCHAR(10) NOT NULL DEFAULT 'Deny';
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'SourceIp') IS NULL
+    ALTER TABLE FirewallRules ADD SourceIp NVARCHAR(45) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'CreatedAt') IS NULL
+    ALTER TABLE FirewallRules ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Settings', 'U') IS NOT NULL AND COL_LENGTH('dbo.Settings', 'Key') IS NULL
+    ALTER TABLE Settings ADD [Key] NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Settings', 'U') IS NOT NULL AND COL_LENGTH('dbo.Settings', 'Value') IS NULL
+    ALTER TABLE Settings ADD [Value] NVARCHAR(500) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'UserId') IS NULL
+    ALTER TABLE Transactions ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'Type') IS NULL
+    ALTER TABLE Transactions ADD Type NVARCHAR(30) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'Amount') IS NULL
+    ALTER TABLE Transactions ADD Amount DECIMAL(18,0) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'Note') IS NULL
+    ALTER TABLE Transactions ADD Note NVARCHAR(300) NULL;
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'IdempotencyKey') IS NULL
+    ALTER TABLE Transactions ADD IdempotencyKey NVARCHAR(64) NULL;
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND COL_LENGTH('dbo.Transactions', 'CreatedAt') IS NULL
+    ALTER TABLE Transactions ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'UserId') IS NULL
+    ALTER TABLE Invoices ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'VmId') IS NULL
+    ALTER TABLE Invoices ADD VmId INT NULL;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'Amount') IS NULL
+    ALTER TABLE Invoices ADD Amount DECIMAL(18,0) NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'DiscountPercent') IS NULL
+    ALTER TABLE Invoices ADD DiscountPercent INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'Status') IS NULL
+    ALTER TABLE Invoices ADD Status NVARCHAR(20) NOT NULL DEFAULT 'Paid';
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'PeriodStart') IS NULL
+    ALTER TABLE Invoices ADD PeriodStart DATETIME NULL;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'PeriodEnd') IS NULL
+    ALTER TABLE Invoices ADD PeriodEnd DATETIME NULL;
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND COL_LENGTH('dbo.Invoices', 'CreatedAt') IS NULL
+    ALTER TABLE Invoices ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'Code') IS NULL
+    ALTER TABLE Coupons ADD Code NVARCHAR(50) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'DiscountPercent') IS NULL
+    ALTER TABLE Coupons ADD DiscountPercent INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'PlanId') IS NULL
+    ALTER TABLE Coupons ADD PlanId INT NULL;
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'MaxUses') IS NULL
+    ALTER TABLE Coupons ADD MaxUses INT NOT NULL DEFAULT 100;
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'UsedCount') IS NULL
+    ALTER TABLE Coupons ADD UsedCount INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'ExpiresAt') IS NULL
+    ALTER TABLE Coupons ADD ExpiresAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.Coupons', 'U') IS NOT NULL AND COL_LENGTH('dbo.Coupons', 'IsActive') IS NULL
+    ALTER TABLE Coupons ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.UsageLogs', 'VmId') IS NULL
+    ALTER TABLE UsageLogs ADD VmId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.UsageLogs', 'CpuPercent') IS NULL
+    ALTER TABLE UsageLogs ADD CpuPercent INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.UsageLogs', 'RamPercent') IS NULL
+    ALTER TABLE UsageLogs ADD RamPercent INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.UsageLogs', 'BandwidthMb') IS NULL
+    ALTER TABLE UsageLogs ADD BandwidthMb BIGINT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.UsageLogs', 'RecordedAt') IS NULL
+    ALTER TABLE UsageLogs ADD RecordedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'UserId') IS NULL
+    ALTER TABLE SupportTickets ADD UserId INT NOT NULL DEFAULT 0;
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'VmId') IS NULL
+    ALTER TABLE SupportTickets ADD VmId INT NULL;
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'Title') IS NULL
+    ALTER TABLE SupportTickets ADD Title NVARCHAR(200) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'Content') IS NULL
+    ALTER TABLE SupportTickets ADD Content NVARCHAR(2000) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'Status') IS NULL
+    ALTER TABLE SupportTickets ADD Status NVARCHAR(20) NOT NULL DEFAULT 'Open';
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'AssignedTo') IS NULL
+    ALTER TABLE SupportTickets ADD AssignedTo INT NULL;
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'CreatedAt') IS NULL
+    ALTER TABLE SupportTickets ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND COL_LENGTH('dbo.SupportTickets', 'UpdatedAt') IS NULL
+    ALTER TABLE SupportTickets ADD UpdatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'UserId') IS NULL
+    ALTER TABLE AuditLogs ADD UserId INT NULL;
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'Action') IS NULL
+    ALTER TABLE AuditLogs ADD Action NVARCHAR(100) NOT NULL DEFAULT N'';
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'Detail') IS NULL
+    ALTER TABLE AuditLogs ADD Detail NVARCHAR(500) NULL;
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'IpAddress') IS NULL
+    ALTER TABLE AuditLogs ADD IpAddress NVARCHAR(50) NULL;
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'CreatedAt') IS NULL
+    ALTER TABLE AuditLogs ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
+
+/* Index tạo SAU khi đã đủ cột, để DB cũ thiếu cột không lỗi giữa chừng. */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ApiKeys_UserId_IsActive' AND object_id = OBJECT_ID('dbo.ApiKeys'))
+    CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Snapshots_VmId_CreatedAt' AND object_id = OBJECT_ID('dbo.Snapshots'))
+    CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_FirewallRules_VmId' AND object_id = OBJECT_ID('dbo.FirewallRules'))
+    CREATE INDEX IX_FirewallRules_VmId ON FirewallRules(VmId, Port);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_Transactions_UserId_IdempotencyKey' AND object_id = OBJECT_ID('dbo.Transactions'))
+    CREATE UNIQUE INDEX UX_Transactions_UserId_IdempotencyKey
+        ON Transactions(UserId, IdempotencyKey) WHERE IdempotencyKey IS NOT NULL;
+GO
 /* ---------- Dữ liệu mẫu (chỉ chèn khi chưa có) ---------- */
 INSERT INTO Roles(Name)
 SELECT v.Name FROM (VALUES ('Admin'), ('Technician'), ('Customer')) AS v(Name)

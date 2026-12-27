@@ -28,11 +28,42 @@ namespace CloudCampus
                 DataAccess.Param("@uid", userId));
         }
 
-        /// <summary>Nạp tiền mô phỏng (không cổng thanh toán thật).</summary>
-        public static void Deposit(int userId, decimal amount, string note)
+        /// <summary>Nạp tiền mô phỏng (không cổng thanh toán thật).
+        /// Trả null nếu thành công, thông báo nếu request đã được xử lý.</summary>
+        public static string Deposit(int userId, decimal amount, string note,
+            string idempotencyKey)
         {
             if (amount <= 0) throw new ArgumentException("Số tiền nạp phải dương.");
-            ChangeBalance(userId, amount, "Deposit", note);
+            return ChangeBalance(userId, amount, "Deposit", note, idempotencyKey);
+        }
+
+        internal static string NormalizeKey(string idempotencyKey)
+        {
+            if (string.IsNullOrWhiteSpace(idempotencyKey)) return null;
+            var key = idempotencyKey.Trim();
+            return key.Length <= 64 ? key : key.Substring(0, 64);
+        }
+
+        /// <summary>Request token đã ghi giao dịch chưa (kiểm tra trong
+        /// transaction của thao tác tiền, khóa theo index unique).</summary>
+        internal static bool HasProcessedRequest(SqlConnection conn,
+            SqlTransaction tx, int userId, string idempotencyKey)
+        {
+            var key = NormalizeKey(idempotencyKey);
+            if (key == null) return false;
+            using (var cmd = new SqlCommand(
+                "SELECT COUNT(*) FROM Transactions WITH (UPDLOCK, HOLDLOCK) " +
+                "WHERE UserId=@uid AND IdempotencyKey=@key", conn, tx))
+            {
+                cmd.Parameters.AddWithValue("@uid", userId);
+                cmd.Parameters.AddWithValue("@key", key);
+                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+            }
+        }
+
+        internal static bool IsUniqueViolation(SqlException ex)
+        {
+            return ex.Number == 2601 || ex.Number == 2627;
         }
 
         /// <summary>Trừ tiền; trả false nếu số dư không đủ, không trừ âm.</summary>
@@ -71,16 +102,24 @@ namespace CloudCampus
 
         public static void Refund(int userId, decimal amount, string note)
         {
-            if (amount > 0) ChangeBalance(userId, amount, "Refund", note);
+            if (amount > 0) ChangeBalance(userId, amount, "Refund", note, null);
         }
 
-        private static void ChangeBalance(int userId, decimal delta, string type, string note)
+        private static string ChangeBalance(int userId, decimal delta, string type,
+            string note, string idempotencyKey)
         {
             using (var conn = DataAccess.CreateConnection())
             {
                 conn.Open();
                 using (var tx = conn.BeginTransaction())
                 {
+                  try
+                  {
+                    if (HasProcessedRequest(conn, tx, userId, idempotencyKey))
+                    {
+                        tx.Rollback();
+                        return "Yêu cầu này đã được xử lý trước đó, số dư không bị cộng/trừ lại.";
+                    }
                     // Tạo ví nếu chưa có ngay trong transaction; trước đây ví
                     // thiếu dòng thì UPDATE trúng 0 dòng nhưng vẫn ghi giao
                     // dịch, tiền nạp "bốc hơi" khỏi số dư.
@@ -94,39 +133,31 @@ namespace CloudCampus
                     }
                     using (var cmd = new SqlCommand(
                         "UPDATE Wallets SET Balance=Balance+@delta WHERE UserId=@uid;" +
-                        "INSERT INTO Transactions(UserId,Type,Amount,Note) VALUES(@uid,@type,@delta,@note);",
+                        "INSERT INTO Transactions(UserId,Type,Amount,Note,IdempotencyKey) " +
+                        "VALUES(@uid,@type,@delta,@note,@key);",
                         conn, tx))
                     {
                         cmd.Parameters.AddWithValue("@uid", userId);
                         cmd.Parameters.AddWithValue("@delta", delta);
                         cmd.Parameters.AddWithValue("@type", type);
                         cmd.Parameters.AddWithValue("@note", (object)note ?? DBNull.Value);
+                        var key = NormalizeKey(idempotencyKey);
+                        cmd.Parameters.AddWithValue("@key", (object)key ?? DBNull.Value);
                         cmd.ExecuteNonQuery();
                     }
                     tx.Commit();
+                    return null;
+                  }
+                  catch (SqlException ex)
+                  {
+                    try { tx.Rollback(); } catch { }
+                    if (IsUniqueViolation(ex))
+                        return "Yêu cầu này đã được xử lý trước đó, số dư không bị cộng/trừ lại.";
+                    throw;
+                  }
                 }
             }
         }
 
-        /// <summary>
-        /// Kiểm tra mã giảm giá: còn hạn, còn lượt, đúng gói áp dụng.
-        /// Trả phần trăm giảm (0 nếu không hợp lệ) và tăng lượt dùng khi hợp lệ.
-        /// </summary>
-        public static int RedeemCoupon(string code, int planId)
-        {
-            if (string.IsNullOrWhiteSpace(code)) return 0;
-            // Một câu UPDATE có điều kiện duy nhất: kiểm tra hạn/lượt/gói và
-            // tăng lượt dùng nguyên tử. Bản cũ SELECT rồi UPDATE vô điều kiện
-            // nên hai request đồng thời đều qua được khi còn đúng 1 lượt,
-            // UsedCount vượt MaxUses.
-            var v = DataAccess.Scalar(
-                "UPDATE Coupons SET UsedCount=UsedCount+1 " +
-                "OUTPUT INSERTED.DiscountPercent " +
-                "WHERE Code=@code AND IsActive=1 AND ExpiresAt>GETDATE() " +
-                "AND UsedCount<MaxUses AND (PlanId IS NULL OR PlanId=@plan)",
-                DataAccess.Param("@code", code.Trim()),
-                DataAccess.Param("@plan", planId));
-            return v == null || v == DBNull.Value ? 0 : Convert.ToInt32(v);
-        }
     }
 }

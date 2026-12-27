@@ -9,7 +9,7 @@ namespace CloudCampus
     {
 
         protected void Page_Load(object sender, EventArgs e)
-        { AuthHelper.RequireRole(Roles.Customer); if (!IsPostBack) Bind(); }
+        { AuthHelper.RequireRole(Roles.Customer); if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(); } }
         private void Bind()
         {
             gv.DataSource = DataAccess.Query(
@@ -21,9 +21,15 @@ namespace CloudCampus
         protected void gv_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             var vmId = Convert.ToInt32(e.CommandArgument); string error = null;
-            if (e.CommandName == "Start") ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, vmId, "Running");
-            else if (e.CommandName == "Stop") ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, vmId, "Stopped");
-            else if (e.CommandName == "Renew") error = ProvisioningService.RenewMachine(AuthHelper.CurrentUserId.Value, vmId, 1);
+            if (e.CommandName == "Start") error = ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, vmId, "Running");
+            else if (e.CommandName == "Stop") error = ProvisioningService.SetStatus(AuthHelper.CurrentUserId.Value, vmId, "Stopped");
+            else if (e.CommandName == "Renew")
+            {
+                error = ProvisioningService.RenewMachine(AuthHelper.CurrentUserId.Value, vmId, 1,
+                    RequestToken.Get(ViewState));
+                if (error == null || RequestToken.IsDuplicateMessage(error))
+                    RequestToken.Rotate(ViewState);
+            }
             else if (e.CommandName == "Cancel") error = ProvisioningService.CancelMachine(AuthHelper.CurrentUserId.Value, vmId);
             lblMsg.Visible = error != null; lblMsg.CssClass = "msg-error"; lblMsg.Text = error;
             Bind();

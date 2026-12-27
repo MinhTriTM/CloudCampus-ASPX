@@ -34,7 +34,7 @@ namespace CloudCampus
         protected void Page_Load(object sender, EventArgs e)
         {
             AuthHelper.RequireRole(Roles.Customer);
-            if (!IsPostBack) Bind();
+            if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(); }
         }
 
         private static string Money(decimal value)
@@ -158,6 +158,18 @@ namespace CloudCampus
                 {
                     try
                     {
+                        if (WalletService.HasProcessedRequest(conn, tx, uid,
+                                RequestToken.Get(ViewState)))
+                        {
+                            tx.Rollback();
+                            RequestToken.Rotate(ViewState);
+                            ShowMsg("Yêu cầu thuê Docker GPU này đã được xử lý trước đó, ví không bị trừ lại.",
+                                false, null);
+                            Bind();
+                            return;
+                        }
+                        var nowDb = Convert.ToDateTime(
+                            new SqlCommand("SELECT GETDATE()", conn, tx).ExecuteScalar());
                         // (1) Khóa dòng gói và đọc lại giá/cấu hình trong transaction:
                         // gói bị tắt bán hoặc đổi giá giữa lúc xem và lúc thuê đều
                         // được chốt theo dữ liệu tại thời điểm thuê.
@@ -256,13 +268,16 @@ namespace CloudCampus
                             throw new InvalidOperationException("Không trừ được ví.");
 
                         Exec(conn, tx,
-                            "INSERT INTO Transactions(UserId, Type, Amount, Note) " +
-                            "VALUES(@uid, 'DockerGpu', -@price, @note)",
+                            "INSERT INTO Transactions(UserId, Type, Amount, Note, IdempotencyKey) " +
+                            "VALUES(@uid, 'DockerGpu', -@price, @note, @key)",
                             DataAccess.Param("@uid", uid),
                             DataAccess.Param("@price", price),
                             DataAccess.Param("@note", Truncate(
                                 "Thuê Docker GPU mô phỏng: " + imageLabel +
-                                ", gói " + planName + ", " + hours + " giờ", 300)));
+                                ", gói " + planName + ", " + hours + " giờ", 300)),
+                            DataAccess.Param("@key",
+                                (object)WalletService.NormalizeKey(
+                                    RequestToken.Get(ViewState)) ?? DBNull.Value));
 
                         Exec(conn, tx,
                             "UPDATE Nodes SET CpuUsed=CpuUsed+@cpu, RamUsedGb=RamUsedGb+@ram, " +
@@ -279,8 +294,7 @@ namespace CloudCampus
                             "INSERT INTO VirtualMachines(UserId, PlanId, NodeId, OsName, " +
                             "IpAddress, Status, StartAt, ExpireAt) " +
                             "OUTPUT INSERTED.VmId, INSERTED.ExpireAt " +
-                            "VALUES(@uid, @plan, @node, @os, @ip, 'Running', GETDATE(), " +
-                            "DATEADD(HOUR, @hours, GETDATE()))",
+                            "VALUES(@uid, @plan, @node, @os, @ip, 'Running', @start, @expire)",
                             conn, tx))
                         {
                             cmd.Parameters.AddWithValue("@uid", uid);
@@ -290,7 +304,8 @@ namespace CloudCampus
                             cmd.Parameters.AddWithValue("@os",
                                 Truncate("Docker: " + imageLabel, 50));
                             cmd.Parameters.AddWithValue("@ip", ip);
-                            cmd.Parameters.AddWithValue("@hours", hours);
+                            cmd.Parameters.AddWithValue("@start", nowDb);
+                            cmd.Parameters.AddWithValue("@expire", nowDb.AddHours(hours));
                             using (var reader = cmd.ExecuteReader())
                             {
                                 reader.Read();
@@ -302,11 +317,13 @@ namespace CloudCampus
                         // Hóa đơn cùng transaction: doanh thu và hoàn tiền
                         // khi hủy máy đối chiếu theo số đã trả thật.
                         Exec(conn, tx,
-                            "INSERT INTO Invoices(UserId, VmId, Amount, DiscountPercent, Status) " +
-                            "VALUES(@uid, @vm, @price, 0, 'Paid')",
+                            "INSERT INTO Invoices(UserId, VmId, Amount, DiscountPercent, Status, PeriodStart, PeriodEnd) " +
+                            "VALUES(@uid, @vm, @price, 0, 'Paid', @pstart, @pend)",
                             DataAccess.Param("@uid", uid),
                             DataAccess.Param("@vm", vmId),
-                            DataAccess.Param("@price", price));
+                            DataAccess.Param("@price", price),
+                            DataAccess.Param("@pstart", nowDb),
+                            DataAccess.Param("@pend", nowDb.AddHours(hours)));
 
                         Exec(conn, tx,
                             "INSERT INTO UsageLogs(VmId, CpuPercent, RamPercent, BandwidthMb) " +
@@ -325,6 +342,25 @@ namespace CloudCampus
                                 (object)Request.UserHostAddress ?? DBNull.Value));
 
                         tx.Commit();
+                        RequestToken.Rotate(ViewState);
+                    }
+                    catch (SqlException ex)
+                    {
+                        try { tx.Rollback(); } catch { /* đã rollback/commit trước đó */ }
+                        if (WalletService.IsUniqueViolation(ex))
+                        {
+                            RequestToken.Rotate(ViewState);
+                            ShowMsg("Yêu cầu thuê Docker GPU này đã được xử lý trước đó, ví không bị trừ lại.",
+                                false, null);
+                        }
+                        else
+                        {
+                            ShowMsg("Không thuê được Docker GPU do lỗi hệ thống. " +
+                                    "Giao dịch đã hủy toàn bộ, ví không bị trừ; hãy thử lại sau.",
+                                    false, null);
+                        }
+                        Bind();
+                        return;
                     }
                     catch (Exception)
                     {

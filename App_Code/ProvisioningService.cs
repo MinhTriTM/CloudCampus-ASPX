@@ -10,7 +10,8 @@ namespace CloudCampus
     /// Thuê/gia hạn/hủy đều chạy trong MỘT SqlTransaction (khóa dòng ví, node,
     /// máy, coupon) nên bấm đúp/request đồng thời không trừ tiền hai lần,
     /// không cấp vượt tài nguyên node, không hoàn tiền hai lần.
-    /// Hết số dư khi gia hạn thì máy chuyển trạng thái Suspended.
+    /// Gia hạn thiếu số dư chỉ tạm dừng máy ĐÃ quá hạn; máy còn hạn đã trả
+    /// không bị suspend vì một lần gia hạn sớm thất bại.
     /// </summary>
     public static class ProvisioningService
     {
@@ -81,7 +82,8 @@ namespace CloudCampus
         /// thời cấp vượt tài nguyên node).
         /// Trả thông báo lỗi hoặc null nếu thành công.
         /// </summary>
-        public static string RentMachine(int userId, int planId, int months, string osName, string couponCode)
+        public static string RentMachine(int userId, int planId, int months, string osName,
+            string couponCode, string idempotencyKey)
         {
             if (months <= 0) return "Số tháng thuê không hợp lệ.";
             WalletService.EnsureWallet(userId);
@@ -92,6 +94,12 @@ namespace CloudCampus
                 {
                     try
                     {
+                        if (WalletService.HasProcessedRequest(conn, tx, userId, idempotencyKey))
+                        {
+                            tx.Rollback();
+                            return "Yêu cầu thuê này đã được xử lý trước đó, ví không bị trừ lại.";
+                        }
+                        var nowDb = Convert.ToDateTime(ScalarTx(conn, tx, "SELECT GETDATE()"));
                         string planName = null;
                         int cpu = 0, ram = 0, ssd = 0, gpu = 0;
                         decimal monthly = 0m;
@@ -120,15 +128,41 @@ namespace CloudCampus
                         // chỉ bị tiêu ở câu UPDATE nguyên tử phía dưới, sau khi
                         // đã chắc chắn đủ tiền và còn node.
                         var discount = 0;
-                        if (!string.IsNullOrWhiteSpace(couponCode))
+                        var hasCoupon = !string.IsNullOrWhiteSpace(couponCode);
+                        if (hasCoupon)
                         {
-                            var d = ScalarTx(conn, tx,
-                                "SELECT DiscountPercent FROM Coupons WITH (UPDLOCK) " +
-                                "WHERE Code=@code AND IsActive=1 AND ExpiresAt>GETDATE() " +
-                                "AND UsedCount<MaxUses AND (PlanId IS NULL OR PlanId=@plan)",
-                                DataAccess.Param("@code", couponCode.Trim()),
-                                DataAccess.Param("@plan", planId));
-                            if (d != null && d != DBNull.Value) discount = Convert.ToInt32(d);
+                            // Coupon đã nhập mà không hợp lệ thì BÁO LỖI và
+                            // không thuê: bản cũ bỏ qua lặng lẽ rồi thuê giá
+                            // đầy đủ, khách tưởng được giảm mà bị trừ đủ.
+                            string couponError = null;
+                            using (var cmd = new SqlCommand(
+                                "SELECT DiscountPercent, PlanId, MaxUses, UsedCount, ExpiresAt, IsActive " +
+                                "FROM Coupons WITH (UPDLOCK) WHERE Code=@code", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@code", couponCode.Trim());
+                                using (var reader = cmd.ExecuteReader())
+                                {
+                                    if (!reader.Read())
+                                        couponError = "Mã giảm giá không tồn tại. Chưa thuê máy và chưa trừ tiền; hãy kiểm tra lại mã hoặc xóa mã để thuê giá thường.";
+                                    else if (!Convert.ToBoolean(reader["IsActive"]))
+                                        couponError = "Mã giảm giá đã bị vô hiệu hóa. Chưa thuê máy và chưa trừ tiền.";
+                                    else if (Convert.ToDateTime(reader["ExpiresAt"]) <= nowDb)
+                                        couponError = "Mã giảm giá đã hết hạn. Chưa thuê máy và chưa trừ tiền.";
+                                    else if (Convert.ToInt32(reader["UsedCount"]) >= Convert.ToInt32(reader["MaxUses"]))
+                                        couponError = "Mã giảm giá đã hết lượt sử dụng. Chưa thuê máy và chưa trừ tiền.";
+                                    else if (reader["PlanId"] != DBNull.Value &&
+                                             Convert.ToInt32(reader["PlanId"]) != planId)
+                                        couponError = "Mã giảm giá không áp dụng cho gói này. Chưa thuê máy và chưa trừ tiền.";
+                                    else
+                                    {
+                                        discount = Convert.ToInt32(reader["DiscountPercent"]);
+                                        if (discount <= 0 || discount > 100)
+                                            couponError = "Mã giảm giá không hợp lệ. Chưa thuê máy và chưa trừ tiền.";
+                                    }
+                                }
+                            }
+                            if (couponError != null)
+                            { tx.Rollback(); return couponError; }
                         }
                         var price = Math.Round(monthly * months * (100 - discount) / 100m, 0);
 
@@ -156,7 +190,7 @@ namespace CloudCampus
                         }
                         var nodeId = Convert.ToInt32(nodeValue);
 
-                        if (discount > 0)
+                        if (hasCoupon)
                         {
                             var used = Exec(conn, tx,
                                 "UPDATE Coupons SET UsedCount=UsedCount+1 " +
@@ -182,18 +216,21 @@ namespace CloudCampus
                             return "Số dư ví không đủ. Cần " + price.ToString("N0") + " đ.";
                         }
                         Exec(conn, tx,
-                            "INSERT INTO Transactions(UserId,Type,Amount,Note) VALUES(@uid,'Rent',-@price,@note)",
+                            "INSERT INTO Transactions(UserId,Type,Amount,Note,IdempotencyKey) VALUES(@uid,'Rent',-@price,@note,@key)",
                             DataAccess.Param("@uid", userId),
                             DataAccess.Param("@price", price),
-                            DataAccess.Param("@note", "Thuê gói " + planName + " " + months + " tháng"));
+                            DataAccess.Param("@note", "Thuê gói " + planName + " " + months + " tháng"),
+                            DataAccess.Param("@key",
+                                (object)WalletService.NormalizeKey(idempotencyKey) ?? DBNull.Value));
 
                         var ip = "10.10." + (nodeId % 250 + 1) + "." + (new Random().Next(2, 250));
                         var vmId = Convert.ToInt32(ScalarTx(conn, tx,
                             "INSERT INTO VirtualMachines(UserId,PlanId,NodeId,OsName,IpAddress,Status,StartAt,ExpireAt) " +
-                            "OUTPUT INSERTED.VmId VALUES(@uid,@plan,@node,@os,@ip,'Running',GETDATE(),DATEADD(MONTH,@months,GETDATE()))",
+                            "OUTPUT INSERTED.VmId VALUES(@uid,@plan,@node,@os,@ip,'Running',@start,@expire)",
                             DataAccess.Param("@uid", userId), DataAccess.Param("@plan", planId),
                             DataAccess.Param("@node", nodeId), DataAccess.Param("@os", osName),
-                            DataAccess.Param("@ip", ip), DataAccess.Param("@months", months)));
+                            DataAccess.Param("@ip", ip), DataAccess.Param("@start", nowDb),
+                            DataAccess.Param("@expire", nowDb.AddMonths(months))));
 
                         Exec(conn, tx,
                             "UPDATE Nodes SET CpuUsed=CpuUsed+@cpu, RamUsedGb=RamUsedGb+@ram, " +
@@ -202,9 +239,12 @@ namespace CloudCampus
                             DataAccess.Param("@ssd", ssd), DataAccess.Param("@gpu", gpu),
                             DataAccess.Param("@node", nodeId));
                         Exec(conn, tx,
-                            "INSERT INTO Invoices(UserId,VmId,Amount,DiscountPercent,Status) VALUES(@uid,@vm,@amt,@disc,'Paid')",
+                            "INSERT INTO Invoices(UserId,VmId,Amount,DiscountPercent,Status,PeriodStart,PeriodEnd) " +
+                            "VALUES(@uid,@vm,@amt,@disc,'Paid',@pstart,@pend)",
                             DataAccess.Param("@uid", userId), DataAccess.Param("@vm", vmId),
-                            DataAccess.Param("@amt", price), DataAccess.Param("@disc", discount));
+                            DataAccess.Param("@amt", price), DataAccess.Param("@disc", discount),
+                            DataAccess.Param("@pstart", nowDb),
+                            DataAccess.Param("@pend", nowDb.AddMonths(months)));
                         Exec(conn, tx,
                             "INSERT INTO UsageLogs(VmId,CpuPercent,RamPercent,BandwidthMb) VALUES(@vm,5,10,0)",
                             DataAccess.Param("@vm", vmId));
@@ -212,6 +252,13 @@ namespace CloudCampus
                             "VmId=" + vmId + " PlanId=" + planId + " Price=" + price);
                         tx.Commit();
                         return null;
+                    }
+                    catch (SqlException ex)
+                    {
+                        try { tx.Rollback(); } catch { }
+                        if (WalletService.IsUniqueViolation(ex))
+                            return "Yêu cầu thuê này đã được xử lý trước đó, ví không bị trừ lại.";
+                        throw;
                     }
                     catch
                     {
@@ -222,11 +269,14 @@ namespace CloudCampus
             }
         }
 
-        /// <summary>Gia hạn máy nguyên tử; không đủ tiền thì tạm dừng máy
-        /// (Suspended) và không trừ đồng nào. Hạn mới tính từ max(hạn cũ,
-        /// hôm nay) — bản cũ cộng từ hạn cũ nên máy đã hết hạn lâu gia hạn
-        /// xong vẫn hết hạn. Ghi hóa đơn để doanh thu đối chiếu được.</summary>
-        public static string RenewMachine(int userId, int vmId, int months)
+        /// <summary>Gia hạn máy nguyên tử. Thiếu số dư thì không trừ đồng
+        /// nào và CHỈ tạm dừng máy đã quá hạn; máy còn hạn đã trả giữ nguyên
+        /// trạng thái (gia hạn sớm thất bại không được phạt máy còn hạn).
+        /// Kỳ gia hạn bắt đầu từ max(hạn cũ, hiện tại) và được ghi vào hóa
+        /// đơn (PeriodStart/PeriodEnd) để hủy máy hoàn đúng phần chưa dùng
+        /// kể cả khi gia hạn sớm chồng kỳ.</summary>
+        public static string RenewMachine(int userId, int vmId, int months,
+            string idempotencyKey)
         {
             if (months <= 0) return "Số tháng gia hạn không hợp lệ.";
             WalletService.EnsureWallet(userId);
@@ -237,22 +287,35 @@ namespace CloudCampus
                 {
                     try
                     {
+                        if (WalletService.HasProcessedRequest(conn, tx, userId, idempotencyKey))
+                        {
+                            tx.Rollback();
+                            return "Yêu cầu gia hạn này đã được xử lý trước đó, ví không bị trừ lại.";
+                        }
+                        var nowDb = Convert.ToDateTime(ScalarTx(conn, tx, "SELECT GETDATE()"));
                         decimal price;
+                        DateTime expireAt;
+                        string status;
                         using (var cmd = new SqlCommand(
-                            "SELECT p.PricePerMonth FROM VirtualMachines vm WITH (UPDLOCK) " +
+                            "SELECT p.PricePerMonth, vm.ExpireAt, vm.Status " +
+                            "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +
                             "WHERE vm.VmId=@vm AND vm.UserId=@uid AND vm.Status<>'Cancelled'",
                             conn, tx))
                         {
                             cmd.Parameters.AddWithValue("@vm", vmId);
                             cmd.Parameters.AddWithValue("@uid", userId);
-                            var v = cmd.ExecuteScalar();
-                            if (v == null || v == DBNull.Value)
+                            using (var reader = cmd.ExecuteReader())
                             {
-                                tx.Rollback();
-                                return "Không tìm thấy máy đang hoạt động của bạn (máy đã hủy không gia hạn được).";
+                                if (!reader.Read())
+                                {
+                                    tx.Rollback();
+                                    return "Không tìm thấy máy đang hoạt động của bạn (máy đã hủy không gia hạn được).";
+                                }
+                                price = Convert.ToDecimal(reader["PricePerMonth"]) * months;
+                                expireAt = Convert.ToDateTime(reader["ExpireAt"]);
+                                status = Convert.ToString(reader["Status"]);
                             }
-                            price = Convert.ToDecimal(v) * months;
                         }
 
                         var charged = Exec(conn, tx,
@@ -262,37 +325,64 @@ namespace CloudCampus
                             DataAccess.Param("@uid", userId));
                         if (charged != 1)
                         {
-                            Exec(conn, tx,
-                                "UPDATE VirtualMachines SET Status='Suspended' " +
-                                "WHERE VmId=@vm AND UserId=@uid AND Status<>'Cancelled'",
-                                DataAccess.Param("@vm", vmId),
-                                DataAccess.Param("@uid", userId));
-                            AuditTx(conn, tx, userId, "SuspendMachine",
-                                "VmId=" + vmId + " hết số dư khi gia hạn");
-                            tx.Commit();
-                            return "Số dư không đủ, máy đã bị tạm dừng. Nạp thêm tiền rồi gia hạn lại.";
+                            if (expireAt <= nowDb)
+                            {
+                                Exec(conn, tx,
+                                    "UPDATE VirtualMachines SET Status='Suspended' " +
+                                    "WHERE VmId=@vm AND UserId=@uid AND Status<>'Cancelled' " +
+                                    "AND ExpireAt<=@now",
+                                    DataAccess.Param("@vm", vmId),
+                                    DataAccess.Param("@uid", userId),
+                                    DataAccess.Param("@now", nowDb));
+                                AuditTx(conn, tx, userId, "SuspendMachine",
+                                    "VmId=" + vmId + " đã quá hạn và hết số dư khi gia hạn");
+                                tx.Commit();
+                                return "Số dư không đủ và máy đã quá hạn nên đã bị tạm dừng. Nạp thêm tiền rồi gia hạn lại.";
+                            }
+                            tx.Rollback();
+                            return "Số dư không đủ để gia hạn, chưa trừ tiền. Máy vẫn còn hạn tới " +
+                                   expireAt.ToString("dd/MM/yyyy HH:mm") +
+                                   " và không bị tạm dừng; nạp thêm tiền rồi gia hạn lại.";
                         }
 
+                        var periodStart = expireAt > nowDb ? expireAt : nowDb;
+                        var periodEnd = periodStart.AddMonths(months);
                         Exec(conn, tx,
-                            "INSERT INTO Transactions(UserId,Type,Amount,Note) VALUES(@uid,'Renew',-@price,@note)",
+                            "INSERT INTO Transactions(UserId,Type,Amount,Note,IdempotencyKey) VALUES(@uid,'Renew',-@price,@note,@key)",
                             DataAccess.Param("@uid", userId),
                             DataAccess.Param("@price", price),
-                            DataAccess.Param("@note", "Gia hạn máy #" + vmId + " " + months + " tháng"));
+                            DataAccess.Param("@note", "Gia hạn máy #" + vmId + " " + months + " tháng"),
+                            DataAccess.Param("@key",
+                                (object)WalletService.NormalizeKey(idempotencyKey) ?? DBNull.Value));
+                        // Máy đang Stopped còn hạn thì giữ Stopped; máy
+                        // Suspended/quá hạn gia hạn thành công mới bật Running.
+                        var newStatus = (status == "Suspended" || expireAt <= nowDb)
+                            ? "Running" : status;
                         Exec(conn, tx,
-                            "UPDATE VirtualMachines SET Status='Running', " +
-                            "ExpireAt=DATEADD(MONTH,@m, CASE WHEN ExpireAt>GETDATE() THEN ExpireAt ELSE GETDATE() END) " +
+                            "UPDATE VirtualMachines SET Status=@status, ExpireAt=@expire " +
                             "WHERE VmId=@vm AND UserId=@uid AND Status<>'Cancelled'",
-                            DataAccess.Param("@m", months),
+                            DataAccess.Param("@status", newStatus),
+                            DataAccess.Param("@expire", periodEnd),
                             DataAccess.Param("@vm", vmId),
                             DataAccess.Param("@uid", userId));
                         Exec(conn, tx,
-                            "INSERT INTO Invoices(UserId,VmId,Amount,DiscountPercent,Status) VALUES(@uid,@vm,@amt,0,'Paid')",
+                            "INSERT INTO Invoices(UserId,VmId,Amount,DiscountPercent,Status,PeriodStart,PeriodEnd) " +
+                            "VALUES(@uid,@vm,@amt,0,'Paid',@pstart,@pend)",
                             DataAccess.Param("@uid", userId), DataAccess.Param("@vm", vmId),
-                            DataAccess.Param("@amt", price));
+                            DataAccess.Param("@amt", price),
+                            DataAccess.Param("@pstart", periodStart),
+                            DataAccess.Param("@pend", periodEnd));
                         AuditTx(conn, tx, userId, "RenewMachine",
                             "VmId=" + vmId + " Months=" + months + " Price=" + price);
                         tx.Commit();
                         return null;
+                    }
+                    catch (SqlException ex)
+                    {
+                        try { tx.Rollback(); } catch { }
+                        if (WalletService.IsUniqueViolation(ex))
+                            return "Yêu cầu gia hạn này đã được xử lý trước đó, ví không bị trừ lại.";
+                        throw;
                     }
                     catch
                     {
@@ -307,9 +397,11 @@ namespace CloudCampus
         /// Hủy máy nguyên tử: câu UPDATE trạng thái có điều kiện
         /// Status&lt;&gt;'Cancelled' là cổng duy nhất — request thứ hai (bấm đúp/
         /// đồng thời) trúng 0 dòng nên không hoàn tiền/trả tài nguyên lần nữa.
-        /// Hoàn tiền theo tỉ lệ thời gian còn lại của hóa đơn đã trả gần nhất
-        /// và không vượt số đã trả; bản cũ hoàn theo giá tháng của gói nên
-        /// máy Docker GPU thuê theo giờ hủy sớm được hoàn cả tháng.
+        /// Hoàn tiền cộng theo TỪNG kỳ hóa đơn (PeriodStart/PeriodEnd):
+        /// mỗi kỳ hoàn tỉ lệ phần chưa dùng của chính kỳ đó, trần bằng số
+        /// đã trả của kỳ — gia hạn sớm chồng kỳ không hoàn trùng phần đã
+        /// dùng và không bỏ sót kỳ cũ còn chưa dùng. Hóa đơn cũ chưa có
+        /// kỳ (trước bản này) dùng cách cũ theo hóa đơn gần nhất.
         /// </summary>
         public static string CancelMachine(int userId, int vmId)
         {
@@ -375,35 +467,62 @@ namespace CloudCampus
                             DataAccess.Param("@ssd", ssd), DataAccess.Param("@gpu", gpu),
                             DataAccess.Param("@node", nodeId));
 
-                        var now = DateTime.Now;
-                        var totalDays = Math.Max(1.0, (expireAt - startAt).TotalDays);
+                        var now = Convert.ToDateTime(
+                            ScalarTx(conn, tx, "SELECT GETDATE()"));
                         var daysLeft = Math.Max(0.0, (expireAt - now).TotalDays);
-                        // Kỳ đã trả gần nhất: từ lúc hóa đơn được tạo tới hạn
-                        // máy, để gia hạn không bị chia loãng theo tuổi máy.
-                        decimal paid = 0m;
-                        var paidAt = startAt;
+                        decimal refund = 0m;
+                        var hasPeriodInvoice = false;
+                        decimal latestPaid = 0m;
+                        var latestPaidAt = startAt;
                         using (var cmd = new SqlCommand(
-                            "SELECT TOP 1 Amount, CreatedAt FROM Invoices WITH (UPDLOCK) " +
+                            "SELECT Amount, CreatedAt, PeriodStart, PeriodEnd " +
+                            "FROM Invoices WITH (UPDLOCK) " +
                             "WHERE VmId=@vm AND UserId=@uid AND Status='Paid' " +
-                            "ORDER BY InvoiceId DESC", conn, tx))
+                            "ORDER BY InvoiceId", conn, tx))
                         {
                             cmd.Parameters.AddWithValue("@vm", vmId);
                             cmd.Parameters.AddWithValue("@uid", userId);
                             using (var reader = cmd.ExecuteReader())
                             {
-                                if (reader.Read())
+                                while (reader.Read())
                                 {
-                                    paid = Convert.ToDecimal(reader["Amount"]);
-                                    paidAt = Convert.ToDateTime(reader["CreatedAt"]);
+                                    var amount = Convert.ToDecimal(reader["Amount"]);
+                                    latestPaid = amount;
+                                    latestPaidAt = Convert.ToDateTime(reader["CreatedAt"]);
+                                    if (reader["PeriodStart"] == DBNull.Value ||
+                                        reader["PeriodEnd"] == DBNull.Value)
+                                        continue;
+                                    hasPeriodInvoice = true;
+                                    var periodStart = Convert.ToDateTime(reader["PeriodStart"]);
+                                    var periodEnd = Convert.ToDateTime(reader["PeriodEnd"]);
+                                    var periodSeconds = (periodEnd - periodStart).TotalSeconds;
+                                    if (amount <= 0 || periodSeconds <= 0) continue;
+                                    // Phần chưa dùng của kỳ: từ max(hiện tại,
+                                    // đầu kỳ) tới cuối kỳ. Kỳ tương lai do gia
+                                    // hạn sớm hoàn đủ; kỳ đang dùng hoàn phần
+                                    // còn lại; kỳ đã qua hoàn 0.
+                                    var unusedStart = now > periodStart ? now : periodStart;
+                                    var unusedSeconds = Math.Max(0.0,
+                                        (periodEnd - unusedStart).TotalSeconds);
+                                    var part = amount * (decimal)(unusedSeconds / periodSeconds);
+                                    if (part > amount) part = amount;
+                                    refund += part;
                                 }
                             }
                         }
-                        totalDays = Math.Max(1.0, (expireAt - paidAt).TotalDays);
-                        decimal refund;
-                        if (paid > 0)
+                        if (hasPeriodInvoice)
                         {
-                            refund = Math.Round(paid * (decimal)(daysLeft / totalDays), 0);
-                            if (refund > paid) refund = paid;
+                            refund = Math.Round(refund, 0);
+                        }
+                        else if (latestPaid > 0)
+                        {
+                            // Hóa đơn cũ chưa ghi kỳ: giữ cách tính trước đây
+                            // (hóa đơn gần nhất, trần số đã trả) để không đổi
+                            // hành vi dữ liệu cũ một cách khó đoán.
+                            var totalDays = Math.Max(1.0, (expireAt - latestPaidAt).TotalDays);
+                            refund = Math.Round(
+                                latestPaid * (decimal)(daysLeft / totalDays), 0);
+                            if (refund > latestPaid) refund = latestPaid;
                         }
                         else
                         {
@@ -441,14 +560,61 @@ namespace CloudCampus
             }
         }
 
-        public static void SetStatus(int userId, int vmId, string status)
+        /// <summary>Bật/tắt máy. Chỉ bật Running khi máy không Suspended,
+        /// không Cancelled và còn hạn (ExpireAt &gt; hiện tại) — kiểm tra
+        /// ngay trong câu UPDATE nguyên tử, không đọc-rồi-ghi. Tắt máy cũng
+        /// không được đổi Suspended thành Stopped để lách qua đường bật lại.
+        /// Trả null nếu thành công, thông báo tiếng Việt nếu bị chặn.</summary>
+        public static string SetStatus(int userId, int vmId, string status)
         {
-            if (status != "Running" && status != "Stopped") return;
-            DataAccess.Execute(
-                "UPDATE VirtualMachines SET Status=@s WHERE VmId=@vm AND UserId=@uid AND Status<>'Cancelled'",
-                DataAccess.Param("@s", status), DataAccess.Param("@vm", vmId),
+            if (status != "Running" && status != "Stopped")
+                return "Trạng thái máy không hợp lệ.";
+            int changed;
+            if (status == "Running")
+            {
+                changed = DataAccess.Execute(
+                    "UPDATE VirtualMachines SET Status='Running' " +
+                    "WHERE VmId=@vm AND UserId=@uid " +
+                    "AND Status IN ('Running','Stopped') AND ExpireAt>GETDATE()",
+                    DataAccess.Param("@vm", vmId),
+                    DataAccess.Param("@uid", userId));
+            }
+            else
+            {
+                changed = DataAccess.Execute(
+                    "UPDATE VirtualMachines SET Status='Stopped' " +
+                    "WHERE VmId=@vm AND UserId=@uid " +
+                    "AND Status IN ('Running','Stopped')",
+                    DataAccess.Param("@vm", vmId),
+                    DataAccess.Param("@uid", userId));
+            }
+            if (changed == 1)
+            {
+                AuditLog.Write("VmStatus", "VmId=" + vmId + " -> " + status);
+                return null;
+            }
+
+            // Không đổi được: đọc lại để báo đúng lý do (không dùng dữ liệu
+            // này để quyết định ghi, quyết định đã nằm ở UPDATE phía trên).
+            var rows = DataAccess.Query(
+                "SELECT Status, ExpireAt, GETDATE() AS NowDb FROM VirtualMachines " +
+                "WHERE VmId=@vm AND UserId=@uid",
+                DataAccess.Param("@vm", vmId),
                 DataAccess.Param("@uid", userId));
-            AuditLog.Write("VmStatus", "VmId=" + vmId + " -> " + status);
+            if (rows.Rows.Count == 0)
+                return "Không tìm thấy máy của bạn.";
+            var current = Convert.ToString(rows.Rows[0]["Status"]);
+            var expireAt = Convert.ToDateTime(rows.Rows[0]["ExpireAt"]);
+            var nowDb = Convert.ToDateTime(rows.Rows[0]["NowDb"]);
+            if (current == "Cancelled")
+                return "Máy đã hủy, không bật/tắt lại được.";
+            if (current == "Suspended")
+                return "Máy đang bị tạm dừng (Suspended) do quá hạn/thiếu số dư. " +
+                       "Hãy nạp tiền và gia hạn để mở lại máy; không bật trực tiếp được.";
+            if (status == "Running" && expireAt <= nowDb)
+                return "Máy đã hết hạn lúc " + expireAt.ToString("dd/MM/yyyy HH:mm") +
+                       ". Hãy gia hạn trước khi bật máy.";
+            return "Không đổi được trạng thái máy lúc này, vui lòng tải lại trang và thử lại.";
         }
     }
 }

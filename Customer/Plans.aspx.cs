@@ -9,7 +9,7 @@ namespace CloudCampus
     {
 
         protected void Page_Load(object sender, EventArgs e)
-        { if (!IsPostBack) Bind(""); }
+        { if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(""); } }
         private void Bind(string keyword)
         {
             rptPlans.DataSource = DataAccess.Query(
@@ -31,7 +31,10 @@ namespace CloudCampus
             if (months < 1 || months > 12) months = 1;
             var coupon = ((TextBox)e.Item.FindControl("txtCoupon")).Text;
             var error = ProvisioningService.RentMachine(AuthHelper.CurrentUserId.Value,
-                Convert.ToInt32(e.CommandArgument), months, "Ubuntu 22.04", coupon);
+                Convert.ToInt32(e.CommandArgument), months, "Ubuntu 22.04", coupon,
+                RequestToken.Get(ViewState));
+            if (error == null || RequestToken.IsDuplicateMessage(error))
+                RequestToken.Rotate(ViewState);
             lblMsg.Visible = true;
             lblMsg.CssClass = error == null ? "msg-ok" : "msg-error";
             lblMsg.Text = error ?? "Thuê máy thành công! Xem ở trang Máy của tôi.";
