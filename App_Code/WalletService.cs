@@ -19,8 +19,12 @@ namespace CloudCampus
 
         public static void EnsureWallet(int userId)
         {
+            // UPDLOCK+HOLDLOCK trong một batch: hai request đồng thời không
+            // cùng chèn hai dòng ví (UserId UNIQUE) làm một request văng lỗi.
             DataAccess.Execute(
-                "IF NOT EXISTS(SELECT 1 FROM Wallets WHERE UserId=@uid) INSERT INTO Wallets(UserId,Balance) VALUES(@uid,0)",
+                "BEGIN TRANSACTION; " +
+                "IF NOT EXISTS(SELECT 1 FROM Wallets WITH (UPDLOCK, HOLDLOCK) WHERE UserId=@uid) " +
+                "INSERT INTO Wallets(UserId,Balance) VALUES(@uid,0); COMMIT TRANSACTION;",
                 DataAccess.Param("@uid", userId));
         }
 
@@ -56,7 +60,7 @@ namespace CloudCampus
                         cmd.Parameters.AddWithValue("@uid", userId);
                         cmd.Parameters.AddWithValue("@amt", amount);
                         cmd.Parameters.AddWithValue("@type", type);
-                        cmd.Parameters.AddWithValue("@note", note);
+                        cmd.Parameters.AddWithValue("@note", (object)note ?? DBNull.Value);
                         cmd.ExecuteNonQuery();
                     }
                     tx.Commit();
@@ -77,6 +81,17 @@ namespace CloudCampus
                 conn.Open();
                 using (var tx = conn.BeginTransaction())
                 {
+                    // Tạo ví nếu chưa có ngay trong transaction; trước đây ví
+                    // thiếu dòng thì UPDATE trúng 0 dòng nhưng vẫn ghi giao
+                    // dịch, tiền nạp "bốc hơi" khỏi số dư.
+                    using (var cmd = new SqlCommand(
+                        "IF NOT EXISTS(SELECT 1 FROM Wallets WITH (UPDLOCK, HOLDLOCK) WHERE UserId=@uid) " +
+                        "INSERT INTO Wallets(UserId,Balance) VALUES(@uid,0);",
+                        conn, tx))
+                    {
+                        cmd.Parameters.AddWithValue("@uid", userId);
+                        cmd.ExecuteNonQuery();
+                    }
                     using (var cmd = new SqlCommand(
                         "UPDATE Wallets SET Balance=Balance+@delta WHERE UserId=@uid;" +
                         "INSERT INTO Transactions(UserId,Type,Amount,Note) VALUES(@uid,@type,@delta,@note);",
@@ -85,7 +100,7 @@ namespace CloudCampus
                         cmd.Parameters.AddWithValue("@uid", userId);
                         cmd.Parameters.AddWithValue("@delta", delta);
                         cmd.Parameters.AddWithValue("@type", type);
-                        cmd.Parameters.AddWithValue("@note", note);
+                        cmd.Parameters.AddWithValue("@note", (object)note ?? DBNull.Value);
                         cmd.ExecuteNonQuery();
                     }
                     tx.Commit();
@@ -100,16 +115,18 @@ namespace CloudCampus
         public static int RedeemCoupon(string code, int planId)
         {
             if (string.IsNullOrWhiteSpace(code)) return 0;
-            var table = DataAccess.Query(
-                "SELECT CouponId, DiscountPercent, PlanId FROM Coupons " +
-                "WHERE Code=@code AND IsActive=1 AND ExpiresAt>GETDATE() AND UsedCount<MaxUses",
-                DataAccess.Param("@code", code.Trim()));
-            if (table.Rows.Count == 0) return 0;
-            var row = table.Rows[0];
-            if (row["PlanId"] != DBNull.Value && Convert.ToInt32(row["PlanId"]) != planId) return 0;
-            DataAccess.Execute("UPDATE Coupons SET UsedCount=UsedCount+1 WHERE CouponId=@id",
-                DataAccess.Param("@id", Convert.ToInt32(row["CouponId"])));
-            return Convert.ToInt32(row["DiscountPercent"]);
+            // Một câu UPDATE có điều kiện duy nhất: kiểm tra hạn/lượt/gói và
+            // tăng lượt dùng nguyên tử. Bản cũ SELECT rồi UPDATE vô điều kiện
+            // nên hai request đồng thời đều qua được khi còn đúng 1 lượt,
+            // UsedCount vượt MaxUses.
+            var v = DataAccess.Scalar(
+                "UPDATE Coupons SET UsedCount=UsedCount+1 " +
+                "OUTPUT INSERTED.DiscountPercent " +
+                "WHERE Code=@code AND IsActive=1 AND ExpiresAt>GETDATE() " +
+                "AND UsedCount<MaxUses AND (PlanId IS NULL OR PlanId=@plan)",
+                DataAccess.Param("@code", code.Trim()),
+                DataAccess.Param("@plan", planId));
+            return v == null || v == DBNull.Value ? 0 : Convert.ToInt32(v);
         }
     }
 }

@@ -5,7 +5,7 @@ Thuê VPS làm bài tập, GPU train AI theo giờ, lưu trữ dataset, gói API
 trả bằng ví nội bộ, không cần thẻ ngân hàng. Cấp máy mô phỏng có kiểm tra
 tài nguyên node thật trong database.
 
-Repo: https://github.com/MinhTriTM/CloudCampus
+Repo: https://github.com/MinhTriTM/CloudCampus-ASPX
 
 ## Kiến trúc
 
@@ -33,7 +33,7 @@ CloudCampus/
 ├── Guide.aspx  Hướng dẫn RDP/SSH/NAS/nạp ví công khai; Status.aspx trạng thái node
 │               công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
-├── Database/   CloudCampus.sql (tạo DB + seed)
+├── Database/   CloudCampus.sql (1 script idempotent: tạo DB/bảng/cột/seed còn thiếu, chạy lại không xóa dữ liệu)
 ├── Scripts/    TaoHashMatKhau.ps1
 ├── Site.Master + Content/site.css
 └── Web.config  Chuỗi kết nối CloudCampusDb
@@ -45,75 +45,43 @@ SupportTickets, AuditLogs`
 — khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
 số dư không âm, trạng thái máy/ticket theo danh sách).
 
-## Cách chạy (Windows + Visual Studio)
+## Cách chạy (Windows + Visual Studio + SQL Server)
 
-1. Cài SQL Server (Express/LocalDB) và SSMS. Mở `Database/CloudCampus.sql`,
-   chạy toàn bộ — script tự tạo database `CloudCampus` và dữ liệu mẫu.
-   Nếu database đã tạo từ bản cũ và muốn giữ dữ liệu, chỉ cần chạy thêm:
-   `ALTER TABLE Users ADD Phone NVARCHAR(20) NULL;` (cột số điện thoại cho trang Hồ sơ)
-   và tạo bảng API Key:
+Chuẩn bị: Visual Studio 2022 (workload **ASP.NET and web development**,
+kèm IIS Express) và SQL Server Express hoặc LocalDB + SSMS.
 
-   ```sql
-   CREATE TABLE ApiKeys (
-       Id INT IDENTITY(1,1) PRIMARY KEY,
-       UserId INT NOT NULL REFERENCES Users(UserId),
-       Name NVARCHAR(100) NOT NULL,
-       KeyHash NVARCHAR(64) NOT NULL,
-       Prefix NVARCHAR(20) NOT NULL,
-       IsActive BIT NOT NULL DEFAULT 1,
-       CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
-       LastUsedAt DATETIME NULL
-   );
-   CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
-   ```
+1. **Tạo/nâng cấp database** — mở SSMS, kết nối instance SQL của máy,
+   mở file `Database/CloudCampus.sql`, bấm **Execute** chạy toàn bộ.
+   Script là **idempotent**: tạo database `CloudCampus` nếu chưa có,
+   tạo đủ **16 bảng** (`Roles, Users, ApiKeys, Plans, Nodes, Wallets,
+   VirtualMachines, Snapshots, FirewallRules, Settings, Transactions,
+   Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`), bổ sung
+   cột/index còn thiếu cho DB cũ và chèn dữ liệu mẫu còn thiếu.
+   **Chạy lại nhiều lần không lỗi và không xóa dữ liệu** — không cần
+   chạy migration tay riêng nữa. Cuối script có bảng đối chiếu 16 bảng,
+   tất cả phải hiện `OK`.
+2. **Mở project** — Visual Studio → **File → Open → Web Site…** → chọn
+   thư mục gốc của repo (thư mục chứa `Web.config` và `Default.aspx`).
+   Đây là Web Site Project: code trong `App_Code` biên dịch động,
+   không có file `.sln`/`.csproj`/`.designer.cs`, không cần NuGet restore.
+3. **Chuỗi kết nối** — mở `Web.config`, khóa `CloudCampusDb` mặc định là
+   `Server=.\SQLEXPRESS;Database=CloudCampus;Trusted_Connection=True;...`.
+   Nếu dùng LocalDB, đổi thành
+   `Server=(localdb)\MSSQLLocalDB;Database=CloudCampus;Trusted_Connection=True;...`.
+   Tài khoản Windows đăng nhập VS phải có quyền vào database (Trusted_Connection).
+4. **Chạy** — đặt `Default.aspx` làm trang bắt đầu (chuột phải →
+   *Set As Start Page* nếu cần) rồi nhấn **F5** (IIS Express, cổng ngẫu
+   nhiên dạng `http://localhost:xxxxx/`). Trang chủ hiện danh sách gói mẫu.
+5. **Đăng nhập demo** bằng tài khoản ở mục dưới; thuê thử một gói bằng
+   ví mẫu 500.000 đ, kiểm tra trang Máy của tôi, Ví, Hóa đơn.
+6. **Lỗi thường gặp**: *Cannot open database* → chưa chạy script ở bước 1
+   hoặc sai tên instance trong `Web.config`; *Login failed* → tài khoản
+   Windows chưa có quyền SQL; trang trắng/lỗi biên dịch → chụp nguyên
+   văn thông báo lỗi (file + dòng) gửi kèm khi báo lỗi.
 
-   Và migration cho snapshot + giới thiệu bạn bè:
-
-   ```sql
-   ALTER TABLE Users ADD ReferredByUserId INT NULL REFERENCES Users(UserId);
-
-   CREATE TABLE Snapshots (
-       Id INT IDENTITY(1,1) PRIMARY KEY,
-       VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
-       Name NVARCHAR(100) NOT NULL,
-       SizeGB DECIMAL(10,2) NOT NULL CHECK (SizeGB > 0),
-       CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
-   );
-   CREATE INDEX IX_Snapshots_VmId_CreatedAt ON Snapshots(VmId, CreatedAt DESC);
-   ```
-
-   Và migration cho tường lửa + cài đặt hệ thống:
-
-   ```sql
-   CREATE TABLE FirewallRules (
-       Id INT IDENTITY(1,1) PRIMARY KEY,
-       VmId INT NOT NULL REFERENCES VirtualMachines(VmId),
-       Port INT NOT NULL CHECK (Port BETWEEN 1 AND 65535),
-       Protocol NVARCHAR(10) NOT NULL CHECK (Protocol IN ('TCP','UDP')),
-       Action NVARCHAR(10) NOT NULL CHECK (Action IN ('Allow','Deny')),
-       SourceIp NVARCHAR(45) NOT NULL,
-       CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
-   );
-   CREATE INDEX IX_FirewallRules_VmId ON FirewallRules(VmId, Port);
-
-   CREATE TABLE Settings (
-       [Key] NVARCHAR(100) NOT NULL PRIMARY KEY,
-       [Value] NVARCHAR(500) NOT NULL
-   );
-   INSERT INTO Settings([Key], [Value]) VALUES
-   ('maintenance_mode', '0'),
-   ('maintenance_message', N'Hệ thống đang bảo trì theo kế hoạch. Máy ảo hiện tại vẫn hoạt động; vui lòng quay lại sau ít phút.'),
-   ('term_discount_3m', '5'),
-   ('term_discount_6m', '10'),
-   ('term_discount_12m', '15'),
-   ('referral_reward', '20000');
-   ```
-2. Mở Visual Studio → **File → Open → Web Site** → chọn thư mục `CloudCampus`
-   (dạng Web Site Project, code trong `App_Code` biên dịch động, không cần
-   file `.sln`/`.csproj` hay `.designer.cs`).
-3. Sửa chuỗi kết nối trong `Web.config` nếu máy không dùng `.\SQLEXPRESS`
-   (ví dụ LocalDB: `(localdb)\MSSQLLocalDB`).
-4. Nhấn F5 (IIS Express). Trang chủ hiện danh sách gói mẫu.
+> Lưu ý trung thực: khung project dựng và rà soát tĩnh trên Linux,
+> **chưa biên dịch/chạy thật trên Windows** tính đến 27/12/2026.
+> Lần chạy đầu trên máy Windows là mốc kiểm chứng quyết định.
 
 ## Tài khoản mẫu (chỉ dùng local/demo)
 
@@ -135,11 +103,11 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 
 - **Tính giá** theo tháng (và hiển thị giá/giờ cho GPU), áp mã giảm giá
   có hạn dùng, giới hạn lượt, giới hạn theo gói.
-- **Cấp máy**: chỉ cấp khi node còn đủ CPU/RAM/SSD/GPU; trừ ví trong
-  transaction có khóa dòng chống bấm đúp/race condition; ghi hóa đơn,
-  log sử dụng và audit log.
+- **Cấp máy**: chỉ cấp khi node còn đủ CPU/RAM/SSD/GPU; khóa gói/ví/node/
+  coupon và trừ ví + cấp máy + hóa đơn trong **một transaction** chống
+  bấm đúp/race condition; thiếu tiền/hết node thì không tiêu lượt coupon.
 - **Gia hạn**: không đủ số dư thì máy chuyển `Suspended` thay vì trừ âm.
-- **Hủy máy**: trả tài nguyên về node, hoàn tiền phần ngày chưa dùng.
+- **Hủy máy**: trả tài nguyên về node, hoàn tiền theo tỉ lệ thời gian còn lại của hóa đơn đã trả gần nhất, không vượt số đã trả; hủy hai lần không hoàn hai lần.
 - **Ví**: nạp mô phỏng, mọi biến động ghi `Transactions`.
 - **API Key**: khách tự tạo/thu hồi key `cc_live_…`, hiển thị key gốc đúng
   một lần, database chỉ lưu hash SHA-256 + prefix; tối đa 10 key đang
@@ -215,9 +183,21 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - [ ] Ngày 2: chạy thật trên VS + SQL Server, sửa lỗi biên dịch/kết nối
 - [x] Ngày 3: hoàn thiện CRUD Admin (sửa trực tiếp trên GridView), biểu đồ doanh thu CSS trên Dashboard
 - [x] Ngày 4: trang chi tiết máy (gia hạn/hủy), đổi mật khẩu; còn quên mật khẩu mô phỏng
-- [ ] Ngày 5: kiểm thử bảo mật (SQLi/XSS/phân quyền), dữ liệu demo đẹp
-- [ ] Ngày 6: viết báo cáo + slide, chụp màn hình
+- [x] Ngày 5: rà soát logic tiền nguyên tử (thuê/gia hạn/hủy/coupon/doanh thu ròng), script SQL idempotent 16 bảng, focus-visible/bảng hẹp (27/12)
+- [x] Ngày 6: báo cáo 10 chương + slide 14 trang trong `docs/` (chụp màn hình thật sau khi chạy Windows)
 - [ ] Ngày 7: đóng gói nộp, rehearsal vấn đáp
+
+## Checklist nộp bài
+
+- [ ] Chạy `Database/CloudCampus.sql` trong SSMS, bảng đối chiếu đủ 16 dòng `OK`
+- [ ] Mở Web Site trong Visual Studio, F5 không lỗi biên dịch, trang chủ hiện gói mẫu
+- [ ] Đăng nhập đủ 3 vai trò demo (Admin/Technician/Customer)
+- [ ] Thuê thử 1 gói bằng ví mẫu + mã `SINHVIEN20`, thấy máy ở Máy của tôi, hóa đơn và giao dịch ví khớp
+- [ ] Gia hạn và hủy máy thử: hoàn tiền phần chưa dùng vào ví, hủy lần hai không hoàn nữa
+- [ ] Thuê Docker GPU theo giờ thử, hủy máy hoàn theo số đã trả
+- [ ] Kiểm tra dark mode, thu nhỏ cửa sổ (bảng Admin cuộn ngang), Tab thấy vòng focus
+- [ ] Chụp màn hình thật thay/đối chiếu ảnh Stitch trong báo cáo + slide
+- [ ] Đóng gói: source (không kèm `Uploads/` dữ liệu thật), `Database/CloudCampus.sql`, báo cáo, slide; ghi rõ phần mô phỏng khi trình bày
 
 ## Giới hạn đã biết
 
@@ -227,5 +207,5 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
   là mô phỏng, không kết nối máy thật. Máy Docker GPU hết giờ không tự xóa —
   hủy máy để trả tài nguyên về node.
   API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
-- Chưa có quên mật khẩu; biểu đồ doanh thu tính từ Transactions âm (thuê/gia hạn), chưa trừ hoàn tiền.
+- Quên mật khẩu là trang mô phỏng (chưa gửi email thật). Doanh thu Admin là doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền hủy máy.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).

@@ -29,8 +29,11 @@ namespace CloudCampus
             switch (type)
             {
                 case "revenue":
-                    sql = "SELECT FORMAT(CreatedAt,'yyyy-MM') AS Month, COUNT(*) AS Orders, " +
-                          "SUM(Amount) AS Revenue FROM Invoices WHERE Status='Paid' " +
+                    // Doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền.
+                    sql = "SELECT FORMAT(CreatedAt,'yyyy-MM') AS Month, " +
+                          "SUM(CASE WHEN Type<>'Refund' THEN 1 ELSE 0 END) AS Orders, " +
+                          "ISNULL(-SUM(Amount),0) AS Revenue FROM Transactions " +
+                          "WHERE Type IN ('Rent','Renew','DockerGpu','Refund') " +
                           "GROUP BY FORMAT(CreatedAt,'yyyy-MM') ORDER BY Month DESC";
                     filePrefix = "cloudcampus-revenue";
                     break;

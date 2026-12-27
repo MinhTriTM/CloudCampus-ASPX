@@ -368,3 +368,19 @@ html[data-theme="dark"] .console-commands{background:var(--surface-low);
 .denom-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .warn-box{background:var(--warning-container);color:var(--on-warning-container);
   border-radius:var(--radius-md);padding:12px 16px;margin:14px 0;line-height:1.6}
+
+/* ===== Rà soát 27/12: focus bàn phím, bảng hẹp, giảm chuyển động ===== */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid var(--accent-blue);outline-offset:2px;border-radius:4px}
+@media (max-width:760px){
+  main{padding:20px 16px 48px}
+  header.top{padding:12px 16px}
+  /* Bảng Admin nhiều cột: cuộn ngang thay vì tràn/bóp chữ */
+  table.data{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.data th,table.data td{white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}

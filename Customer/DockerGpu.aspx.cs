@@ -299,6 +299,15 @@ namespace CloudCampus
                             }
                         }
 
+                        // Hóa đơn cùng transaction: doanh thu và hoàn tiền
+                        // khi hủy máy đối chiếu theo số đã trả thật.
+                        Exec(conn, tx,
+                            "INSERT INTO Invoices(UserId, VmId, Amount, DiscountPercent, Status) " +
+                            "VALUES(@uid, @vm, @price, 0, 'Paid')",
+                            DataAccess.Param("@uid", uid),
+                            DataAccess.Param("@vm", vmId),
+                            DataAccess.Param("@price", price));
+
                         Exec(conn, tx,
                             "INSERT INTO UsageLogs(VmId, CpuPercent, RamPercent, BandwidthMb) " +
                             "VALUES(@vm, 5, 10, 0)",
