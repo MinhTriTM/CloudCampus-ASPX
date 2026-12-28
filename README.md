@@ -209,6 +209,8 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 - [ ] Thuê thử 1 gói bằng ví mẫu + mã `SINHVIEN20`, thấy máy ở Máy của tôi, hóa đơn và giao dịch ví khớp
 - [ ] Gia hạn và hủy máy thử: hoàn tiền phần chưa dùng vào ví, hủy lần hai không hoàn nữa
 - [ ] Chạy lại `Database/CloudCampus.sql` lần hai trong SSMS: vẫn đủ 16 dòng `OK`, dữ liệu cũ còn nguyên
+- [ ] Test DB cũ thiếu cột `Transactions.IdempotencyKey`/`Invoices.PeriodStart`/`PeriodEnd`: chạy script không lỗi `Invalid column name` (khối bổ sung cột và khối tạo index đã tách batch bằng `GO`)
+- [ ] Test hủy máy trộn hóa đơn cũ `PeriodStart`/`PeriodEnd` NULL với hóa đơn gia hạn có kỳ: hoàn cả phần chưa dùng của hóa đơn cũ, tổng hoàn không vượt tổng đã trả
 - [ ] Test máy `Suspended`/quá hạn: bấm Bật máy bị chặn kèm thông báo, phải gia hạn mới mở lại được
 - [ ] Test gia hạn sớm khi ví thiếu tiền nhưng máy còn hạn: báo thiếu tiền, máy không bị `Suspended`
 - [ ] Test coupon sai/hết hạn: báo lỗi, không thuê và không trừ ví; bấm đúp thuê/nạp/gia hạn không trừ/cộng hai lần

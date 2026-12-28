@@ -470,7 +470,12 @@ IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', '
 IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', 'CreatedAt') IS NULL
     ALTER TABLE AuditLogs ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
 
-/* Index tạo SAU khi đã đủ cột, để DB cũ thiếu cột không lỗi giữa chừng. */
+GO
+/* Index tạo ở batch RIÊNG sau khi đã đủ cột: SQL Server biên dịch cả batch
+   trước khi chạy, nên nếu CREATE INDEX nằm cùng batch với ALTER TABLE ADD
+   cột (vd IdempotencyKey) thì DB cũ thiếu cột sẽ lỗi Invalid column name
+   ngay lúc biên dịch, dù ALTER ở phía trên. GO tách batch để cột đã tồn
+   tại thật trước khi index được biên dịch. */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ApiKeys_UserId_IsActive' AND object_id = OBJECT_ID('dbo.ApiKeys'))
     CREATE INDEX IX_ApiKeys_UserId_IsActive ON ApiKeys(UserId, IsActive);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_Snapshots_VmId_CreatedAt' AND object_id = OBJECT_ID('dbo.Snapshots'))

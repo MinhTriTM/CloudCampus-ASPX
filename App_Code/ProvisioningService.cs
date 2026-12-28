@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -401,7 +402,11 @@ namespace CloudCampus
         /// mỗi kỳ hoàn tỉ lệ phần chưa dùng của chính kỳ đó, trần bằng số
         /// đã trả của kỳ — gia hạn sớm chồng kỳ không hoàn trùng phần đã
         /// dùng và không bỏ sót kỳ cũ còn chưa dùng. Hóa đơn cũ chưa có
-        /// kỳ (trước bản này) dùng cách cũ theo hóa đơn gần nhất.
+        /// kỳ (PeriodStart/PeriodEnd NULL, trước bản ghi kỳ) được suy kỳ
+        /// [CreatedAt, đầu kỳ hóa đơn có kỳ sớm nhất sau đó hoặc ExpireAt]
+        /// rồi hoàn cùng công thức — máy trộn hóa đơn cũ NULL với hóa đơn
+        /// mới có kỳ không bị bỏ sót phần hoàn của hóa đơn cũ, và tổng
+        /// hoàn không vượt tổng đã trả.
         /// </summary>
         public static string CancelMachine(int userId, int vmId)
         {
@@ -414,10 +419,10 @@ namespace CloudCampus
                     try
                     {
                         int nodeId, cpu, ram, ssd, gpu;
-                        DateTime startAt, expireAt;
+                        DateTime expireAt;
                         decimal monthly;
                         using (var cmd = new SqlCommand(
-                            "SELECT vm.NodeId, vm.StartAt, vm.ExpireAt, " +
+                            SELECT vm.NodeId, vm.ExpireAt, " +
                             "p.CpuCores, p.RamGb, p.SsdGb, p.GpuCount, p.PricePerMonth " +
                             "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +
@@ -434,7 +439,6 @@ namespace CloudCampus
                                     return "Không tìm thấy máy đang hoạt động của bạn.";
                                 }
                                 nodeId = Convert.ToInt32(reader["NodeId"]);
-                                startAt = Convert.ToDateTime(reader["StartAt"]);
                                 expireAt = Convert.ToDateTime(reader["ExpireAt"]);
                                 cpu = Convert.ToInt32(reader["CpuCores"]);
                                 ram = Convert.ToInt32(reader["RamGb"]);
@@ -471,9 +475,13 @@ namespace CloudCampus
                             ScalarTx(conn, tx, "SELECT GETDATE()"));
                         var daysLeft = Math.Max(0.0, (expireAt - now).TotalDays);
                         decimal refund = 0m;
-                        var hasPeriodInvoice = false;
-                        decimal latestPaid = 0m;
-                        var latestPaidAt = startAt;
+                        // Đọc hết hóa đơn trước rồi mới tính: hóa đơn cũ
+                        // NULL kỳ cần biết đầu kỳ của hóa đơn có kỳ đứng
+                        // sau để suy điểm kết thúc kỳ của nó.
+                        var amounts = new List<decimal>();
+                        var createdAts = new List<DateTime>();
+                        var periodStarts = new List<DateTime?>();
+                        var periodEnds = new List<DateTime?>();
                         using (var cmd = new SqlCommand(
                             "SELECT Amount, CreatedAt, PeriodStart, PeriodEnd " +
                             "FROM Invoices WITH (UPDLOCK) " +
@@ -486,43 +494,61 @@ namespace CloudCampus
                             {
                                 while (reader.Read())
                                 {
-                                    var amount = Convert.ToDecimal(reader["Amount"]);
-                                    latestPaid = amount;
-                                    latestPaidAt = Convert.ToDateTime(reader["CreatedAt"]);
-                                    if (reader["PeriodStart"] == DBNull.Value ||
-                                        reader["PeriodEnd"] == DBNull.Value)
-                                        continue;
-                                    hasPeriodInvoice = true;
-                                    var periodStart = Convert.ToDateTime(reader["PeriodStart"]);
-                                    var periodEnd = Convert.ToDateTime(reader["PeriodEnd"]);
-                                    var periodSeconds = (periodEnd - periodStart).TotalSeconds;
-                                    if (amount <= 0 || periodSeconds <= 0) continue;
-                                    // Phần chưa dùng của kỳ: từ max(hiện tại,
-                                    // đầu kỳ) tới cuối kỳ. Kỳ tương lai do gia
-                                    // hạn sớm hoàn đủ; kỳ đang dùng hoàn phần
-                                    // còn lại; kỳ đã qua hoàn 0.
-                                    var unusedStart = now > periodStart ? now : periodStart;
-                                    var unusedSeconds = Math.Max(0.0,
-                                        (periodEnd - unusedStart).TotalSeconds);
-                                    var part = amount * (decimal)(unusedSeconds / periodSeconds);
-                                    if (part > amount) part = amount;
-                                    refund += part;
+                                    amounts.Add(Convert.ToDecimal(reader["Amount"]));
+                                    createdAts.Add(Convert.ToDateTime(reader["CreatedAt"]));
+                                    periodStarts.Add(reader["PeriodStart"] == DBNull.Value
+                                        ? (DateTime?)null
+                                        : Convert.ToDateTime(reader["PeriodStart"]));
+                                    periodEnds.Add(reader["PeriodEnd"] == DBNull.Value
+                                        ? (DateTime?)null
+                                        : Convert.ToDateTime(reader["PeriodEnd"]));
                                 }
                             }
                         }
-                        if (hasPeriodInvoice)
+                        if (amounts.Count > 0)
                         {
+                            decimal totalPaid = 0m;
+                            for (var i = 0; i < amounts.Count; i++)
+                            {
+                                var amount = amounts[i];
+                                if (amount > 0) totalPaid += amount;
+                                DateTime periodStart, periodEnd;
+                                if (periodStarts[i].HasValue && periodEnds[i].HasValue)
+                                {
+                                    periodStart = periodStarts[i].Value;
+                                    periodEnd = periodEnds[i].Value;
+                                }
+                                else
+                                {
+                                    // Hóa đơn cũ chưa ghi kỳ: suy kỳ từ lúc
+                                    // tạo tới đầu kỳ có ghi sớm nhất sau đó
+                                    // (gia hạn sớm bắt đầu đúng khi kỳ cũ
+                                    // hết), không có thì tới ExpireAt của máy.
+                                    periodStart = createdAts[i];
+                                    periodEnd = expireAt;
+                                    for (var j = 0; j < amounts.Count; j++)
+                                    {
+                                        if (periodStarts[j].HasValue &&
+                                            periodStarts[j].Value > periodStart &&
+                                            periodStarts[j].Value < periodEnd)
+                                            periodEnd = periodStarts[j].Value;
+                                    }
+                                }
+                                var periodSeconds = (periodEnd - periodStart).TotalSeconds;
+                                if (amount <= 0 || periodSeconds <= 0) continue;
+                                // Phần chưa dùng của kỳ: từ max(hiện tại,
+                                // đầu kỳ) tới cuối kỳ. Kỳ tương lai do gia
+                                // hạn sớm hoàn đủ; kỳ đang dùng hoàn phần
+                                // còn lại; kỳ đã qua hoàn 0.
+                                var unusedStart = now > periodStart ? now : periodStart;
+                                var unusedSeconds = Math.Max(0.0,
+                                    (periodEnd - unusedStart).TotalSeconds);
+                                var part = amount * (decimal)(unusedSeconds / periodSeconds);
+                                if (part > amount) part = amount;
+                                refund += part;
+                            }
                             refund = Math.Round(refund, 0);
-                        }
-                        else if (latestPaid > 0)
-                        {
-                            // Hóa đơn cũ chưa ghi kỳ: giữ cách tính trước đây
-                            // (hóa đơn gần nhất, trần số đã trả) để không đổi
-                            // hành vi dữ liệu cũ một cách khó đoán.
-                            var totalDays = Math.Max(1.0, (expireAt - latestPaidAt).TotalDays);
-                            refund = Math.Round(
-                                latestPaid * (decimal)(daysLeft / totalDays), 0);
-                            if (refund > latestPaid) refund = latestPaid;
+                            if (refund > totalPaid) refund = totalPaid;
                         }
                         else
                         {
