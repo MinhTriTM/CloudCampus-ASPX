@@ -422,7 +422,7 @@ namespace CloudCampus
                         DateTime expireAt;
                         decimal monthly;
                         using (var cmd = new SqlCommand(
-                            SELECT vm.NodeId, vm.ExpireAt, " +
+                            "SELECT vm.NodeId, vm.ExpireAt, " +
                             "p.CpuCores, p.RamGb, p.SsdGb, p.GpuCount, p.PricePerMonth " +
                             "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +
@@ -520,18 +520,23 @@ namespace CloudCampus
                                 }
                                 else
                                 {
-                                    // Hóa đơn cũ chưa ghi kỳ: suy kỳ từ lúc
-                                    // tạo tới đầu kỳ có ghi sớm nhất sau đó
-                                    // (gia hạn sớm bắt đầu đúng khi kỳ cũ
-                                    // hết), không có thì tới ExpireAt của máy.
+                                    // Hóa đơn cũ chưa ghi kỳ: suy kỳ nối
+                                    // tiếp theo thứ tự hóa đơn — từ lúc tạo
+                                    // tới điểm bắt đầu của hóa đơn kế tiếp
+                                    // (đầu kỳ nếu có ghi, không thì lúc tạo
+                                    // của nó), không có thì tới ExpireAt.
+                                    // Hai hóa đơn NULL liên tiếp nhờ vậy
+                                    // không suy kỳ chồng nhau hoàn trùng.
                                     periodStart = createdAts[i];
                                     periodEnd = expireAt;
-                                    for (var j = 0; j < amounts.Count; j++)
+                                    for (var j = i + 1; j < amounts.Count; j++)
                                     {
-                                        if (periodStarts[j].HasValue &&
-                                            periodStarts[j].Value > periodStart &&
-                                            periodStarts[j].Value < periodEnd)
-                                            periodEnd = periodStarts[j].Value;
+                                        var nextStart = periodStarts[j].HasValue
+                                            ? periodStarts[j].Value
+                                            : createdAts[j];
+                                        if (nextStart > periodStart &&
+                                            nextStart < periodEnd)
+                                            periodEnd = nextStart;
                                     }
                                 }
                                 var periodSeconds = (periodEnd - periodStart).TotalSeconds;
