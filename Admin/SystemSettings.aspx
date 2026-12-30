@@ -23,8 +23,8 @@
 </div>
 
 <div class="card form-card"><h3>Cài đặt</h3>
-<label><asp:CheckBox ID="chkMaintenance" runat="server" /> Bật bảo trì</label>
-<label>Nội dung thông báo bảo trì</label>
+<label style="display:flex;align-items:center;gap:8px;margin:8px 0 12px;cursor:pointer"><asp:CheckBox ID="chkMaintenance" runat="server" /> <span>Bật bảo trì</span></label>
+<label style="display:block;margin-top:6px">Nội dung thông báo bảo trì</label>
 <asp:TextBox ID="txtMaintenanceMessage" runat="server" MaxLength="300" TextMode="MultiLine" Rows="3" />
 <label>Giảm kỳ 3 tháng (%)</label>
 <asp:TextBox ID="txtDiscount3" runat="server" MaxLength="3" />

@@ -31,7 +31,7 @@ namespace CloudCampus
                 lblUser.Text = HttpUtility.HtmlEncode(AuthHelper.CurrentUserName) + " (" +
                     HttpUtility.HtmlEncode(AuthHelper.CurrentRole) + ")";
                 if (AuthHelper.CurrentRole == Roles.Admin)
-                    lnkUserChip.NavigateUrl = "~/Admin/SystemSettings.aspx";
+                    lnkUserChip.NavigateUrl = "~/Admin/Profile.aspx";
                 else if (AuthHelper.CurrentRole == Roles.Technician)
                     lnkUserChip.NavigateUrl = "~/Account/ChangePassword.aspx";
                 else
