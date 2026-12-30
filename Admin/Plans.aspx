@@ -14,8 +14,9 @@
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
 <div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-    <asp:Button ID="btnCancelAll" runat="server" Text="Hủy thay đổi" CssClass="btn secondary btn-sm" OnClick="btnCancelAll_Click" CausesValidation="false" />
-    <asp:Button ID="btnSaveAll" runat="server" Text="Lưu tất cả" CssClass="btn btn-sm" OnClick="btnSaveAll_Click" />
+    <asp:Button ID="btnEditMode" runat="server" Text="Chỉnh sửa" CssClass="btn secondary btn-sm" OnClick="btnEditMode_Click" CausesValidation="false" />
+    <asp:Button ID="btnCancelAll" runat="server" Text="Hủy thay đổi" CssClass="btn secondary btn-sm" Visible="false" OnClick="btnCancelAll_Click" CausesValidation="false" />
+    <asp:Button ID="btnSaveAll" runat="server" Text="Lưu tất cả" CssClass="btn btn-sm" Visible="false" OnClick="btnSaveAll_Click" />
 </div>
 
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
@@ -35,7 +36,7 @@
 <asp:BoundField DataField="Category" HeaderText="Loại" HtmlEncode="true" />
 <asp:TemplateField HeaderText="Chu kỳ">
     <ItemTemplate>
-        <asp:DropDownList ID="ddlCycle" runat="server" SelectedValue='<%# CloudCampus.PlanPricing.NormalizeCycle(Eval("BillingCycle")) %>'
+        <asp:DropDownList ID="ddlCycle" runat="server" Enabled='<%# IsEditMode %>' SelectedValue='<%# CloudCampus.PlanPricing.NormalizeCycle(Eval("BillingCycle")) %>'
             style="width:auto;min-width:100px;margin:0;padding:5px 8px;font-size:13px">
             <asp:ListItem Value="Monthly" Text="Tháng" />
             <asp:ListItem Value="Yearly" Text="Năm" />
@@ -48,13 +49,13 @@
 <asp:BoundField DataField="GpuCount" HeaderText="GPU" />
 <asp:TemplateField HeaderText="Giá gốc (đ)">
     <ItemTemplate>
-        <asp:TextBox ID="txtPrice" runat="server" Text='<%# Convert.ToDecimal(Eval("PricePerMonth")).ToString("0") %>'
+        <asp:TextBox ID="txtPrice" runat="server" Enabled='<%# IsEditMode %>' Text='<%# Convert.ToDecimal(Eval("PricePerMonth")).ToString("0") %>'
             style="width:108px;margin:0;padding:5px 8px;font-size:13px" />
     </ItemTemplate>
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Sale (%)">
     <ItemTemplate>
-        <asp:TextBox ID="txtSale" runat="server" Text='<%# CloudCampus.PlanPricing.ClampSale(Eval("SalePercent")).ToString() %>'
+        <asp:TextBox ID="txtSale" runat="server" Enabled='<%# IsEditMode %>' Text='<%# CloudCampus.PlanPricing.ClampSale(Eval("SalePercent")).ToString() %>'
             TextMode="Number" style="width:68px;margin:0;padding:5px 8px;font-size:13px" />
     </ItemTemplate>
 </asp:TemplateField>
@@ -65,7 +66,7 @@
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Trạng thái">
     <ItemTemplate>
-        <asp:DropDownList ID="ddlStatus" runat="server"
+        <asp:DropDownList ID="ddlStatus" runat="server" Enabled='<%# IsEditMode %>'
             SelectedValue='<%# CloudCampus.PlanPricing.NormalizePlanStatus(Eval("PlanStatus"), Eval("IsActive")) %>'
             style="width:auto;min-width:190px;margin:0;padding:5px 8px;font-size:13px">
             <asp:ListItem Value="Active" Text="Đang bán" />

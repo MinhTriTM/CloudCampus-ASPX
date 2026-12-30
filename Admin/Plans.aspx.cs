@@ -20,8 +20,25 @@ namespace CloudCampus
             }
         }
 
+        protected bool IsEditMode
+        {
+            get { return ViewState["EditMode"] != null && (bool)ViewState["EditMode"]; }
+            set { ViewState["EditMode"] = value; }
+        }
+
+        private void SyncEditButtons()
+        {
+            btnEditMode.Visible = !IsEditMode;
+            btnCancelAll.Visible = IsEditMode;
+            btnSaveAll.Visible = IsEditMode;
+        }
+
         private void Bind()
-        { gv.DataSource = DataAccess.Query("SELECT * FROM Plans ORDER BY BillingCycle, PricePerMonth, PlanId"); gv.DataBind(); }
+        {
+            SyncEditButtons();
+            gv.DataSource = DataAccess.Query("SELECT * FROM Plans ORDER BY BillingCycle, PricePerMonth, PlanId");
+            gv.DataBind();
+        }
 
         protected string FormatSalePrice(object priceObj, object saleObj, object cycleObj)
         {
@@ -63,8 +80,15 @@ namespace CloudCampus
                    category == "Storage" || category == "API";
         }
 
+        protected void btnEditMode_Click(object sender, EventArgs e)
+        {
+            IsEditMode = true;
+            Bind();
+        }
+
         protected void btnCancelAll_Click(object sender, EventArgs e)
         {
+            IsEditMode = false;
             Bind();
             ShowMsg("Đã hủy các thay đổi chưa lưu.", true);
         }
@@ -130,6 +154,7 @@ namespace CloudCampus
                 }
             }
             AuditLog.Write("AdminBulkUpdate", "Plans count=" + updates.Count);
+            IsEditMode = false;
             Bind();
             ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ.", true);
         }
