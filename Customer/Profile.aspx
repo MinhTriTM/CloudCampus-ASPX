@@ -50,7 +50,7 @@
         </asp:Panel>
     </aside>
 
-    <!-- Cột phải: Thống kê gọn -->
+    <!-- Cột phải: Thống kê gọn + 4 biểu đồ trực quan -->
     <section class="pf-main">
         <div class="pf-stats">
             <div class="pf-stat-card">
@@ -65,6 +65,44 @@
                 <span class="pf-stat-label">Hóa đơn</span>
                 <strong class="pf-stat-val"><asp:Label ID="lblInvoiceCount" runat="server" Text="0" /></strong>
             </div>
+        </div>
+
+        <!-- 1. Chi tiêu theo tháng (6 tháng) -->
+        <div class="card pf-chart-card">
+            <div class="pf-chart-head">
+                <h3>Chi tiêu theo tháng (6 tháng gần nhất)</h3>
+                <div class="pf-legend">
+                    <span><i class="lg-dep"></i>Nạp ví</span>
+                    <span><i class="lg-spend"></i>Chi thuê &amp; gia hạn</span>
+                    <span><i class="lg-ref"></i>Hoàn tiền</span>
+                </div>
+            </div>
+            <asp:Literal ID="litMonthlyChart" runat="server" />
+        </div>
+
+        <!-- 2 & 3. Cơ cấu dịch vụ (Donut) + Tài nguyên máy ảo -->
+        <div class="pf-charts-2col">
+            <div class="card pf-chart-card">
+                <h3>Cơ cấu dịch vụ đã thuê</h3>
+                <asp:Literal ID="litDonutChart" runat="server" />
+            </div>
+            <div class="card pf-chart-card">
+                <h3>Tài nguyên máy ảo đang dùng</h3>
+                <asp:Literal ID="litResourceBars" runat="server" />
+            </div>
+        </div>
+
+        <!-- 4. Lịch sử hoạt động (Heatmap 12 tuần) -->
+        <div class="card pf-chart-card">
+            <div class="pf-chart-head">
+                <h3>Lịch sử hoạt động (12 tuần)</h3>
+                <div class="pf-hm-scale" aria-hidden="true">
+                    <span>Ít</span>
+                    <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
+                    <span>Nhiều</span>
+                </div>
+            </div>
+            <asp:Literal ID="litHeatmap" runat="server" />
         </div>
     </section>
 </div>
