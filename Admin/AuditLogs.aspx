@@ -12,12 +12,17 @@
 <asp:TextBox ID="txtIp" runat="server" MaxLength="64" placeholder="VD: 127.0.0.1" /></div>
 <asp:Button ID="btnFilter" runat="server" Text="Lọc" CssClass="btn secondary" OnClick="btnFilter_Click" />
 </div>
-<div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
- EmptyDataText="Không có nhật ký nào khớp bộ lọc."><Columns>
-<asp:BoundField DataField="CreatedAt" HeaderText="Thời gian" DataFormatString="{0:dd/MM/yyyy HH:mm:ss}" />
-<asp:BoundField DataField="UserEmail" HeaderText="Người dùng" HtmlEncode="true" />
-<asp:BoundField DataField="Action" HeaderText="Hành động" HtmlEncode="true" />
-<asp:BoundField DataField="Detail" HeaderText="Chi tiết" HtmlEncode="true" />
-<asp:BoundField DataField="IpAddress" HeaderText="IP" HtmlEncode="true" />
-</Columns></asp:GridView></div>
+<div class="cmd-log-win" role="region" aria-label="Nhật ký hệ thống dạng CMD">
+    <div class="cmd-log-bar">
+        <div class="cmd-log-dots" aria-hidden="true">
+            <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+        </div>
+        <span class="cmd-log-title"><asp:Label ID="lblCmdTitle" runat="server" /></span>
+        <span class="cmd-log-link" style="color:#94a3b8"><asp:Label ID="lblRowCount" runat="server" /></span>
+    </div>
+    <div class="cmd-log-body" style="max-height:calc(100dvh - 290px)">
+        <asp:Literal ID="litAuditCmd" runat="server" />
+        <div class="cmd-log-prompt"><span>C:\CloudCampus\Logs&gt;</span> <span class="cmd-log-cursor" aria-hidden="true">_</span></div>
+    </div>
+</div>
 </asp:Content>
