@@ -3111,6 +3111,21 @@ html[data-theme="dark"] .vc-hero-glow {
   font-variant-numeric: tabular-nums;
 }
 .ws-kpi-sub { font-size: 12px; color: var(--outline); }
+.ws-kpi-link {
+  text-decoration: none !important;
+  color: inherit;
+  cursor: pointer;
+}
+.ws-kpi-cta {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ws-kpi-link:hover .ws-kpi-cta { text-decoration: underline; }
 .ws-actions-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

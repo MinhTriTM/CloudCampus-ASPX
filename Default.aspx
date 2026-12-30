@@ -23,21 +23,24 @@
     </div>
 
     <div class="ws-kpi-grid">
-        <div class="ws-kpi-card">
+        <asp:HyperLink ID="lnkKpi1" runat="server" CssClass="ws-kpi-card ws-kpi-link">
             <span class="ws-kpi-label"><asp:Label ID="lblKpi1Label" runat="server" /></span>
             <strong class="ws-kpi-value"><asp:Label ID="lblKpi1Value" runat="server" Text="0" /></strong>
             <span class="ws-kpi-sub"><asp:Label ID="lblKpi1Sub" runat="server" /></span>
-        </div>
-        <div class="ws-kpi-card">
+            <span class="ws-kpi-cta"><asp:Label ID="lblKpi1Cta" runat="server" /></span>
+        </asp:HyperLink>
+        <asp:HyperLink ID="lnkKpi2" runat="server" CssClass="ws-kpi-card ws-kpi-link">
             <span class="ws-kpi-label"><asp:Label ID="lblKpi2Label" runat="server" /></span>
             <strong class="ws-kpi-value"><asp:Label ID="lblKpi2Value" runat="server" Text="0" /></strong>
             <span class="ws-kpi-sub"><asp:Label ID="lblKpi2Sub" runat="server" /></span>
-        </div>
-        <div class="ws-kpi-card">
+            <span class="ws-kpi-cta"><asp:Label ID="lblKpi2Cta" runat="server" /></span>
+        </asp:HyperLink>
+        <asp:HyperLink ID="lnkKpi3" runat="server" CssClass="ws-kpi-card ws-kpi-link">
             <span class="ws-kpi-label"><asp:Label ID="lblKpi3Label" runat="server" /></span>
             <strong class="ws-kpi-value"><asp:Label ID="lblKpi3Value" runat="server" Text="0" /></strong>
             <span class="ws-kpi-sub"><asp:Label ID="lblKpi3Sub" runat="server" /></span>
-        </div>
+            <span class="ws-kpi-cta"><asp:Label ID="lblKpi3Cta" runat="server" /></span>
+        </asp:HyperLink>
     </div>
 
     <div class="ws-actions-grid">
