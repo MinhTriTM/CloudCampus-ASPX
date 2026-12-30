@@ -8,7 +8,16 @@ namespace CloudCampus
     public partial class AdminNodes : Page
     {
         protected void Page_Load(object sender, EventArgs e)
-        { AuthHelper.RequireRole(Roles.Admin); if (!IsPostBack) Bind(); }
+        {
+            AuthHelper.RequireRole(Roles.Admin);
+            if (!IsPostBack)
+            {
+                var added = Request.QueryString["added"];
+                if (!string.IsNullOrWhiteSpace(added))
+                    ShowMsg("Đã thêm node mới: " + added + ".", true);
+                Bind();
+            }
+        }
 
         private void Bind()
         { gv.DataSource = DataAccess.Query("SELECT * FROM Nodes ORDER BY NodeId"); gv.DataBind(); }
@@ -25,78 +34,69 @@ namespace CloudCampus
             return int.TryParse(Convert.ToString(value), out result) && result >= 0;
         }
 
-        protected void btnAdd_Click(object sender, EventArgs e)
+        protected void btnCancelAll_Click(object sender, EventArgs e)
         {
-            int cpu, ram, ssd, gpu;
-            var name = txtName.Text.Trim();
-            if (name.Length == 0 ||
-                !TryNonNegativeInt(txtCpuTotal.Text, out cpu) ||
-                !TryNonNegativeInt(txtRamTotalGb.Text, out ram) ||
-                !TryNonNegativeInt(txtSsdTotalGb.Text, out ssd) ||
-                !TryNonNegativeInt(txtGpuTotal.Text, out gpu))
-            { ShowMsg("Dữ liệu node không hợp lệ: cần tên và các tổng tài nguyên không âm.", false); return; }
-
-            var location = txtLocation.Text.Trim();
-            DataAccess.Execute("INSERT INTO Nodes(Name,Location,CpuTotal,RamTotalGb,SsdTotalGb,GpuTotal) VALUES(@Name,@Location,@CpuTotal,@RamTotalGb,@SsdTotalGb,@GpuTotal)",
-                DataAccess.Param("@Name", name),
-                DataAccess.Param("@Location", location.Length == 0 ? (object)DBNull.Value : location),
-                DataAccess.Param("@CpuTotal", cpu), DataAccess.Param("@RamTotalGb", ram),
-                DataAccess.Param("@SsdTotalGb", ssd), DataAccess.Param("@GpuTotal", gpu));
-            AuditLog.Write("AdminAdd", "Nodes " + name);
-            ShowMsg("Đã thêm node " + name + ".", true);
             Bind();
+            ShowMsg("Đã hủy các thay đổi chưa lưu.", true);
         }
 
-        protected void gv_RowEditing(object sender, GridViewEditEventArgs e)
-        { gv.EditIndex = e.NewEditIndex; Bind(); }
-
-        protected void gv_RowCancelingEdit(object sender, GridViewCancelEditEventArgs e)
-        { gv.EditIndex = -1; Bind(); }
-
-        protected void gv_RowUpdating(object sender, GridViewUpdateEventArgs e)
+        protected void btnSaveAll_Click(object sender, EventArgs e)
         {
-            int cpu, ram, ssd, gpu;
-            var name = Convert.ToString(e.NewValues["Name"]).Trim();
-            var location = Convert.ToString(e.NewValues["Location"]).Trim();
-            var isActive = e.NewValues["IsActive"] != null && Convert.ToBoolean(e.NewValues["IsActive"]);
-            if (name.Length == 0 ||
-                !TryNonNegativeInt(e.NewValues["CpuTotal"], out cpu) ||
-                !TryNonNegativeInt(e.NewValues["RamTotalGb"], out ram) ||
-                !TryNonNegativeInt(e.NewValues["SsdTotalGb"], out ssd) ||
-                !TryNonNegativeInt(e.NewValues["GpuTotal"], out gpu))
+            var updates = new System.Collections.Generic.List<Tuple<int, string, string, int, int, int, int, Tuple<bool>>>();
+            foreach (GridViewRow row in gv.Rows)
             {
-                ShowMsg("Dữ liệu node không hợp lệ: cần tên và các tổng tài nguyên không âm.", false);
-                e.Cancel = true;
-                return;
+                if (row.RowType != DataControlRowType.DataRow) continue;
+                int nodeId = Convert.ToInt32(gv.DataKeys[row.RowIndex].Value);
+                var name = ((TextBox)row.FindControl("txtName")).Text.Trim();
+                var location = ((TextBox)row.FindControl("txtLocation")).Text.Trim();
+                int cpu, ram, ssd, gpu;
+                if (name.Length == 0 ||
+                    !TryNonNegativeInt(((TextBox)row.FindControl("txtCpuTotal")).Text.Trim(), out cpu) ||
+                    !TryNonNegativeInt(((TextBox)row.FindControl("txtRamTotal")).Text.Trim(), out ram) ||
+                    !TryNonNegativeInt(((TextBox)row.FindControl("txtSsdTotal")).Text.Trim(), out ssd) ||
+                    !TryNonNegativeInt(((TextBox)row.FindControl("txtGpuTotal")).Text.Trim(), out gpu))
+                {
+                    ShowMsg("Node #" + nodeId + ": tên không được rỗng và các tổng tài nguyên phải không âm.", false);
+                    return;
+                }
+
+                var current = DataAccess.Query(
+                    "SELECT CpuUsed, RamUsedGb, SsdUsedGb, GpuUsed FROM Nodes WHERE NodeId=@id",
+                    DataAccess.Param("@id", nodeId));
+                if (current.Rows.Count == 0)
+                {
+                    ShowMsg("Node #" + nodeId + " không còn tồn tại.", false);
+                    return;
+                }
+                var used = current.Rows[0];
+                if (cpu < Convert.ToInt32(used["CpuUsed"]) || ram < Convert.ToInt32(used["RamUsedGb"]) ||
+                    ssd < Convert.ToInt32(used["SsdUsedGb"]) || gpu < Convert.ToInt32(used["GpuUsed"]))
+                {
+                    ShowMsg("Node #" + nodeId + ": tổng tài nguyên không được nhỏ hơn phần đang dùng.", false);
+                    return;
+                }
+
+                bool active = ((CheckBox)row.FindControl("chkActive")).Checked;
+                updates.Add(Tuple.Create(nodeId, name, location, cpu, ram, ssd, gpu, Tuple.Create(active)));
             }
 
-            var nodeId = Convert.ToInt32(e.Keys[0]);
-            var current = DataAccess.Query(
-                "SELECT CpuUsed, RamUsedGb, SsdUsedGb, GpuUsed FROM Nodes WHERE NodeId=@id",
-                DataAccess.Param("@id", nodeId));
-            if (current.Rows.Count == 0)
-            { ShowMsg("Node không còn tồn tại.", false); e.Cancel = true; return; }
-            var used = current.Rows[0];
-            if (cpu < Convert.ToInt32(used["CpuUsed"]) || ram < Convert.ToInt32(used["RamUsedGb"]) ||
-                ssd < Convert.ToInt32(used["SsdUsedGb"]) || gpu < Convert.ToInt32(used["GpuUsed"]))
+            foreach (var u in updates)
             {
-                ShowMsg("Tổng tài nguyên không được nhỏ hơn phần đang dùng trên node.", false);
-                e.Cancel = true;
-                return;
+                DataAccess.Execute(
+                    "UPDATE Nodes SET Name=@Name, Location=@Location, CpuTotal=@CpuTotal, RamTotalGb=@RamTotalGb, " +
+                    "SsdTotalGb=@SsdTotalGb, GpuTotal=@GpuTotal, IsActive=@IsActive WHERE NodeId=@id",
+                    DataAccess.Param("@Name", u.Item2),
+                    DataAccess.Param("@Location", u.Item3.Length == 0 ? (object)DBNull.Value : u.Item3),
+                    DataAccess.Param("@CpuTotal", u.Item4),
+                    DataAccess.Param("@RamTotalGb", u.Item5),
+                    DataAccess.Param("@SsdTotalGb", u.Item6),
+                    DataAccess.Param("@GpuTotal", u.Item7),
+                    DataAccess.Param("@IsActive", u.Rest.Item1),
+                    DataAccess.Param("@id", u.Item1));
             }
-
-            DataAccess.Execute(
-                "UPDATE Nodes SET Name=@Name, Location=@Location, CpuTotal=@CpuTotal, RamTotalGb=@RamTotalGb, " +
-                "SsdTotalGb=@SsdTotalGb, GpuTotal=@GpuTotal, IsActive=@IsActive WHERE NodeId=@id",
-                DataAccess.Param("@Name", name),
-                DataAccess.Param("@Location", location.Length == 0 ? (object)DBNull.Value : location),
-                DataAccess.Param("@CpuTotal", cpu), DataAccess.Param("@RamTotalGb", ram),
-                DataAccess.Param("@SsdTotalGb", ssd), DataAccess.Param("@GpuTotal", gpu),
-                DataAccess.Param("@IsActive", isActive), DataAccess.Param("@id", nodeId));
-            AuditLog.Write("AdminUpdate", "Nodes " + nodeId);
-            gv.EditIndex = -1;
-            ShowMsg("Đã cập nhật node #" + nodeId + ".", true);
+            AuditLog.Write("AdminBulkUpdate", "Nodes count=" + updates.Count);
             Bind();
+            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " node.", true);
         }
 
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
