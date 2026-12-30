@@ -5,7 +5,6 @@
 <div class="page-head-row">
     <div class="page-head">
         <h2>Quản lý gói dịch vụ</h2>
-        <p>Sửa trực tiếp chu kỳ (Tháng/Năm), giá gốc, % giảm giá (Sale) hoặc bấm <strong>+ Thêm gói mới</strong> để tạo gói.</p>
     </div>
     <div class="page-actions">
         <a class="btn" href="PlanAdd.aspx">+ Thêm gói mới</a>
@@ -30,10 +29,8 @@
         </div>
         <asp:Button ID="btnApplySale" runat="server" Text="Áp dụng Sale" CssClass="btn secondary" OnClick="btnApplySale_Click" style="margin:0" />
     </div>
-    <p class="muted" style="margin:8px 0 0;font-size:12.5px">Giá gốc luôn được giữ nguyên — đặt về <strong>0%</strong> để hủy sale.</p>
 </div>
 
-<p>Bấm <strong>Sửa</strong> trên từng dòng để sửa trực tiếp <strong>Chu kỳ</strong>, <strong>Giá gốc</strong>, <strong>Sale (%)</strong>, rồi <strong>Lưu</strong> hoặc <strong>Hủy</strong>.</p>
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
  DataKeyNames="PlanId" OnRowDeleting="gv_RowDeleting" OnRowEditing="gv_RowEditing"
  OnRowUpdating="gv_RowUpdating" OnRowCancelingEdit="gv_RowCancelingEdit"><Columns>

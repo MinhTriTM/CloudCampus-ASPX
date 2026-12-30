@@ -5,7 +5,6 @@
 <div class="page-head-row">
     <div class="page-head">
         <h2>Thêm gói dịch vụ mới</h2>
-        <p>Nhập cấu hình, chu kỳ (Tháng / Năm) và giá gốc trước. Sau này có thể bật hoặc đổi % Sale bất kỳ lúc nào mà không mất giá gốc.</p>
     </div>
     <div class="page-actions">
         <a class="btn secondary btn-sm" href="Plans.aspx">← Quay lại danh sách gói</a>
