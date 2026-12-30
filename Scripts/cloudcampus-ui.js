@@ -165,21 +165,6 @@
       }
     });
 
-    if (isConsoleRoute) {
-      var mainEl = document.querySelector("main.app-main");
-      if (mainEl && !mainEl.querySelector(".cc-breadcrumb")) {
-        var area = path.indexOf("/admin/") === 0 ? "Quản trị"
-                 : path.indexOf("/tech/") === 0 ? "Kỹ thuật"
-                 : "Khách hàng";
-        var bc = document.createElement("div");
-        bc.className = "cc-breadcrumb";
-        bc.innerHTML = '<a href="/Default.aspx">CloudCampus</a><span class="sep">/</span>' +
-          '<span>' + area + '</span>' +
-          (activeLabel ? '<span class="sep">/</span><span class="cur">' + activeLabel + '</span>' : '');
-        mainEl.insertBefore(bc, mainEl.firstChild);
-      }
-    }
-
     var userLabel = document.querySelector('[id$="lblUser"]');
     var avatar = document.getElementById("userAvatar");
     var chip = document.getElementById("userChip");

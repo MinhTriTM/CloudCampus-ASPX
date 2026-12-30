@@ -282,6 +282,6 @@
         </div>
     </div>
 </form>
-<script src="/Scripts/cloudcampus-ui.js?v=13-help" defer="defer"></script>
+<script src="/Scripts/cloudcampus-ui.js?v=14-nobc" defer="defer"></script>
 </body>
 </html>
