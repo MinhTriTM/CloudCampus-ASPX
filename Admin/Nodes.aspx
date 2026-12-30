@@ -1,4 +1,4 @@
-<%@ Page Title="Quản lý node" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Nodes.aspx.cs" Inherits="CloudCampus.AdminNodes" %>
+<%@ Page Title="Quản lý node" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Nodes.aspx.cs" Inherits="CloudCampus.AdminNodes" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Quản lý node - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <p><a href="Dashboard.aspx">Tổng quan</a> · <a href="Plans.aspx">Gói</a> ·

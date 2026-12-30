@@ -1,4 +1,4 @@
-<%@ Page Title="Hóa đơn" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Invoices.aspx.cs" Inherits="CloudCampus.CustomerInvoices" %>
+<%@ Page Title="Hóa đơn" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Invoices.aspx.cs" Inherits="CloudCampus.CustomerInvoices" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Hóa đơn - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Hóa đơn</h2>

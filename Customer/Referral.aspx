@@ -1,4 +1,4 @@
-<%@ Page Title="Giới thiệu bạn bè" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Referral.aspx.cs" Inherits="CloudCampus.CustomerReferral" %>
+<%@ Page Title="Giới thiệu bạn bè" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Referral.aspx.cs" Inherits="CloudCampus.CustomerReferral" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Giới thiệu bạn bè - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Giới thiệu bạn bè</h2>

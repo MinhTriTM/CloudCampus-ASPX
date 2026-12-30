@@ -1,4 +1,4 @@
-<%@ Page Title="Docker GPU theo giờ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="DockerGpu.aspx.cs" Inherits="CloudCampus.CustomerDockerGpu" %>
+<%@ Page Title="Docker GPU theo giờ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="DockerGpu.aspx.cs" Inherits="CloudCampus.CustomerDockerGpu" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Docker GPU theo giờ - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Docker GPU — thuê container GPU theo giờ</h2>

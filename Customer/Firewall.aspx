@@ -1,4 +1,4 @@
-<%@ Page Title="Tường lửa" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Firewall.aspx.cs" Inherits="CloudCampus.CustomerFirewall" %>
+<%@ Page Title="Tường lửa" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Firewall.aspx.cs" Inherits="CloudCampus.CustomerFirewall" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Tường lửa - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Tường lửa máy ảo</h2>

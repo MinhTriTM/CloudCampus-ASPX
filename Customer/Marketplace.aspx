@@ -1,4 +1,4 @@
-<%@ Page Title="Ứng dụng một chạm" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Marketplace.aspx.cs" Inherits="CloudCampus.CustomerMarketplace" %>
+<%@ Page Title="Ứng dụng một chạm" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Marketplace.aspx.cs" Inherits="CloudCampus.CustomerMarketplace" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Ứng dụng một chạm - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Marketplace — ứng dụng một chạm</h2>

@@ -1,4 +1,4 @@
-<%@ Page Title="Mã giảm giá" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Coupons.aspx.cs" Inherits="CloudCampus.AdminCoupons" %>
+<%@ Page Title="Mã giảm giá" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Coupons.aspx.cs" Inherits="CloudCampus.AdminCoupons" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Mã giảm giá - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <p><a href="Dashboard.aspx">Tổng quan</a> · <a href="Plans.aspx">Gói</a> ·

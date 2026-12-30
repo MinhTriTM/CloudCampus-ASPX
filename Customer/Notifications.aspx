@@ -1,4 +1,4 @@
-<%@ Page Title="Thông báo" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Notifications.aspx.cs" Inherits="CloudCampus.CustomerNotifications" %>
+<%@ Page Title="Thông báo" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Notifications.aspx.cs" Inherits="CloudCampus.CustomerNotifications" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Thông báo - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Thông báo</h2>

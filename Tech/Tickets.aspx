@@ -1,4 +1,4 @@
-<%@ Page Title="Ticket sự cố" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Tickets.aspx.cs" Inherits="CloudCampus.TechTickets" %>
+<%@ Page Title="Ticket sự cố" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Tickets.aspx.cs" Inherits="CloudCampus.TechTickets" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Ticket sự cố - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <nav class="subnav"><a href="Nodes.aspx">Node</a><a href="Tickets.aspx" class="active">Ticket sự cố</a></nav>

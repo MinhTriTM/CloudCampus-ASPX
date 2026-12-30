@@ -1,4 +1,4 @@
-<%@ Page Title="Đổi mật khẩu" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ChangePassword.aspx.cs" Inherits="CloudCampus.ChangePassword" %>
+<%@ Page Title="Đổi mật khẩu" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ChangePassword.aspx.cs" Inherits="CloudCampus.ChangePassword" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Đổi mật khẩu - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="auth-wrap"><div class="card auth-card">

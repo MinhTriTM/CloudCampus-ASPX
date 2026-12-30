@@ -1,4 +1,4 @@
-<%@ Page Title="Cài đặt hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="SystemSettings.aspx.cs" Inherits="CloudCampus.AdminSystemSettings" %>
+<%@ Page Title="Cài đặt hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="SystemSettings.aspx.cs" Inherits="CloudCampus.AdminSystemSettings" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Cài đặt hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <p><a href="Dashboard.aspx">Tổng quan</a> · <a href="Plans.aspx">Gói</a> ·

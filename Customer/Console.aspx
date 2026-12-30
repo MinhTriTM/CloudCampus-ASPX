@@ -1,4 +1,4 @@
-<%@ Page Title="Console máy" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Console.aspx.cs" Inherits="CloudCampus.MachineConsole" %>
+<%@ Page Title="Console máy" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Console.aspx.cs" Inherits="CloudCampus.MachineConsole" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Console máy - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <p><a href="MyMachines.aspx">← Máy của tôi</a> ·

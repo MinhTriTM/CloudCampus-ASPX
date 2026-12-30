@@ -1,4 +1,4 @@
-<%@ Page Title="API keys" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ApiKeys.aspx.cs" Inherits="CloudCampus.CustomerApiKeys" %>
+<%@ Page Title="API keys" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ApiKeys.aspx.cs" Inherits="CloudCampus.CustomerApiKeys" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">API keys - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>API keys</h2>

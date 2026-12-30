@@ -1,4 +1,4 @@
-<%@ Page Title="Đăng nhập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="CloudCampus.Login" %>
+<%@ Page Title="Đăng nhập" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="CloudCampus.Login" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Đăng nhập - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="auth-wrap"><div class="card auth-card">

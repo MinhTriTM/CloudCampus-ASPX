@@ -1,4 +1,4 @@
-<%@ Page Title="So sánh gói" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Compare.aspx.cs" Inherits="CloudCampus.Compare" %>
+<%@ Page Title="So sánh gói" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Compare.aspx.cs" Inherits="CloudCampus.Compare" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">So sánh gói - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>So sánh gói dịch vụ</h2>
