@@ -31,6 +31,5 @@
     <a href="/Admin/Reports.aspx" class="<%= NavClass("reports") %>">Báo cáo</a>
     <a href="/Admin/ExportCsv.aspx" class="<%= NavClass("export") %>">Xuất CSV</a>
     <a href="/Admin/AuditLogs.aspx" class="<%= NavClass("audit") %>">Nhật ký</a>
-    <a href="/Admin/SystemSettings.aspx" class="<%= NavClass("settings") %>">Cài đặt</a>
     <a href="/Tech/Tickets.aspx" class="<%= NavClass("tickets") %>">Ticket</a>
 </nav>
