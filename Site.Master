@@ -48,6 +48,8 @@
             <a href="/Customer/Plans.aspx" data-group="Khám phá">Gói dịch vụ</a>
             <asp:HyperLink ID="lnkAdminHeader" runat="server" Visible="false" NavigateUrl="~/Admin/Dashboard.aspx"
                 data-group="Quản trị" CssClass="top-nav-admin">Quản trị</asp:HyperLink>
+            <asp:HyperLink ID="lnkChatHeader" runat="server" Visible="false" NavigateUrl="~/Tech/Chat.aspx"
+                data-group="Hỗ trợ" CssClass="top-nav-chat">Chat hỗ trợ</asp:HyperLink>
         </nav>
 
         <div class="userbox">

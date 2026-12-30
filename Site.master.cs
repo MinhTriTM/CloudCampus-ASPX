@@ -45,6 +45,13 @@ namespace CloudCampus
             phAdmin.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             phTech.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Technician;
             lnkAdminHeader.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
+            lnkChatHeader.Visible = loggedIn;
+            if (loggedIn)
+            {
+                lnkChatHeader.NavigateUrl = AuthHelper.CurrentRole == Roles.Customer
+                    ? "~/Customer/Chat.aspx"
+                    : "~/Tech/Chat.aspx";
+            }
             lnkHeaderCart.Visible = !loggedIn || AuthHelper.CurrentRole == Roles.Customer;
         }
 
