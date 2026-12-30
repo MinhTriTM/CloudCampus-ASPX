@@ -192,9 +192,14 @@ trước khi hủy, thao tác này không khôi phục được.</div>
 <div class="table-wrap"><asp:GridView ID="gvInvoices" runat="server" CssClass="data" AutoGenerateColumns="false"
  EmptyDataText="Chưa có hóa đơn."><Columns>
 <asp:BoundField DataField="InvoiceId" HeaderText="#" />
+<asp:TemplateField HeaderText="Mã đơn hàng"><ItemTemplate>
+    <code class="mono"><%# HttpUtility.HtmlEncode(CloudCampus.EntityCode.OrderCode(Eval("InvoiceId"), Eval("CreatedAt"))) %></code>
+</ItemTemplate></asp:TemplateField>
 <asp:BoundField DataField="Amount" HeaderText="Số tiền (đ)" DataFormatString="{0:N0}" />
 <asp:BoundField DataField="DiscountPercent" HeaderText="Giảm (%)" />
-<asp:BoundField DataField="Status" HeaderText="Trạng thái" HtmlEncode="true" />
+<asp:TemplateField HeaderText="Trạng thái"><ItemTemplate>
+    <span class="badge <%# HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("Status")).ToLower()) %>"><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("Status"))) %></span>
+</ItemTemplate></asp:TemplateField>
 <asp:BoundField DataField="CreatedAt" HeaderText="Ngày" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
 </Columns></asp:GridView></div>
 </asp:Panel>
