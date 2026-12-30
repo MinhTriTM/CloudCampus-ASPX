@@ -18,7 +18,10 @@
 
         <div class="pf-identity">
             <h3 class="pf-name"><asp:Label ID="lblDisplayName" runat="server" /></h3>
-            <span class="pf-role-pill"><asp:Label ID="lblRole" runat="server" /></span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="pf-role-pill"><asp:Label ID="lblRole" runat="server" /></span>
+                <code class="mono" title="Mã khách hàng"><asp:Label ID="lblCustomerCode" runat="server" /></code>
+            </div>
         </div>
 
         <div class="pf-meta">

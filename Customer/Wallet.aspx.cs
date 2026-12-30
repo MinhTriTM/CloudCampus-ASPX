@@ -12,9 +12,7 @@ namespace CloudCampus
         { AuthHelper.RequireRole(Roles.Customer); if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(); } }
         protected string FormatTxCode(object idObj, object createdObj)
         {
-            int id = idObj == null || idObj == DBNull.Value ? 0 : Convert.ToInt32(idObj);
-            DateTime dt = createdObj == null || createdObj == DBNull.Value ? DateTime.Now : Convert.ToDateTime(createdObj);
-            return string.Format("GD-{0:yyyyMMdd}-{1:D6}", dt, id);
+            return EntityCode.TransactionCode(idObj, createdObj);
         }
 
         private void Bind()

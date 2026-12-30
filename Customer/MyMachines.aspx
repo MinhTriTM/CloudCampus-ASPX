@@ -18,7 +18,11 @@
 <div class="table-wrap">
     <asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false" OnRowCommand="gv_RowCommand" DataKeyNames="VmId">
         <Columns>
-            <asp:BoundField DataField="VmId" HeaderText="#" />
+            <asp:TemplateField HeaderText="Mã máy">
+                <ItemTemplate>
+                    <code class="mono"><%# CloudCampus.EntityCode.MachineCode(Eval("VmId"), Eval("StartAt")) %></code>
+                </ItemTemplate>
+            </asp:TemplateField>
             <asp:BoundField DataField="PlanName" HeaderText="Gói" />
             <asp:BoundField DataField="IpAddress" HeaderText="IP" />
             <asp:BoundField DataField="OsName" HeaderText="HĐH" />

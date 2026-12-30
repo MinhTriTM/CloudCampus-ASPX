@@ -40,6 +40,7 @@ namespace CloudCampus
             lblPhoneView.Text = string.IsNullOrWhiteSpace(phone) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(phone);
             lblEmail.Text = HttpUtility.HtmlEncode(Convert.ToString(row["Email"]));
             lblRole.Text = HttpUtility.HtmlEncode(Convert.ToString(row["RoleName"]));
+            lblCustomerCode.Text = HttpUtility.HtmlEncode(EntityCode.CustomerCode(uid));
             lblCreatedAt.Text = Convert.ToDateTime(row["CreatedAt"]).ToString("dd/MM/yyyy");
             lblInitials.Text = HttpUtility.HtmlEncode(GetInitials(fullName));
 

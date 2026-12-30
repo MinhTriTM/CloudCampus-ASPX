@@ -6,7 +6,11 @@
 <p>Quản lý tài khoản và vai trò; khóa tài khoản sẽ chặn đăng nhập ngay.</p></div>
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
  DataKeyNames="UserId" OnRowCommand="gv_RowCommand"><Columns>
-<asp:BoundField DataField="UserId" HeaderText="#" />
+<asp:TemplateField HeaderText="Mã KH">
+    <ItemTemplate>
+        <code class="mono"><%# CloudCampus.EntityCode.CustomerCode(Convert.ToInt32(Eval("UserId"))) %></code>
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:BoundField DataField="FullName" HeaderText="Họ tên" HtmlEncode="true" />
 <asp:BoundField DataField="Email" HeaderText="Email" HtmlEncode="true" />
 <asp:TemplateField HeaderText="Vai trò"><ItemTemplate>
