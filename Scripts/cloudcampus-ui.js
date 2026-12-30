@@ -504,7 +504,7 @@
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
             if (e > 0.04) {
-              ctx.strokeStyle = "rgba(249,115,22," + (fade * (0.2 + e * 0.62)).toFixed(3) + ")";
+              ctx.strokeStyle = "rgba(14,165,233," + (fade * (0.2 + e * 0.62)).toFixed(3) + ")";
               ctx.lineWidth = 0.7 + e * 1.2;
             } else {
               ctx.strokeStyle = isDark
@@ -519,7 +519,7 @@
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = "rgba(234,88,12," + (a.energy * 0.42).toFixed(3) + ")";
+          ctx.strokeStyle = "rgba(2,132,199," + (a.energy * 0.42).toFixed(3) + ")";
           ctx.lineWidth = 0.6 + a.energy * 1.1;
           ctx.stroke();
         }
@@ -531,11 +531,11 @@
         if (nd.energy > 0.05) {
           ctx.beginPath();
           ctx.arc(nd.x, nd.y, rad * 2.1, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(249,115,22," + (nd.energy * 0.16).toFixed(3) + ")";
+          ctx.fillStyle = "rgba(14,165,233," + (nd.energy * 0.16).toFixed(3) + ")";
           ctx.fill();
           ctx.beginPath();
           ctx.arc(nd.x, nd.y, rad, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(234,88,12," + (0.45 + nd.energy * 0.5).toFixed(3) + ")";
+          ctx.fillStyle = "rgba(2,132,199," + (0.45 + nd.energy * 0.5).toFixed(3) + ")";
           ctx.fill();
         } else {
           ctx.beginPath();

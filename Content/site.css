@@ -2346,39 +2346,39 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 /* ==========================================================================
-   VISIONCLEANSE-INSPIRED THEME LAYER (v6)
-   Thuần CSS3, kế thừa hệ màu Slate + Orange/Amber hiện đại, hỗ trợ Dark Mode
+   CLOUDCAMPUS THEME LAYER (v7 — Clean Cloud Layout + Sky/Cyan Identity)
+   Thuần CSS3, bố cục hiện đại kế thừa VisionCleanse nhưng đúng tông Cloud/GPU
    ========================================================================== */
 :root {
-  --primary: #EA580C;
-  --primary-hover: #C2410C;
-  --primary-soft: #FFF7ED;
-  --primary-border: #FDBA74;
-  --accent: #F97316;
-  --secondary: #D97706;
-  --secondary-soft: #FFFBEB;
+  --primary: #0284C7;
+  --primary-hover: #0369A1;
+  --primary-soft: #F0F9FF;
+  --primary-border: #BAE6FD;
+  --accent: #0EA5E9;
+  --secondary: #0D9488;
+  --secondary-soft: #F0FDFA;
 
-  --gradient-brand: linear-gradient(135deg, #EA580C 0%, #F97316 55%, #F59E0B 100%);
-  --gradient-vivid: linear-gradient(90deg, #EA580C 0%, #F97316 55%, #FBBF24 100%);
-  --shadow-lift: 0 20px 40px -14px rgba(234, 88, 12, 0.2), 0 6px 14px -4px rgba(15, 23, 42, 0.06);
-  --shadow-glow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 18px 40px -12px rgba(234, 88, 12, 0.26);
+  --gradient-brand: linear-gradient(135deg, #0369A1 0%, #0EA5E9 55%, #06B6D4 100%);
+  --gradient-vivid: linear-gradient(90deg, #0369A1 0%, #0EA5E9 55%, #14B8A6 100%);
+  --shadow-lift: 0 20px 40px -14px rgba(2, 132, 199, 0.22), 0 6px 14px -4px rgba(15, 23, 42, 0.06);
+  --shadow-glow: 0 0 0 1px rgba(14, 165, 233, 0.35), 0 18px 40px -12px rgba(2, 132, 199, 0.26);
 }
 
 html[data-theme="dark"] {
-  --primary: #FB923C;
-  --primary-hover: #FDBA74;
-  --primary-soft: rgba(249, 115, 22, 0.14);
-  --primary-border: rgba(251, 146, 60, 0.35);
-  --secondary: #FBBF24;
-  --secondary-soft: rgba(245, 158, 11, 0.14);
-  --background: #090D16;
+  --primary: #38BDF8;
+  --primary-hover: #7DD3FC;
+  --primary-soft: rgba(14, 165, 233, 0.14);
+  --primary-border: rgba(56, 189, 248, 0.35);
+  --secondary: #2DD4BF;
+  --secondary-soft: rgba(20, 184, 166, 0.14);
+  --background: #060B16;
   --surface: #0F172A;
   --surface-low: #131D33;
   --surface-container: #1E293B;
   --surface-high: #334155;
   --surface-glass: rgba(15, 23, 42, 0.86);
-  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(249, 115, 22, 0.32);
-  --shadow-glow: 0 0 0 1px rgba(249, 115, 22, 0.45), 0 22px 48px -12px rgba(234, 88, 12, 0.28);
+  --shadow-lift: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 18px 40px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(56, 189, 248, 0.32);
+  --shadow-glow: 0 0 0 1px rgba(56, 189, 248, 0.45), 0 22px 48px -12px rgba(2, 132, 199, 0.28);
 }
 
 body {
@@ -2387,11 +2387,11 @@ body {
   background-image: none;
 }
 html[data-theme="dark"] body {
-  background-color: #090D16;
+  background-color: #060B16;
   background-image: none;
 }
 
-/* Interactive Neural Network Canvas & Spotlight */
+/* Interactive Cloud Node Network Canvas & Spotlight */
 .vc-net-canvas {
   position: fixed;
   inset: 0;
@@ -2410,7 +2410,7 @@ html[data-theme="dark"] body {
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.13) 0%, rgba(251, 191, 36, 0.05) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, rgba(6, 182, 212, 0.05) 38%, transparent 70%);
   transition: opacity 280ms ease;
 }
 form#form1 {
@@ -2423,7 +2423,7 @@ form#form1 {
 .logo-mark {
   background: var(--gradient-brand) !important;
   color: #FFFFFF !important;
-  box-shadow: 0 6px 16px -4px rgba(234, 88, 12, 0.45) !important;
+  box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45) !important;
 }
 header.top {
   top: 0;
@@ -2462,14 +2462,14 @@ html[data-theme="dark"] .btn {
   box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.45);
 }
 .btn.btn-dark:hover {
-  background: #EA580C;
+  background: #0284C7;
 }
 html[data-theme="dark"] .btn.btn-dark {
   background: #F8FAFC;
   color: #0F172A !important;
 }
 html[data-theme="dark"] .btn.btn-dark:hover {
-  background: #FB923C;
+  background: #38BDF8;
   color: #0F172A !important;
 }
 
@@ -2502,13 +2502,13 @@ html[data-theme="dark"] .btn.btn-dark:hover {
   width: min(680px, 92%);
   height: 320px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 237, 213, 0.95) 0%, rgba(254, 243, 199, 0.55) 45%, transparent 72%);
+  background: radial-gradient(circle, rgba(224, 242, 254, 0.95) 0%, rgba(207, 250, 254, 0.55) 45%, transparent 72%);
   filter: blur(42px);
   z-index: -1;
   pointer-events: none;
 }
 html[data-theme="dark"] .vc-hero-glow {
-  background: radial-gradient(circle, rgba(234, 88, 12, 0.25) 0%, rgba(245, 158, 11, 0.1) 48%, transparent 74%);
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.24) 0%, rgba(6, 182, 212, 0.1) 48%, transparent 74%);
 }
 .vc-hero-title {
   display: inline-flex;
@@ -2531,7 +2531,7 @@ html[data-theme="dark"] .vc-hero-glow {
   border-radius: 20px;
   background: var(--gradient-brand);
   color: #FFFFFF;
-  box-shadow: 0 14px 32px -8px rgba(234, 88, 12, 0.45);
+  box-shadow: 0 14px 32px -8px rgba(2, 132, 199, 0.45);
   transition: transform 280ms var(--ease-out);
 }
 .vc-hero-badge:hover { transform: rotate(7deg) scale(1.08); }
@@ -2589,7 +2589,7 @@ html[data-theme="dark"] .vc-hero-glow {
 .vc-window:hover {
   transform: translateY(-4px);
   border-color: var(--primary-border);
-  box-shadow: 0 32px 72px -24px rgba(234, 88, 12, 0.22);
+  box-shadow: 0 32px 72px -24px rgba(2, 132, 199, 0.22);
 }
 .vc-window-bar {
   display: flex;
@@ -2742,7 +2742,7 @@ html[data-theme="dark"] .vc-hero-glow {
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
-  box-shadow: 0 12px 24px -8px rgba(234, 88, 12, 0.45);
+  box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.45);
 }
 .vc-wf-icon svg { width: 30px; height: 30px; }
 
@@ -2873,7 +2873,7 @@ html[data-theme="dark"] .vc-hero-glow {
 }
 .site-footer.vc-footer .footer-col h4 { color: #FFFFFF; }
 .site-footer.vc-footer .footer-col a { color: #94A3B8; }
-.site-footer.vc-footer .footer-col a:hover { color: #FB923C; }
+.site-footer.vc-footer .footer-col a:hover { color: #38BDF8; }
 .site-footer.vc-footer .footer-brand p { color: #94A3B8; }
 .site-footer.vc-footer .footer-bottom {
   border-top-color: #1E293B;
