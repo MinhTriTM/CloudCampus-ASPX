@@ -3,9 +3,16 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Báo cáo - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <uc:AdminNav runat="server" />
+<div class="print-only-head" aria-hidden="true">
+    <img src="/Content/images/logo-full.png?v=1" alt="CloudCampus" style="height:56px;width:auto" />
+    <div>
+        <strong>BÁO CÁO DOANH THU CLOUDCAMPUS</strong>
+        <div>Ngày in: <%= DateTime.Now.ToString("dd/MM/yyyy HH:mm") %></div>
+    </div>
+</div>
 <div class="page-head-row">
     <div class="page-head"><h2>Báo cáo doanh thu</h2></div>
-    <div class="rpt-controls">
+    <div class="rpt-controls no-print">
         <asp:DropDownList ID="ddlPeriod" runat="server" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed" CssClass="rpt-select" aria-label="Chọn theo tháng hoặc năm">
             <asp:ListItem Value="month" Text="Theo tháng" />
             <asp:ListItem Value="year" Text="Theo năm" />
@@ -15,6 +22,7 @@
             <asp:ListItem Value="table" Text="Xem dạng bảng Excel" />
         </asp:DropDownList>
         <asp:Button ID="btnExportCsv" runat="server" Text="Xuất Excel (.csv)" CssClass="btn secondary btn-sm" OnClick="btnExportCsv_Click" />
+        <button type="button" class="btn btn-sm" onclick="window.print()">In báo cáo</button>
     </div>
 </div>
 

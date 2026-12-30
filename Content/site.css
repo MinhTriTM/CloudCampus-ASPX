@@ -1696,6 +1696,50 @@ table.excel-grid tbody tr:nth-child(even) td {
   background: var(--surface-low);
 }
 
+.print-only-head { display: none; }
+
+@media print {
+  header.top,
+  aside.workspace-sidebar,
+  footer.site-footer,
+  nav.subnav,
+  .no-print,
+  .drawer-backdrop,
+  .cmd-backdrop,
+  .cc-top-btn,
+  .cc-progress,
+  .cc-help-btn,
+  .vc-net-canvas,
+  .vc-cursor-spot { display: none !important; }
+
+  body, html { background: #fff !important; color: #111 !important; }
+  body.is-console .app-shell { display: block !important; }
+  main.app-main, body.is-console main.app-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .print-only-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 2px solid #3D60BF;
+    font-size: 13px;
+    color: #334155;
+  }
+  .print-only-head strong { display: block; font-size: 16px; color: #0f172a; }
+  .card, .kpi, .table-wrap {
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    break-inside: avoid;
+  }
+  table.data th { position: static !important; }
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;
