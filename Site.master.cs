@@ -14,11 +14,11 @@ namespace CloudCampus
             lnkUserChip.Visible = loggedIn;
             if (loggedIn)
             {
-                // Cập nhật LastSeenAt để Admin theo dõi trạng thái Online/Offline (giới hạn 30 giây/lần)
+                // Cập nhật LastSeenAt để Admin theo dõi trạng thái Online/Offline (giới hạn 120 giây/lần để giảm tải ghi ở quy mô lớn)
                 try
                 {
                     var lastPing = Session["CC_LAST_SEEN_PING"] as DateTime?;
-                    if (!lastPing.HasValue || (DateTime.Now - lastPing.Value).TotalSeconds >= 30)
+                    if (!lastPing.HasValue || (DateTime.Now - lastPing.Value).TotalSeconds >= 120)
                     {
                         DataAccess.Execute("UPDATE Users SET LastSeenAt=GETDATE() WHERE UserId=@uid",
                             DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));

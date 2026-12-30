@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -7,14 +9,135 @@ namespace CloudCampus
 {
     public partial class AdminUsers : Page
     {
+        private const int PageSize = 25;
+
+        private int CurrentPage
+        {
+            get
+            {
+                int p = 1;
+                if (ViewState["Page"] != null) int.TryParse(ViewState["Page"].ToString(), out p);
+                return Math.Max(1, p);
+            }
+            set { ViewState["Page"] = Math.Max(1, value); }
+        }
 
         protected void Page_Load(object sender, EventArgs e)
-        { AuthHelper.RequireRole(Roles.Admin); if (!IsPostBack) Bind(); }
+        {
+            AuthHelper.RequireRole(Roles.Admin);
+            if (!IsPostBack) Bind();
+        }
+
+        private void ShowMsg(string text, bool ok)
+        {
+            lblMsg.Visible = true;
+            lblMsg.CssClass = ok ? "msg-ok" : "msg-error";
+            lblMsg.Text = HttpUtility.HtmlEncode(text);
+        }
+
         private void Bind()
         {
+            var stats = DataAccess.Query(
+                "SELECT COUNT(*) AS Total, " +
+                "ISNULL(SUM(CASE WHEN LastSeenAt >= DATEADD(MINUTE, -5, GETDATE()) THEN 1 ELSE 0 END), 0) AS OnlineCnt, " +
+                "ISNULL(SUM(CASE WHEN IsActive = 0 THEN 1 ELSE 0 END), 0) AS LockedCnt " +
+                "FROM Users");
+            if (stats.Rows.Count > 0)
+            {
+                lblTotalUsers.Text = Convert.ToInt32(stats.Rows[0]["Total"]).ToString("N0");
+                lblOnlineUsers.Text = Convert.ToInt32(stats.Rows[0]["OnlineCnt"]).ToString("N0");
+                lblLockedUsers.Text = Convert.ToInt32(stats.Rows[0]["LockedCnt"]).ToString("N0");
+            }
+
+            var where = new List<string>();
+            var parms = new List<SqlParameter>();
+
+            string kw = txtSearch.Text.Trim();
+            if (kw.Length > 0)
+            {
+                // Hỗ trợ tìm theo mã KH-000003-XX, UserId, tên, email hoặc IP máy ảo
+                int parsedId = 0;
+                if (kw.StartsWith("KH-", StringComparison.OrdinalIgnoreCase))
+                {
+                    var parts = kw.Split('-');
+                    if (parts.Length >= 2) int.TryParse(parts[1], out parsedId);
+                }
+                else
+                {
+                    int.TryParse(kw, out parsedId);
+                }
+
+                if (parsedId > 0)
+                {
+                    where.Add("(u.UserId=@pid OR u.FullName LIKE '%' + @kw + '%' OR u.Email LIKE '%' + @kw + '%')");
+                    parms.Add(DataAccess.Param("@pid", parsedId));
+                    parms.Add(DataAccess.Param("@kw", kw));
+                }
+                else
+                {
+                    where.Add("(u.FullName LIKE '%' + @kw + '%' OR u.Email LIKE '%' + @kw + '%' OR EXISTS (SELECT 1 FROM VirtualMachines vm WHERE vm.UserId=u.UserId AND vm.IpAddress LIKE @kw + '%'))");
+                    parms.Add(DataAccess.Param("@kw", kw));
+                }
+            }
+
+            string role = ddlRole.SelectedValue;
+            if (role == "Customer" || role == "Technician" || role == "Admin")
+            {
+                where.Add("r.Name=@role");
+                parms.Add(DataAccess.Param("@role", role));
+            }
+
+            string status = ddlStatus.SelectedValue;
+            if (status == "online") where.Add("u.LastSeenAt >= DATEADD(MINUTE, -5, GETDATE())");
+            else if (status == "offline") where.Add("(u.LastSeenAt IS NULL OR u.LastSeenAt < DATEADD(MINUTE, -5, GETDATE()))");
+            else if (status == "active") where.Add("u.IsActive=1");
+            else if (status == "locked") where.Add("u.IsActive=0");
+
+            string whereSql = where.Count > 0 ? " WHERE " + string.Join(" AND ", where.ToArray()) : "";
+
+            // Đếm tổng kết quả khớp bộ lọc
+            var countParms = new List<SqlParameter>();
+            foreach (var p in parms) countParms.Add(new SqlParameter(p.ParameterName, p.Value));
+            int totalMatch = Convert.ToInt32(DataAccess.Scalar(
+                "SELECT COUNT(*) FROM Users u JOIN Roles r ON r.RoleId=u.RoleId" + whereSql,
+                countParms.ToArray()));
+
+            int totalPages = Math.Max(1, (int)Math.Ceiling((double)totalMatch / PageSize));
+            if (CurrentPage > totalPages) CurrentPage = totalPages;
+            int offset = (CurrentPage - 1) * PageSize;
+
+            parms.Add(DataAccess.Param("@offset", offset));
+            parms.Add(DataAccess.Param("@limit", PageSize));
+
+            // Chỉ chọn cột cần thiết — KHÔNG bao giờ kéo PasswordHash
             gv.DataSource = DataAccess.Query(
-                "SELECT u.*, r.Name AS RoleName FROM Users u JOIN Roles r ON r.RoleId=u.RoleId ORDER BY u.UserId");
+                "SELECT u.UserId, u.FullName, u.Email, u.IsActive, u.LastSeenAt, r.Name AS RoleName " +
+                "FROM Users u JOIN Roles r ON r.RoleId=u.RoleId" + whereSql +
+                " ORDER BY u.UserId OFFSET @offset ROWS FETCH NEXT @limit ROWS ONLY",
+                parms.ToArray());
             gv.DataBind();
+
+            lblPageInfo.Text = "Trang " + CurrentPage + " / " + totalPages + " · " + totalMatch.ToString("N0") + " kết quả";
+            btnPrev.Enabled = CurrentPage > 1;
+            btnNext.Enabled = CurrentPage < totalPages;
+        }
+
+        protected void btnFilter_Click(object sender, EventArgs e)
+        {
+            CurrentPage = 1;
+            Bind();
+        }
+
+        protected void btnPrev_Click(object sender, EventArgs e)
+        {
+            CurrentPage = Math.Max(1, CurrentPage - 1);
+            Bind();
+        }
+
+        protected void btnNext_Click(object sender, EventArgs e)
+        {
+            CurrentPage = CurrentPage + 1;
+            Bind();
         }
 
         protected string FormatPresence(object lastSeenObj)
@@ -40,12 +163,20 @@ namespace CloudCampus
             if (diff.TotalMinutes < 60) return ((int)diff.TotalMinutes) + " phút trước";
             return dt.ToString("dd/MM/yyyy HH:mm");
         }
+
         protected void gv_RowCommand(object sender, GridViewCommandEventArgs e)
         {
             if (e.CommandName != "Toggle") return;
+            int targetId = Convert.ToInt32(e.CommandArgument);
+            if (targetId == AuthHelper.CurrentUserId.Value)
+            {
+                ShowMsg("Không thể tự khóa tài khoản quản trị đang đăng nhập.", false);
+                return;
+            }
             DataAccess.Execute("UPDATE Users SET IsActive=1-IsActive WHERE UserId=@id",
-                DataAccess.Param("@id", Convert.ToInt32(e.CommandArgument)));
-            AuditLog.Write("ToggleUser", e.CommandArgument.ToString());
+                DataAccess.Param("@id", targetId));
+            AuditLog.Write("ToggleUser", targetId.ToString());
+            ShowMsg("Đã cập nhật trạng thái tài khoản #" + targetId + ".", true);
             Bind();
         }
     }

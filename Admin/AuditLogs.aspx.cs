@@ -13,21 +13,8 @@ namespace CloudCampus
             AuthHelper.RequireRole(Roles.Admin);
             if (!IsPostBack)
             {
-                BindUsers();
                 Bind();
             }
-        }
-
-        private void BindUsers()
-        {
-            ddlUser.Items.Clear();
-            ddlUser.Items.Add(new ListItem("Tất cả người dùng", ""));
-            var users = DataAccess.Query(
-                "SELECT UserId, Email FROM Users ORDER BY Email");
-            foreach (System.Data.DataRow row in users.Rows)
-                ddlUser.Items.Add(new ListItem(
-                    Convert.ToString(row["Email"]),
-                    Convert.ToInt32(row["UserId"]).ToString()));
         }
 
         protected void btnFilter_Click(object sender, EventArgs e)
@@ -38,6 +25,7 @@ namespace CloudCampus
         private void Bind()
         {
             // Chỉ ghép mảnh WHERE cố định; mọi giá trị lọc đều qua SqlParameter.
+            // Không nạp toàn bộ bảng Users vào DropDownList để đảm bảo scale 10.000+ user.
             var where = new List<string>();
             var parameters = new List<SqlParameter>();
 
@@ -47,11 +35,17 @@ namespace CloudCampus
                 where.Add("a.Action LIKE '%' + @action + '%'");
                 parameters.Add(DataAccess.Param("@action", action));
             }
-            int userId;
-            if (int.TryParse(ddlUser.SelectedValue, out userId))
+            string email = txtUserEmail.Text.Trim();
+            if (email.Length > 0)
             {
-                where.Add("a.UserId=@uid");
-                parameters.Add(DataAccess.Param("@uid", userId));
+                where.Add("u.Email LIKE '%' + @email + '%'");
+                parameters.Add(DataAccess.Param("@email", email));
+            }
+            string ip = txtIp.Text.Trim();
+            if (ip.Length > 0)
+            {
+                where.Add("a.IpAddress LIKE @ip + '%'");
+                parameters.Add(DataAccess.Param("@ip", ip));
             }
 
             string sql =

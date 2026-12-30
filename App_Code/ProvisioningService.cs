@@ -304,8 +304,9 @@ namespace CloudCampus
                         decimal price;
                         DateTime expireAt;
                         string status;
+                        string renewCycle = "Monthly";
                         using (var cmd = new SqlCommand(
-                            "SELECT p.PricePerMonth, p.SalePercent, vm.ExpireAt, vm.Status " +
+                            "SELECT p.PricePerMonth, p.SalePercent, p.BillingCycle, vm.ExpireAt, vm.Status " +
                             "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +
                             "WHERE vm.VmId=@vm AND vm.UserId=@uid AND vm.Status<>'Cancelled'",
@@ -322,6 +323,7 @@ namespace CloudCampus
                                 }
                                 decimal basePrice = Convert.ToDecimal(reader["PricePerMonth"]);
                                 int salePct = PlanPricing.ClampSale(reader["SalePercent"]);
+                                renewCycle = PlanPricing.NormalizeCycle(reader["BillingCycle"]);
                                 price = PlanPricing.EffectivePrice(basePrice, salePct) * months;
                                 expireAt = Convert.ToDateTime(reader["ExpireAt"]);
                                 status = Convert.ToString(reader["Status"]);
@@ -356,7 +358,8 @@ namespace CloudCampus
                         }
 
                         var periodStart = expireAt > nowDb ? expireAt : nowDb;
-                        var periodEnd = periodStart.AddMonths(months);
+                        int renewDurationMonths = renewCycle == "Yearly" ? months * 12 : months;
+                        var periodEnd = periodStart.AddMonths(renewDurationMonths);
                         Exec(conn, tx,
                             "INSERT INTO Transactions(UserId,Type,Amount,Note,IdempotencyKey) VALUES(@uid,'Renew',-@price,@note,@key)",
                             DataAccess.Param("@uid", userId),

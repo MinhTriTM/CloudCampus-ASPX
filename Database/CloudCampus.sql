@@ -572,3 +572,27 @@ FROM (VALUES
 ) AS t(TableName);
 GO
 PRINT N'CloudCampus database sẵn sàng (script idempotent, chạy lại không xóa dữ liệu).';
+
+GO
+-- Index tối ưu quy mô 10.000+ người dùng (idempotent)
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Users_LastSeenAt' AND object_id=OBJECT_ID('dbo.Users'))
+    CREATE INDEX IX_Users_LastSeenAt ON dbo.Users(LastSeenAt DESC) INCLUDE (IsActive, RoleId);
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VirtualMachines_Status_ExpireAt' AND object_id=OBJECT_ID('dbo.VirtualMachines'))
+    CREATE INDEX IX_VirtualMachines_Status_ExpireAt ON dbo.VirtualMachines(Status, ExpireAt) INCLUDE (StartAt, UserId, PlanId, NodeId);
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VirtualMachines_UserId_VmId' AND object_id=OBJECT_ID('dbo.VirtualMachines'))
+    CREATE INDEX IX_VirtualMachines_UserId_VmId ON dbo.VirtualMachines(UserId, VmId DESC);
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Transactions_Type_CreatedAt' AND object_id=OBJECT_ID('dbo.Transactions'))
+    CREATE INDEX IX_Transactions_Type_CreatedAt ON dbo.Transactions(Type, CreatedAt) INCLUDE (Amount);
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Transactions_UserId_TransactionId' AND object_id=OBJECT_ID('dbo.Transactions'))
+    CREATE INDEX IX_Transactions_UserId_TransactionId ON dbo.Transactions(UserId, TransactionId DESC);
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Invoices_VmId_UserId_Status' AND object_id=OBJECT_ID('dbo.Invoices'))
+    CREATE INDEX IX_Invoices_VmId_UserId_Status ON dbo.Invoices(VmId, UserId, Status) INCLUDE (Amount, CreatedAt, PeriodStart, PeriodEnd);
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Invoices_UserId_InvoiceId' AND object_id=OBJECT_ID('dbo.Invoices'))
+    CREATE INDEX IX_Invoices_UserId_InvoiceId ON dbo.Invoices(UserId, InvoiceId DESC);
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_UsageLogs_VmId_RecordedAt' AND object_id=OBJECT_ID('dbo.UsageLogs'))
+    CREATE INDEX IX_UsageLogs_VmId_RecordedAt ON dbo.UsageLogs(VmId, RecordedAt DESC, UsageId DESC) INCLUDE (CpuPercent, RamPercent, BandwidthMb);
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_AuditLogs_UserId_AuditId' AND object_id=OBJECT_ID('dbo.AuditLogs'))
+    CREATE INDEX IX_AuditLogs_UserId_AuditId ON dbo.AuditLogs(UserId, AuditId DESC);
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_SupportTickets_Open' AND object_id=OBJECT_ID('dbo.SupportTickets'))
+    CREATE INDEX IX_SupportTickets_Open ON dbo.SupportTickets(Status) WHERE Status = 'Open';
+GO

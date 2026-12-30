@@ -48,7 +48,7 @@ namespace CloudCampus
 
         private static bool TryNonNegativeDecimal(object value, out decimal result)
         {
-            return decimal.TryParse(Convert.ToString(value), out result) && result >= 0;
+            return decimal.TryParse(Convert.ToString(value), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out result) && result >= 0;
         }
 
         private static bool TrySalePercent(object value, out int pct)
@@ -96,26 +96,55 @@ namespace CloudCampus
                 updates.Add(Tuple.Create(planId, cycle, price, sale, chkActive.Checked));
             }
 
-            foreach (var u in updates)
+            using (var conn = DataAccess.CreateConnection())
             {
-                DataAccess.Execute(
-                    "UPDATE Plans SET BillingCycle=@Cycle, PricePerMonth=@Price, SalePercent=@Sale, IsActive=@Active WHERE PlanId=@id",
-                    DataAccess.Param("@Cycle", u.Item2),
-                    DataAccess.Param("@Price", u.Item3),
-                    DataAccess.Param("@Sale", u.Item4),
-                    DataAccess.Param("@Active", u.Item5),
-                    DataAccess.Param("@id", u.Item1));
+                conn.Open();
+                using (var tx = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        foreach (var u in updates)
+                        {
+                            using (var cmd = new System.Data.SqlClient.SqlCommand(
+                                "UPDATE Plans SET BillingCycle=@Cycle, PricePerMonth=@Price, SalePercent=@Sale, IsActive=@Active WHERE PlanId=@id", conn, tx))
+                            {
+                                cmd.Parameters.AddWithValue("@Cycle", u.Item2);
+                                cmd.Parameters.AddWithValue("@Price", u.Item3);
+                                cmd.Parameters.AddWithValue("@Sale", u.Item4);
+                                cmd.Parameters.AddWithValue("@Active", u.Item5);
+                                cmd.Parameters.AddWithValue("@id", u.Item1);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        tx.Commit();
+                    }
+                    catch
+                    {
+                        try { tx.Rollback(); } catch { }
+                        throw;
+                    }
+                }
             }
             AuditLog.Write("AdminBulkUpdate", "Plans count=" + updates.Count);
             Bind();
-            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ.", true);
+            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ (transaction nguyên tử).", true);
         }
 
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
+            int planId = Convert.ToInt32(e.Keys[0]);
+            int vmCount = Convert.ToInt32(DataAccess.Scalar(
+                "SELECT COUNT(*) FROM VirtualMachines WHERE PlanId=@id",
+                DataAccess.Param("@id", planId)));
+            if (vmCount > 0)
+            {
+                ShowMsg("Không thể xóa gói #" + planId + " đang có " + vmCount + " máy ảo tham chiếu. Hãy bỏ tick 'Đang bán' thay thế.", false);
+                return;
+            }
             DataAccess.Execute("DELETE FROM Plans WHERE PlanId=@id",
-                DataAccess.Param("@id", Convert.ToInt32(e.Keys[0])));
-            AuditLog.Write("AdminDelete", "Plans " + e.Keys[0]);
+                DataAccess.Param("@id", planId));
+            AuditLog.Write("AdminDelete", "Plans " + planId);
+            ShowMsg("Đã xóa gói #" + planId + ".", true);
             Bind();
         }
     }

@@ -176,6 +176,11 @@ namespace CloudCampus
 
         protected void btnToggle_Click(object sender, EventArgs e)
         {
+            if (TargetUserId == AuthHelper.CurrentUserId.Value)
+            {
+                ShowMsg("Không thể tự khóa tài khoản quản trị đang đăng nhập.", false);
+                return;
+            }
             DataAccess.Execute("UPDATE Users SET IsActive=1-IsActive WHERE UserId=@id",
                 DataAccess.Param("@id", TargetUserId));
             AuditLog.Write("ToggleUser", TargetUserId.ToString());

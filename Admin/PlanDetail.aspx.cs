@@ -79,7 +79,13 @@ namespace CloudCampus
 
         private static bool TryNonNegativeDecimal(object value, out decimal result)
         {
-            return decimal.TryParse(Convert.ToString(value), out result) && result >= 0;
+            return decimal.TryParse(Convert.ToString(value), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out result) && result >= 0;
+        }
+
+        private static bool IsValidCategory(string category)
+        {
+            return category == "VPS" || category == "GPU" ||
+                   category == "Storage" || category == "API";
         }
 
         private static bool TrySalePercent(object value, out int pct)
@@ -95,7 +101,7 @@ namespace CloudCampus
             var cycle = PlanPricing.NormalizeCycle(ddlBillingCycle.SelectedValue);
             var desc = txtDescription.Text.Trim();
 
-            if (name.Length == 0 ||
+            if (name.Length == 0 || !IsValidCategory(category) ||
                 !TryNonNegativeInt(txtCpuCores.Text, out cpu) ||
                 !TryNonNegativeInt(txtRamGb.Text, out ram) ||
                 !TryNonNegativeInt(txtSsdGb.Text, out ssd) ||
@@ -129,6 +135,14 @@ namespace CloudCampus
 
         protected void btnDelete_Click(object sender, EventArgs e)
         {
+            int vmCount = Convert.ToInt32(DataAccess.Scalar(
+                "SELECT COUNT(*) FROM VirtualMachines WHERE PlanId=@id",
+                DataAccess.Param("@id", PlanId)));
+            if (vmCount > 0)
+            {
+                ShowMsg("Không thể xóa gói đang có " + vmCount + " máy ảo tham chiếu. Hãy bỏ tick 'Đang mở bán' thay thế.", false);
+                return;
+            }
             DataAccess.Execute("DELETE FROM Plans WHERE PlanId=@id", DataAccess.Param("@id", PlanId));
             AuditLog.Write("AdminDelete", "Plans " + PlanId);
             Response.Redirect("Plans.aspx", false);

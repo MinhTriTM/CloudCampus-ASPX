@@ -25,7 +25,7 @@ namespace CloudCampus
 
         private static bool TryNonNegativeDecimal(object value, out decimal result)
         {
-            return decimal.TryParse(Convert.ToString(value), out result) && result >= 0;
+            return decimal.TryParse(Convert.ToString(value), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out result) && result >= 0;
         }
 
         private static bool TrySalePercent(object value, out int pct)

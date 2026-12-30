@@ -11,13 +11,13 @@ namespace CloudCampus
         protected void Page_Load(object sender, EventArgs e)
         {
             AuthHelper.RequireRole(Roles.Admin);
-            // Doanh thu ròng theo tháng: trừ hoàn tiền hủy máy (Refund).
+            // Doanh thu ròng theo tháng: trừ hoàn tiền hủy máy (Refund). Dùng YEAR/MONTH thay vì CLR FORMAT().
             gvMonth.DataSource = DataAccess.Query(
-                "SELECT FORMAT(CreatedAt,'yyyy-MM') AS Month, " +
+                "SELECT CAST(YEAR(CreatedAt) AS VARCHAR(4)) + '-' + RIGHT('0' + CAST(MONTH(CreatedAt) AS VARCHAR(2)), 2) AS Month, " +
                 "SUM(CASE WHEN Type<>'Refund' THEN 1 ELSE 0 END) AS Orders, " +
                 "ISNULL(-SUM(Amount),0) AS Revenue " +
                 "FROM Transactions WHERE Type IN ('Rent','Renew','DockerGpu','Refund') " +
-                "GROUP BY FORMAT(CreatedAt,'yyyy-MM') ORDER BY Month DESC");
+                "GROUP BY YEAR(CreatedAt), MONTH(CreatedAt) ORDER BY YEAR(CreatedAt) DESC, MONTH(CreatedAt) DESC");
             gvMonth.DataBind();
             gvPlan.DataSource = DataAccess.Query(
                 "SELECT p.Name, COUNT(*) AS Rentals FROM VirtualMachines vm JOIN Plans p ON p.PlanId=vm.PlanId " +
