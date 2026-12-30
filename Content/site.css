@@ -1644,6 +1644,58 @@ html[data-theme="dark"] .logo-accent { color: #FF914D !important; }
   filter: drop-shadow(0 6px 14px rgba(61, 96, 191, 0.22));
 }
 
+/* ==========================================================================
+   Báo cáo doanh thu (Admin/Reports.aspx): Biểu đồ cột SVG & Bảng Excel
+   ========================================================================== */
+.rpt-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rpt-select {
+  width: auto !important;
+  min-width: 150px;
+  margin: 0 !important;
+  padding: 7px 12px !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.rpt-bar-svg {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  display: block;
+}
+.rpt-bar {
+  transition: opacity 150ms ease;
+  cursor: pointer;
+}
+.rpt-bar:hover { opacity: 0.85; }
+.rpt-val-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--on-surface);
+  font-family: var(--font-mono, monospace);
+}
+table.excel-grid th,
+table.excel-grid td {
+  border-right: 1px solid var(--outline-variant);
+  font-variant-numeric: tabular-nums;
+}
+table.excel-grid th:last-child,
+table.excel-grid td:last-child { border-right: none; }
+table.excel-grid td:nth-child(3),
+table.excel-grid td:nth-child(4) {
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  font-weight: 600;
+}
+table.excel-grid tbody tr:nth-child(even) td {
+  background: var(--surface-low);
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;
