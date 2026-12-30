@@ -3,10 +3,10 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Giám sát hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <uc:AdminNav runat="server" />
-<div class="page-head"><h2>Giám sát hệ thống</h2>
-<p>Mức dùng tài nguyên từng node, máy đang chạy và cảnh báo cần xử lý.
-Số liệu lấy trực tiếp từ database tại thời điểm tải trang
-(<asp:Label ID="lblCheckedAt" runat="server" />).</p></div>
+<div class="page-head-row">
+    <div class="page-head"><h2>Giám sát hệ thống</h2></div>
+    <span class="badge stopped" style="font-size:12px">Cập nhật: <asp:Label ID="lblCheckedAt" runat="server" /></span>
+</div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
 <asp:Panel ID="pnlMain" runat="server">

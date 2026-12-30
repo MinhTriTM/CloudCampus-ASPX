@@ -6,35 +6,29 @@
 
 <div class="page-head">
     <h2>Tổng quan điều hành hệ thống</h2>
-    <p>Theo dõi tức thời quy mô người dùng, máy ảo đang chạy, doanh thu hóa đơn và các yêu cầu hỗ trợ đang mở.</p>
 </div>
 
 <div class="kpi-grid">
     <div class="kpi">
         <p class="kpi-label">Tổng người dùng</p>
         <p class="kpi-value"><asp:Label ID="lblUsers" runat="server" /></p>
-        <p class="kpi-note">Tài khoản đăng ký trên hệ thống</p>
     </div>
     <div class="kpi kpi-teal">
         <p class="kpi-label">Máy đang chạy</p>
         <p class="kpi-value"><asp:Label ID="lblVms" runat="server" /></p>
-        <p class="kpi-note">Trạng thái Running trên các Node</p>
     </div>
     <div class="kpi kpi-indigo">
-        <p class="kpi-label">Doanh thu hóa đơn</p>
+        <p class="kpi-label">Doanh thu ròng</p>
         <p class="kpi-value"><asp:Label ID="lblRevenue" runat="server" /></p>
-        <p class="kpi-note">Tổng giá trị hóa đơn đã thanh toán</p>
     </div>
     <div class="kpi kpi-amber">
         <p class="kpi-label">Ticket đang mở</p>
         <p class="kpi-value"><asp:Label ID="lblTickets" runat="server" /></p>
-        <p class="kpi-note">Yêu cầu cần kỹ thuật viên xử lý</p>
     </div>
 </div>
 
 <div class="card">
     <h3>Doanh thu 6 tháng gần nhất</h3>
-    <p class="muted">Doanh thu ròng (thuê/gia hạn/Docker GPU đã trừ hoàn tiền hủy máy).</p>
     <asp:Literal ID="litRevenueChart" runat="server" />
 </div>
 

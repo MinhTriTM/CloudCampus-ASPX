@@ -3,8 +3,7 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Báo cáo - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <uc:AdminNav runat="server" />
-<div class="page-head"><h2>Báo cáo</h2>
-<p>Doanh thu theo tháng, gói được thuê nhiều nhất và tỉ lệ sử dụng node.</p></div>
+<div class="page-head"><h2>Báo cáo</h2></div>
 <h3>Doanh thu theo tháng</h3>
 <div class="table-wrap"><asp:GridView ID="gvMonth" runat="server" CssClass="data" AutoGenerateColumns="false"><Columns>
 <asp:BoundField DataField="Month" HeaderText="Tháng" />
