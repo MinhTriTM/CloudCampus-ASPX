@@ -58,6 +58,13 @@ namespace CloudCampus
             Bind();
         }
 
+        protected void btnLogout_Click(object sender, EventArgs e)
+        {
+            AuditLog.Write("Logout", AuthHelper.CurrentUserName);
+            AuthHelper.SignOut();
+            Response.Redirect("~/Default.aspx");
+        }
+
         private void ShowMsg(string text, bool ok)
         {
             lblMsg.Visible = true;

@@ -9,8 +9,6 @@ namespace CloudCampus
         protected void Page_Load(object sender, EventArgs e)
         {
             var loggedIn = AuthHelper.IsLoggedIn;
-            btnLogout.Visible = loggedIn;
-            lnkChangePassword.Visible = loggedIn;
             lnkLogin.Visible = !loggedIn;
             lnkRegister.Visible = !loggedIn;
             // HtmlEncode chống XSS khi hiển thị tên người dùng.
@@ -21,13 +19,6 @@ namespace CloudCampus
             phCustomer.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Customer;
             phAdmin.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             phTech.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Technician;
-        }
-
-        protected void btnLogout_Click(object sender, EventArgs e)
-        {
-            AuditLog.Write("Logout", AuthHelper.CurrentUserName);
-            AuthHelper.SignOut();
-            Response.Redirect("~/Default.aspx");
         }
     }
 }

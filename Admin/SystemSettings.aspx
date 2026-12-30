@@ -22,6 +22,14 @@ chưa cộng tiền thật vào ví.</div>
     </div>
 </div>
 
+<div class="card form-card" style="margin-bottom:18px">
+    <h3>Tài khoản</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <a class="btn secondary btn-sm" href="/Account/ChangePassword.aspx">Đổi mật khẩu</a>
+        <asp:Button ID="btnLogout" runat="server" Text="Đăng xuất" CssClass="btn ghost btn-sm" OnClick="btnLogout_Click" CausesValidation="false" />
+    </div>
+</div>
+
 <div class="card form-card"><h3>Cài đặt</h3>
 <label><asp:CheckBox ID="chkMaintenance" runat="server" />
  Bật bảo trì (hiện banner trên Status.aspx)</label>

@@ -37,4 +37,12 @@
         <button type="button" class="btn secondary btn-sm" data-theme-choice="dark" onclick="ccSetTheme('dark')">Tối</button>
     </div>
 </div>
+
+<div class="card form-card" style="margin-top:18px">
+    <h3>Tài khoản</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <a class="btn secondary btn-sm" href="/Account/ChangePassword.aspx">Đổi mật khẩu</a>
+        <asp:Button ID="btnLogout" runat="server" Text="Đăng xuất" CssClass="btn ghost btn-sm" OnClick="btnLogout_Click" CausesValidation="false" />
+    </div>
+</div>
 </asp:Content>

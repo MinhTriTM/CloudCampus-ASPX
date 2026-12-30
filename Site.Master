@@ -66,10 +66,6 @@
                 <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>
                 <span class="user-chip-text"><asp:Label ID="lblUser" runat="server" /></span>
             </span>
-            <asp:HyperLink ID="lnkChangePassword" runat="server" Visible="false"
-                NavigateUrl="~/Account/ChangePassword.aspx" CssClass="user-link">Đổi mật khẩu</asp:HyperLink>
-            <asp:LinkButton ID="btnLogout" runat="server" Visible="false"
-                OnClick="btnLogout_Click" CssClass="user-link">Đăng xuất</asp:LinkButton>
             <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Account/Login.aspx"
                 CssClass="btn-login">Đăng nhập</asp:HyperLink>
             <asp:HyperLink ID="lnkRegister" runat="server" NavigateUrl="~/Account/Register.aspx"
