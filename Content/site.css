@@ -1740,6 +1740,73 @@ table.excel-grid tbody tr:nth-child(even) td {
   table.data th { position: static !important; }
 }
 
+/* ==========================================================================
+   Thanh công cụ bảng nâng cao: lọc từng cột, Xuất CSV & Xuất báo cáo
+   ========================================================================== */
+.cc-table-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface-low);
+}
+.cc-table-btns {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cc-tbl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface);
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+.cc-tbl-btn:hover,
+.cc-tbl-btn.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+.cc-tbl-btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+.cc-tbl-btn-primary:hover {
+  filter: brightness(1.06);
+  color: #fff;
+  background: var(--primary);
+}
+.cc-col-filter-row th {
+  position: static !important;
+  padding: 6px 8px !important;
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--outline-variant);
+}
+.cc-col-filter-inp {
+  width: 100% !important;
+  min-width: 72px;
+  margin: 0 !important;
+  padding: 4px 7px !important;
+  font-size: 12px !important;
+  font-weight: 500;
+  border-radius: 6px !important;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;

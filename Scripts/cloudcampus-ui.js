@@ -347,35 +347,189 @@
     });
   }
 
-  // Tự động gắn thanh lọc nhanh tức thì cho mọi bảng dữ liệu dài (>= 4 dòng)
+  // Trích văn bản sạch của ô bảng (hỗ trợ cả <input>, <select>, checkbox bên trong ô)
+  function cellValue(td) {
+    if (!td) return "";
+    var sel = td.querySelector("select");
+    if (sel) {
+      var opt = sel.options[sel.selectedIndex];
+      return opt ? (opt.text || "").trim() : "";
+    }
+    var inp = td.querySelector('input[type="text"], input[type="number"], input[type="email"]');
+    if (inp) return (inp.value || "").trim();
+    var chk = td.querySelector('input[type="checkbox"]');
+    if (chk) return chk.checked ? "Có" : "Không";
+    return (td.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  // Bảo vệ chống CSV injection khi xuất file mở bằng Excel
+  function csvCell(val) {
+    var s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  // Tự động gắn tìm kiếm nhanh, lọc theo từng cột, Xuất CSV & Xuất báo cáo cho mọi bảng dữ liệu
   function initTableInstantFilters() {
+    var pageTitle = "";
+    var h = document.querySelector("main.app-main h2, main.app-main h1");
+    if (h) pageTitle = (h.textContent || "").replace(/\?$/, "").trim();
+
     document.querySelectorAll(".table-wrap").forEach(function (wrap) {
       if (wrap.querySelector(".cc-table-tools")) return;
       var table = wrap.querySelector("table.data");
       if (!table) return;
       var allRows = Array.prototype.slice.call(table.querySelectorAll("tr"));
-      var dataRows = allRows.filter(function (tr) { return tr.querySelectorAll("td").length > 1; });
-      if (dataRows.length < 4) return;
+      if (!allRows.length) return;
+      var headerRow = allRows.find(function (tr) { return tr.querySelectorAll("th").length > 0; });
+      if (!headerRow) return;
+      var dataRows = allRows.filter(function (tr) { return tr !== headerRow && tr.querySelectorAll("td").length > 1; });
+      if (dataRows.length === 0) return;
+
+      var ths = Array.prototype.slice.call(headerRow.querySelectorAll("th"));
+      var colMeta = ths.map(function (th, idx) {
+        var text = (th.textContent || "").replace(/\s+/g, " ").trim();
+        var isAction = /^(thao tác|xóa|xử lý|quản trị máy)$/i.test(text) || text === "";
+        return { idx: idx, label: text || ("Cột " + (idx + 1)), isAction: isAction };
+      });
+      var exportCols = colMeta.filter(function (c) { return !c.isAction; });
+      var exportHeaders = exportCols.map(function (c) { return c.label; });
 
       var tools = document.createElement("div");
-      tools.className = "cc-table-tools";
+      tools.className = "cc-table-tools no-print";
       tools.innerHTML =
         '<div class="cc-table-search">' + ICONS.search +
-        '<input type="text" placeholder="Lọc nhanh trong bảng..." aria-label="Lọc nhanh trong bảng" /></div>' +
-        '<span class="cc-table-count">' + dataRows.length + ' dòng</span>';
+        '<input type="text" placeholder="Lọc nhanh toàn bảng..." aria-label="Lọc nhanh toàn bảng" /></div>' +
+        '<div class="cc-table-btns">' +
+          '<button type="button" class="cc-tbl-btn" data-act="toggle-cols" title="Bật/tắt lọc theo từng cột">Lọc cột</button>' +
+          '<button type="button" class="cc-tbl-btn" data-act="csv" title="Xuất các dòng đang hiển thị ra Excel (.csv)">Xuất CSV</button>' +
+          '<button type="button" class="cc-tbl-btn cc-tbl-btn-primary" data-act="report" title="Mở bản báo cáo in / lưu PDF">Xuất báo cáo</button>' +
+          '<span class="cc-table-count">' + dataRows.length + ' dòng</span>' +
+        '</div>';
       wrap.insertBefore(tools, table);
 
-      var inp = tools.querySelector("input");
+      // Tạo hàng lọc theo từng cột (ẩn mặc định để giao diện gọn sạch)
+      var filterRow = document.createElement("tr");
+      filterRow.className = "cc-col-filter-row no-print";
+      filterRow.style.display = "none";
+      var colInputs = [];
+      colMeta.forEach(function (c) {
+        var td = document.createElement("th");
+        if (!c.isAction) {
+          var ci = document.createElement("input");
+          ci.type = "text";
+          ci.className = "cc-col-filter-inp";
+          ci.placeholder = "Lọc " + c.label + "...";
+          ci.setAttribute("aria-label", "Lọc theo cột " + c.label);
+          td.appendChild(ci);
+          colInputs.push({ idx: c.idx, inp: ci });
+        }
+        filterRow.appendChild(td);
+      });
+      headerRow.parentNode.insertBefore(filterRow, headerRow.nextSibling);
+
+      var globalInp = tools.querySelector("input");
       var counter = tools.querySelector(".cc-table-count");
-      inp.addEventListener("input", function () {
-        var q = foldVi(inp.value.trim());
-        var shown = 0;
-        dataRows.forEach(function (tr) {
-          var ok = !q || foldVi(tr.textContent).indexOf(q) !== -1;
-          tr.style.display = ok ? "" : "none";
-          if (ok) shown++;
+
+      function getFilteredRows() {
+        var q = foldVi(globalInp.value.trim());
+        var colFilters = colInputs
+          .map(function (ci) { return { idx: ci.idx, q: foldVi(ci.inp.value.trim()) }; })
+          .filter(function (f) { return f.q.length > 0; });
+
+        return dataRows.filter(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          if (q) {
+            var rowText = colMeta.map(function (c) { return cellValue(tds[c.idx]); }).join(" ");
+            if (foldVi(rowText).indexOf(q) === -1) return false;
+          }
+          for (var i = 0; i < colFilters.length; i++) {
+            var f = colFilters[i];
+            if (foldVi(cellValue(tds[f.idx])).indexOf(f.q) === -1) return false;
+          }
+          return true;
         });
-        counter.textContent = shown + " / " + dataRows.length + " dòng";
+      }
+
+      function applyFilter() {
+        var shownSet = getFilteredRows();
+        dataRows.forEach(function (tr) {
+          tr.style.display = shownSet.indexOf(tr) !== -1 ? "" : "none";
+        });
+        counter.textContent = shownSet.length === dataRows.length
+          ? dataRows.length + " dòng"
+          : shownSet.length + " / " + dataRows.length + " dòng";
+      }
+
+      globalInp.addEventListener("input", applyFilter);
+      colInputs.forEach(function (ci) { ci.inp.addEventListener("input", applyFilter); });
+
+      var btnToggle = tools.querySelector('[data-act="toggle-cols"]');
+      btnToggle.addEventListener("click", function () {
+        var open = filterRow.style.display === "none";
+        filterRow.style.display = open ? "" : "none";
+        btnToggle.classList.toggle("active", open);
+        if (open && colInputs.length) colInputs[0].inp.focus();
+      });
+
+      tools.querySelector('[data-act="csv"]').addEventListener("click", function () {
+        var visible = getFilteredRows();
+        var mappedTable = { headers: exportHeaders, idxs: exportCols.map(function (c) { return c.idx; }) };
+        var lines = [mappedTable.headers.map(csvCell).join(",")];
+        visible.forEach(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          lines.push(mappedTable.idxs.map(function (idx) { return csvCell(cellValue(tds[idx])); }).join(","));
+        });
+        var csv = "\uFEFF" + lines.join("\r\n");
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var slug = foldVi(pageTitle || "cloudcampus").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "baocao";
+        var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        a.href = url;
+        a.download = slug + "-" + stamp + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        window.ccToast("Đã xuất " + visible.length + " dòng ra file CSV!", "ok");
+      });
+
+      tools.querySelector('[data-act="report"]').addEventListener("click", function () {
+        var visible = getFilteredRows();
+        var idxs = exportCols.map(function (c) { return c.idx; });
+        var w = window.open("", "_blank", "width=1024,height=720");
+        if (!w) {
+          window.ccToast("Trình duyệt đang chặn popup — hãy cho phép để xuất báo cáo.", "err");
+          return;
+        }
+        var esc = function (s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+          });
+        };
+        var thead = "<tr>" + exportHeaders.map(function (lb) { return "<th>" + esc(lb) + "</th>"; }).join("") + "</tr>";
+        var tbody = visible.map(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          return "<tr>" + idxs.map(function (idx) { return "<td>" + esc(cellValue(tds[idx])) + "</td>"; }).join("") + "</tr>";
+        }).join("");
+        var reportTitle = pageTitle || "Báo cáo CloudCampus";
+        var now = new Date().toLocaleString("vi-VN");
+        var html =
+          '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8" /><title>' + esc(reportTitle) + '</title>' +
+          '<style>body{font-family:Inter,Arial,sans-serif;padding:24px;color:#0f172a}' +
+          '.hd{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3D60BF;padding-bottom:12px;margin-bottom:18px}' +
+          '.hd img{height:52px}h1{font-size:18px;margin:0}p{font-size:12px;color:#475569;margin:4px 0 0}' +
+          'table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}' +
+          'th{background:#f1f5f9;font-weight:700;text-transform:uppercase;font-size:11px}tr:nth-child(even) td{background:#f8fafc}' +
+          '@media print{body{padding:0}}</style></head><body>' +
+          '<div class="hd"><img src="/Content/images/logo-full.png?v=1" alt="CloudCampus" />' +
+          '<div style="text-align:right"><h1>' + esc(reportTitle) + '</h1><p>Ngày xuất: ' + esc(now) + ' · ' + visible.length + ' dòng</p></div></div>' +
+          '<table><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
+          '<script>window.onload=function(){window.print();};<\/script></body></html>';
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
       });
     });
   }
