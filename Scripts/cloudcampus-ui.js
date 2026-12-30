@@ -29,19 +29,30 @@
   };
 
   function updateThemeButton() {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     var btn = document.getElementById("btnTheme");
-    if (!btn) return;
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    btn.innerHTML = (isDark ? ICONS.sun : ICONS.moon) + "<span>" + (isDark ? "Sáng" : "Tối") + "</span>";
-    btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    if (btn) {
+      var isDark = cur === "dark";
+      btn.innerHTML = (isDark ? ICONS.sun : ICONS.moon) + "<span>" + (isDark ? "Sáng" : "Tối") + "</span>";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+    document.querySelectorAll("[data-theme-choice]").forEach(function (el) {
+      var active = el.getAttribute("data-theme-choice") === cur;
+      el.classList.toggle("secondary", !active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+    });
   }
 
-  window.ccToggleTheme = function () {
-    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    var next = cur === "dark" ? "light" : "dark";
+  window.ccSetTheme = function (theme) {
+    var next = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("cloudcampus-theme", next); } catch (e) { }
     updateThemeButton();
+  };
+
+  window.ccToggleTheme = function () {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    window.ccSetTheme(cur === "dark" ? "light" : "dark");
   };
 
   // Điền nhanh tài khoản Demo (Account/Login.aspx)

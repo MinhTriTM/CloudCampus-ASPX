@@ -61,7 +61,6 @@
                 <span class="cmd-label">Tìm nhanh...</span>
                 <span class="cmd-kbd">Ctrl K</span>
             </button>
-            <button type="button" id="btnTheme" class="theme-toggle" onclick="ccToggleTheme()" title="Chuyển giao diện Sáng / Tối">Tối</button>
             <a id="btnConsoleJump" class="btn btn-sm console-jump" href="/Customer/MyMachines.aspx">Vào Console</a>
             <span id="userChip" class="user-chip">
                 <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>
@@ -283,6 +282,6 @@
         </div>
     </div>
 </form>
-<script src="/Scripts/cloudcampus-ui.js?v=9-clean" defer="defer"></script>
+<script src="/Scripts/cloudcampus-ui.js?v=11-theme" defer="defer"></script>
 </body>
 </html>

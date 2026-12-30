@@ -29,4 +29,12 @@
         <a class="btn ghost" href="/Account/ChangePassword.aspx">Đổi mật khẩu</a>
     </div>
 </div>
+
+<div class="card form-card" style="margin-top:18px">
+    <h3>Giao diện hiển thị</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button type="button" class="btn secondary btn-sm" data-theme-choice="light" onclick="ccSetTheme('light')">Sáng</button>
+        <button type="button" class="btn secondary btn-sm" data-theme-choice="dark" onclick="ccSetTheme('dark')">Tối</button>
+    </div>
+</div>
 </asp:Content>
