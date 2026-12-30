@@ -9,7 +9,19 @@ namespace CloudCampus
     {
 
         protected void Page_Load(object sender, EventArgs e)
-        { if (!IsPostBack) { RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */ Bind(""); } }
+        {
+            if (!IsPostBack)
+            {
+                RequestToken.Get(ViewState); /* seed token ở GET: bấm đúp dùng chung token */
+                Bind("");
+            }
+            UpdateCartBadge();
+        }
+        private void UpdateCartBadge()
+        {
+            int c = CartService.Count;
+            lblCartCount.Text = c > 0 ? " (" + c + ")" : "";
+        }
         private void Bind(string keyword)
         {
             rptPlans.DataSource = DataAccess.Query(
@@ -47,13 +59,46 @@ namespace CloudCampus
         protected void btnSearch_Click(object sender, EventArgs e) { Bind(txtSearch.Text.Trim()); }
         protected void rptPlans_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            AuthHelper.RequireRole(Roles.Customer);
-            if (e.CommandName != "Rent") return;
+            int planId = Convert.ToInt32(e.CommandArgument);
             int months; int.TryParse(((TextBox)e.Item.FindControl("txtMonths")).Text, out months);
             if (months < 1 || months > 12) months = 1;
             var coupon = ((TextBox)e.Item.FindControl("txtCoupon")).Text;
+
+            if (e.CommandName == "AddToCart")
+            {
+                AuthHelper.RequireRole(Roles.Customer);
+                var dt = DataAccess.Query(
+                    "SELECT PlanId, Name, Category, PricePerMonth FROM Plans WHERE PlanId=@pid AND IsActive=1",
+                    DataAccess.Param("@pid", planId));
+                if (dt.Rows.Count == 0)
+                {
+                    lblMsg.Visible = true;
+                    lblMsg.CssClass = "msg-error";
+                    lblMsg.Text = "Không tìm thấy gói dịch vụ.";
+                    return;
+                }
+                var row = dt.Rows[0];
+                CartService.Add(new CartItem
+                {
+                    PlanId = planId,
+                    PlanName = Convert.ToString(row["Name"]),
+                    Category = Convert.ToString(row["Category"]),
+                    PricePerMonth = Convert.ToDecimal(row["PricePerMonth"]),
+                    Months = months,
+                    CouponCode = coupon,
+                    OsName = "Ubuntu 22.04"
+                });
+                UpdateCartBadge();
+                lblMsg.Visible = true;
+                lblMsg.CssClass = "msg-ok";
+                lblMsg.Text = "Đã thêm \"" + HttpUtility.HtmlEncode(Convert.ToString(row["Name"])) + "\" (" + months + " tháng) vào giỏ hàng.";
+                return;
+            }
+
+            AuthHelper.RequireRole(Roles.Customer);
+            if (e.CommandName != "Rent") return;
             var error = ProvisioningService.RentMachine(AuthHelper.CurrentUserId.Value,
-                Convert.ToInt32(e.CommandArgument), months, "Ubuntu 22.04", coupon,
+                planId, months, "Ubuntu 22.04", coupon,
                 RequestToken.Get(ViewState));
             if (error == null || RequestToken.IsDuplicateMessage(error))
                 RequestToken.Rotate(ViewState);

@@ -8,6 +8,12 @@
     </div>
     <div class="page-actions">
         <a class="btn ghost btn-sm" href="/Compare.aspx">So sánh cấu hình</a>
+        <a class="btn secondary btn-sm" href="Cart.aspx">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            Giỏ hàng<asp:Label ID="lblCartCount" runat="server" />
+        </a>
         <a class="btn secondary btn-sm" href="Wallet.aspx">Kiểm tra ví</a>
     </div>
 </div>
@@ -80,7 +86,10 @@
                 </div>
                 <asp:TextBox ID="txtCoupon" runat="server" placeholder="Mã giảm giá" CssClass="pl-coupon" />
             </div>
-            <asp:Button ID="btnRent" runat="server" Text="Thuê ngay" CssClass="btn pl-rent-btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
+            <div class="pl-btn-row">
+                <asp:Button ID="btnAddCart" runat="server" Text="+ Giỏ hàng" CssClass="btn secondary btn-sm pl-cart-btn" CommandName="AddToCart" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
+                <asp:Button ID="btnRent" runat="server" Text="Thuê ngay" CssClass="btn btn-sm pl-rent-btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
+            </div>
         </div>
     </div>
 </ItemTemplate></asp:Repeater>
