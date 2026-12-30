@@ -20,6 +20,7 @@ CloudCampus/
 │   ├── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
 │   ├── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
 │   ├── SystemSettings.cs      Cài đặt hệ thống mô phỏng (bảng Settings, đọc fail-safe)
+│   ├── PlanPricing.cs         Tính giá gói theo kỳ (tháng/quý/năm, giảm giá kỳ, giá/giờ GPU)
 │   └── CsvExport.cs           Xuất CSV dùng chung: quote chuẩn + chống CSV injection
 ├── Account/    Login, Register (khóa 15 phút sau 5 lần sai, nhận ?ref= giới thiệu),
 │               ChangePassword
@@ -35,9 +36,19 @@ CloudCampus/
 │               công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
 ├── Database/   CloudCampus.sql (1 script idempotent: tạo DB/bảng/cột/seed còn thiếu, chạy lại không xóa dữ liệu)
-├── Scripts/    TaoHashMatKhau.ps1
+├── Scripts/    TaoHashMatKhau.ps1 (tạo hash mật khẩu), deploy-iis.ps1 (deploy IIS 1 chạm:
+│               chạy SQL + assert 16 OK, cập nhật Web.config đích, cấp quyền SQL AppPool,
+│               tắt debug bản deploy, kiểm tra Status.aspx), cloudcampus-ui.js (JS giao diện dùng chung)
+├── docs/       deploy-guide.md (Docker/CI/IIS), báo cáo đồ án, slide thuyết trình
+├── Dockerfile + docker-compose.yml + .env.example
+│               Windows container IIS; compose truyền CLOUDCAMPUS_DB_CONNECTION
+│               (SQL authentication qua host.docker.internal, không Integrated Security)
+├── .github/workflows/ci-cd.yml
+│               CI biên dịch + chạy SQL 2 lần assert 16 dòng OK, đóng gói
+│               CloudCampus-release.zip (deploy) và CloudCampus-submission.zip (nộp bài)
 ├── Site.Master + Content/site.css
-└── Web.config  Chuỗi kết nối CloudCampusDb
+└── Web.config  Chuỗi kết nối CloudCampusDb (dev; Docker/production ghi đè bằng
+                biến môi trường CLOUDCAMPUS_DB_CONNECTION)
 ```
 
 Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
@@ -83,6 +94,26 @@ kèm IIS Express) và SQL Server Express hoặc LocalDB + SSMS.
 > Đã biên dịch và chạy kiểm chứng thực tế trên Windows 11 + .NET Framework 4.8.1
 > (`aspnet_compiler.exe` Exit code 0) + SQL Server Express (`CloudCampus.sql`
 > chạy 2 lần idempotent, 16/16 bảng `OK`) + IIS Express (HTTP 200).
+
+## Triển khai (Docker / IIS / CI)
+
+Chi tiết đầy đủ: [`docs/deploy-guide.md`](docs/deploy-guide.md). Tóm tắt:
+
+- **Docker (Windows Containers)**: sao chép `.env.example` thành `.env`,
+  điền `CLOUDCAMPUS_DB_CONNECTION` bằng SQL authentication trỏ
+  `host.docker.internal,1433` (container không dùng Integrated Security
+  của host; `DataAccess` ưu tiên biến môi trường này hơn `Web.config`),
+  rồi `docker compose up -d --build`.
+- **IIS**: chạy PowerShell Administrator
+  `.\Scripts\deploy-iis.ps1 -SqlServer ".\SQLEXPRESS" -Port 8080` —
+  script chạy SQL + assert 16 dòng `OK`, cập nhật `Web.config` đích theo
+  `-SqlServer`, cấp quyền SQL cho AppPool identity, đặt `debug="false"`
+  ở bản deploy và kiểm tra `Status.aspx` HTTP 200.
+- **CI**: GitHub Actions biên dịch ASP.NET, chạy `CloudCampus.sql` hai
+  lần trên LocalDB với assert đủ 16 dòng `OK` mỗi lần, đóng gói
+  `CloudCampus-release.zip` (deploy trực tiếp, không kèm
+  Database/Docker/compose/README/.env.example) và
+  `CloudCampus-submission.zip` (nộp bài: source + SQL + báo cáo/slide).
 
 ## Tài khoản mẫu (chỉ dùng local/demo)
 
@@ -229,11 +260,3 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
   API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
 - Quên mật khẩu là trang mô phỏng (chưa gửi email thật). Doanh thu Admin là doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền hủy máy.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).
-
-
-## File bo sung giai doan production
-
-- `App_Code/PlanPricing.cs` — logic gia goi dung chung.
-- `Scripts/cloudcampus-ui.js` — theme `cloudcampus-theme`, bang/loc va tuong tac UI phia client.
-- `docs/deploy-guide.md` — huong dan Docker Windows Containers, CI/CD va deploy IIS; doc luu y connection string trong container truoc khi chay.
-- `docs/ke-hoach-hoan-thien.md` — ke hoach kiem chung chay that, E2E, deploy, bao cao va dong goi.
