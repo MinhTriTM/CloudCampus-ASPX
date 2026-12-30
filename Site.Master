@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=20-auth" rel="stylesheet" />
+    <link href="~/Content/site.css?v=21-glow" rel="stylesheet" />
     <script>
     // Áp chế độ Sáng/Tối tức thì trước khi trình duyệt vẽ để chống nhấp nháy FOUC
     (function () {
