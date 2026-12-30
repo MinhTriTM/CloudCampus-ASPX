@@ -217,8 +217,8 @@
             </a>
 
             <div class="sb-footer-card">
-                <strong>Phím tắt nhanh</strong>
-                Nhấn <code>Ctrl + K</code> để mở thanh tìm kiếm tức thì mọi tính năng CloudCampus.
+                <strong>Ctrl + K</strong>
+                Tìm nhanh trang.
             </div>
         </aside>
 
@@ -278,8 +278,7 @@
             </div>
             <div id="cmdList" class="cmd-list"></div>
             <div class="cmd-foot">
-                <span>Dùng phím <strong>↑ ↓</strong> để chọn, <strong>Enter</strong> để mở</span>
-                <span class="mono">CloudCampus Quick Jump</span>
+                <span><strong>↑ ↓</strong> chọn · <strong>Enter</strong> mở</span>
             </div>
         </div>
     </div>

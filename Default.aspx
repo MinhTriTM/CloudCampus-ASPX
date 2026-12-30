@@ -16,15 +16,15 @@
         <span>ud<span class="logo-accent">Campus</span></span>
     </h1>
 
-    <p class="vc-hero-sub">Từ ý tưởng đồ án đến hạ tầng GPU Cloud &amp; VPS sẵn sàng chạy trong 30 giây.</p>
-    <p class="vc-hero-desc">Thuê máy ảo VPS, container GPU huấn luyện AI theo giờ, lưu trữ NAS và gói API — thanh toán bằng ví nội bộ, không cần thẻ ngân hàng, kiểm tra tài nguyên node thật trong SQL Server.</p>
+    <p class="vc-hero-sub">Hạ tầng GPU Cloud &amp; VPS cho sinh viên.</p>
+    <p class="vc-hero-desc">Thuê VPS, container GPU theo giờ, lưu trữ NAS và gói API qua ví nội bộ — không cần thẻ ngân hàng.</p>
 
     <div class="vc-hero-actions">
         <a class="btn btn-lg" href="/Customer/Plans.aspx">
             Bắt đầu miễn phí
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
-        <a class="vc-hero-link" href="/Account/Login.aspx">Đã có tài khoản? Đăng nhập dùng thử Demo 500K</a>
+        <a class="vc-hero-link" href="/Account/Login.aspx">Đăng nhập tài khoản Demo</a>
     </div>
 
     <!-- Cửa sổ preview phong cách macOS nhúng Console tương tác -->
@@ -95,9 +95,9 @@
     <div class="vc-split-head">
         <div>
             <span class="vc-kicker">Quy trình vận hành</span>
-            <h2>Trợ thủ hạ tầng cho mọi đồ án</h2>
+            <h2>Quản lý hạ tầng gọn trong một nơi</h2>
         </div>
-        <p>Chỉ cần chọn gói và bấm thuê. CloudCampus tự động kiểm tra tài nguyên node, trừ ví nguyên tử, cấp máy mô phỏng, tạo hóa đơn và ghi nhận kiểm toán đầy đủ.</p>
+        <p>Chọn gói, kiểm tra tài nguyên, cấp máy và đối soát hóa đơn tự động.</p>
     </div>
 
     <div class="vc-pill-tabs" role="tablist" aria-label="Quy trình CloudCampus">
@@ -131,8 +131,7 @@
 <!-- ===== 3. MARQUEE HỆ SINH THÁI CÔNG NGHỆ ===== -->
 <section class="vc-marquee-section vc-reveal" id="integrations">
     <div class="vc-marquee-head">
-        <h2>Một nền tảng. Kết nối mọi công cụ học tập.</h2>
-        <p>Tương thích mượt với các framework AI, môi trường dev và hệ quản trị cơ sở dữ liệu phổ biến.</p>
+        <h2>Hệ sinh thái tích hợp sẵn</h2>
     </div>
     <div class="vc-marquee-mask">
         <div class="vc-marquee-track">
@@ -171,9 +170,9 @@
     <div class="bento-grid">
         <div class="bento-tile bento-lead">
             <div>
-                <span class="vc-kicker">Ước tính chi phí tức thì</span>
-                <h3>Tính thử chi phí đồ án &amp; mã ưu đãi sinh viên</h3>
-                <p class="muted" style="margin:0">Chọn cấu hình mẫu, thời gian sử dụng và thử áp mã giảm giá <code>SINHVIEN20</code> hoặc <code>GPU10</code>.</p>
+                <span class="vc-kicker">Ước tính chi phí</span>
+                <h3>Tính nhanh giá thuê</h3>
+                <p class="muted" style="margin:0">Áp thử mã <code>SINHVIEN20</code> hoặc <code>GPU10</code>.</p>
                 <div class="est-controls">
                     <div>
                         <label for="estPlan">Cấu hình dịch vụ</label>
@@ -211,26 +210,26 @@
         </div>
 
         <div class="bento-tile bento-sm">
-            <span class="vc-kicker">Chỉ số nền tảng</span>
-            <h3>Sẵn sàng cho demo thực tế</h3>
-            <p class="muted" style="margin:0 0 12px">Toàn bộ dữ liệu gói, người dùng, ví và hóa đơn được lưu trữ &amp; ràng buộc chặt trên SQL Server.</p>
+            <span class="vc-kicker">Nền tảng</span>
+            <h3>Thông số vận hành</h3>
+            <p class="muted" style="margin:0 0 12px">CSDL quan hệ chuẩn hóa, phân quyền 3 vai trò.</p>
             <div class="stack-pills">
-                <span>16 Bảng CSDL</span>
-                <span>&lt; 30s Cấp phát</span>
+                <span>16 Bảng</span>
+                <span>&lt; 30s</span>
                 <span>0đ Phí ẩn</span>
-                <span>3 Vai trò RBAC</span>
+                <span>RBAC</span>
             </div>
         </div>
 
         <div class="bento-tile bento-sm">
-            <span class="vc-kicker">Thuần ASP.NET &amp; HTML</span>
-            <h3>Nhẹ, rõ ràng, dễ bảo trì</h3>
-            <p class="muted" style="margin:0 0 12px">Kiến trúc Web Forms (.NET Framework 4.8.1) với CSS3 &amp; JavaScript thuần, hỗ trợ Dark Mode và phím tắt <code>Ctrl+K</code>.</p>
+            <span class="vc-kicker">Giao diện</span>
+            <h3>Gọn &amp; nhanh</h3>
+            <p class="muted" style="margin:0 0 12px">Hỗ trợ Sáng/Tối, responsive và tìm nhanh <code>Ctrl+K</code>.</p>
             <div class="spec-chips">
-                <span>ASP.NET 4.8.1</span>
-                <span>C# CodeFile</span>
                 <span>Dark Mode</span>
                 <span>Responsive</span>
+                <span>Fast Search</span>
+                <span>Clean UI</span>
             </div>
         </div>
     </div>
@@ -239,8 +238,7 @@
 <!-- ===== 5. BẢNG GIÁ LẤY TRỰC TIẾP TỪ SQL SERVER ===== -->
 <section id="bang-gia" class="vc-section vc-reveal">
     <div class="section-head">
-        <h2>Bảng giá minh bạch cho mọi quy mô dự án</h2>
-        <p>Dữ liệu gói dịch vụ lấy trực tiếp từ SQL Server. Hỗ trợ giảm giá kỳ hạn 3/6/12 tháng, mã khuyến mãi và hoàn tiền phần chưa dùng.</p>
+        <h2>Bảng giá dịch vụ</h2>
     </div>
 
     <div class="tabs-wrap">
@@ -281,9 +279,9 @@
     <div class="vc-split-head">
         <div>
             <span class="vc-kicker">Bảo mật</span>
-            <h2>An toàn &amp; Toàn vẹn dữ liệu</h2>
+            <h2>An toàn dữ liệu &amp; giao dịch</h2>
         </div>
-        <p>Thiết kế với nguyên tắc bảo mật ngay từ lõi: không nối chuỗi SQL, phân quyền phía server và giao dịch ví có khóa chống bấm đúp.</p>
+        <p>Truy vấn tham số hóa, phân quyền phía server và giao dịch ví nguyên tử.</p>
     </div>
 
     <div class="vc-sec-box">
@@ -306,12 +304,10 @@
 
 <!-- ===== 7. CTA CUỐI TRANG ===== -->
 <section class="vc-cta vc-reveal">
-    <span class="vc-kicker">Bắt đầu ngay</span>
-    <h2>Triển khai nhanh hơn. Quản lý gọn hơn.</h2>
-    <p class="muted" style="max-width:560px;margin:8px auto 0">Đăng nhập bằng tài khoản demo có sẵn 500.000 đ trong ví để trải nghiệm đầy đủ thuê VPS, Docker GPU, tường lửa và hoàn tiền tự động.</p>
+    <h2>Sẵn sàng bắt đầu?</h2>
     <div class="vc-cta-btns">
-        <a class="btn" href="/Account/Register.aspx" style="padding:12px 30px">Tạo tài khoản miễn phí</a>
-        <a class="btn ghost" href="/Account/Login.aspx" style="padding:12px 30px">Đăng nhập ngay</a>
+        <a class="btn" href="/Account/Register.aspx" style="padding:12px 30px">Tạo tài khoản</a>
+        <a class="btn ghost" href="/Account/Login.aspx" style="padding:12px 30px">Đăng nhập</a>
     </div>
 </section>
 
