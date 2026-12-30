@@ -8,6 +8,12 @@ namespace CloudCampus
     public partial class CustomerPlans : Page
     {
 
+        private string SelectedCycle
+        {
+            get { return Convert.ToString(ViewState["CycleFilter"] ?? ""); }
+            set { ViewState["CycleFilter"] = value ?? ""; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
@@ -24,12 +30,60 @@ namespace CloudCampus
         }
         private void Bind(string keyword)
         {
-            rptPlans.DataSource = DataAccess.Query(
-                "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE IsActive=1 AND (@cat='' OR Category=@cat) " +
-                "AND (@kw='' OR Name LIKE '%' + @kw + '%' OR Description LIKE '%' + @kw + '%') ORDER BY PricePerMonth",
+            string cycle = SelectedCycle;
+            btnCycleAll.CssClass = cycle == "" ? "cycle-tab active" : "cycle-tab";
+            btnCycleMonthly.CssClass = cycle == "Monthly" ? "cycle-tab active" : "cycle-tab";
+            btnCycleYearly.CssClass = cycle == "Yearly" ? "cycle-tab active" : "cycle-tab";
+
+            var dt = DataAccess.Query(
+                "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE IsActive=1 " +
+                "AND (@cat='' OR Category=@cat) " +
+                "AND (@cyc='' OR BillingCycle=@cyc) " +
+                "AND (@kw='' OR Name LIKE '%' + @kw + '%' OR Description LIKE '%' + @kw + '%') " +
+                "ORDER BY BillingCycle, PricePerMonth",
                 DataAccess.Param("@cat", ddlCategory.SelectedValue),
+                DataAccess.Param("@cyc", cycle),
                 DataAccess.Param("@kw", keyword));
+            rptPlans.DataSource = dt;
             rptPlans.DataBind();
+            pnlNoPlans.Visible = dt.Rows.Count == 0;
+        }
+        protected void btnCycle_Click(object sender, EventArgs e)
+        {
+            var btn = (LinkButton)sender;
+            SelectedCycle = btn.CommandArgument;
+            Bind(txtSearch.Text.Trim());
+        }
+        protected string CycleLabel(object cycleObj)
+        {
+            return PlanPricing.NormalizeCycle(cycleObj) == "Yearly" ? "Gói năm" : "Gói tháng";
+        }
+        protected string PriceUnit(object cycleObj)
+        {
+            return PlanPricing.NormalizeCycle(cycleObj) == "Yearly" ? "đ/năm" : "đ/tháng";
+        }
+        protected string QtyUnit(object cycleObj)
+        {
+            return PlanPricing.NormalizeCycle(cycleObj) == "Yearly" ? "năm" : "tháng";
+        }
+        protected string FormatFinalPrice(object priceObj, object saleObj)
+        {
+            decimal original = Convert.ToDecimal(priceObj);
+            int sale = PlanPricing.ClampSale(saleObj);
+            return PlanPricing.EffectivePrice(original, sale).ToString("N0");
+        }
+        protected string OriginalPriceHtml(object priceObj, object saleObj, object cycleObj)
+        {
+            int sale = PlanPricing.ClampSale(saleObj);
+            if (sale <= 0) return "";
+            decimal original = Convert.ToDecimal(priceObj);
+            return "<div class=\"pl-price-old\">" + original.ToString("N0") + " " + PriceUnit(cycleObj) + "</div>";
+        }
+        protected string SaleBadgeHtml(object saleObj)
+        {
+            int sale = PlanPricing.ClampSale(saleObj);
+            if (sale <= 0) return "";
+            return "<span class=\"pl-sale-badge\">SALE -" + sale + "%</span>";
         }
         protected string SlotBadge(object item) { return PlanPricing.SlotBadge(item); }
         protected bool HasSlot(object item) { return PlanPricing.HasSlot(item); }
@@ -68,7 +122,7 @@ namespace CloudCampus
             {
                 AuthHelper.RequireRole(Roles.Customer);
                 var dt = DataAccess.Query(
-                    "SELECT PlanId, Name, Category, PricePerMonth FROM Plans WHERE PlanId=@pid AND IsActive=1",
+                    "SELECT PlanId, Name, Category, BillingCycle, PricePerMonth, SalePercent FROM Plans WHERE PlanId=@pid AND IsActive=1",
                     DataAccess.Param("@pid", planId));
                 if (dt.Rows.Count == 0)
                 {
@@ -78,12 +132,17 @@ namespace CloudCampus
                     return;
                 }
                 var row = dt.Rows[0];
+                int salePct = PlanPricing.ClampSale(row["SalePercent"]);
+                string cycle = PlanPricing.NormalizeCycle(row["BillingCycle"]);
+                decimal effective = PlanPricing.EffectivePrice(Convert.ToDecimal(row["PricePerMonth"]), salePct);
                 CartService.Add(new CartItem
                 {
                     PlanId = planId,
                     PlanName = Convert.ToString(row["Name"]),
                     Category = Convert.ToString(row["Category"]),
-                    PricePerMonth = Convert.ToDecimal(row["PricePerMonth"]),
+                    BillingCycle = cycle,
+                    SalePercent = salePct,
+                    PricePerMonth = effective,
                     Months = months,
                     CouponCode = coupon,
                     OsName = "Ubuntu 22.04"
@@ -91,7 +150,8 @@ namespace CloudCampus
                 UpdateCartBadge();
                 lblMsg.Visible = true;
                 lblMsg.CssClass = "msg-ok";
-                lblMsg.Text = "Đã thêm \"" + HttpUtility.HtmlEncode(Convert.ToString(row["Name"])) + "\" (" + months + " tháng) vào giỏ hàng.";
+                string unit = cycle == "Yearly" ? "năm" : "tháng";
+                lblMsg.Text = "Đã thêm \"" + HttpUtility.HtmlEncode(Convert.ToString(row["Name"])) + "\" (" + months + " " + unit + ") vào giỏ hàng.";
                 return;
             }
 

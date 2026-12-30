@@ -39,10 +39,43 @@ namespace CloudCampus
             return Math.Max(0, Math.Min(90, value));
         }
 
+        public static string NormalizeCycle(object value)
+        {
+            var s = (Convert.ToString(value) ?? "").Trim();
+            return string.Equals(s, "Yearly", StringComparison.OrdinalIgnoreCase) ? "Yearly" : "Monthly";
+        }
+
+        public static int ClampSale(object value)
+        {
+            int pct = 0;
+            if (value != null && value != DBNull.Value) int.TryParse(Convert.ToString(value), out pct);
+            return Math.Max(0, Math.Min(90, pct));
+        }
+
+        public static decimal EffectivePrice(decimal originalPrice, int salePercent)
+        {
+            int pct = Math.Max(0, Math.Min(90, salePercent));
+            return Math.Round(originalPrice * (100 - pct) / 100m, 0);
+        }
+
         public static string TermPricesText(object dataItem)
         {
             var row = (DataRowView)dataItem;
-            decimal perMonth = Convert.ToDecimal(row["PricePerMonth"]);
+            decimal original = Convert.ToDecimal(row["PricePerMonth"]);
+            int sale = row.Row.Table.Columns.Contains("SalePercent") ? ClampSale(row["SalePercent"]) : 0;
+            string cycle = row.Row.Table.Columns.Contains("BillingCycle") ? NormalizeCycle(row["BillingCycle"]) : "Monthly";
+            decimal unitPrice = EffectivePrice(original, sale);
+
+            if (cycle == "Yearly")
+            {
+                decimal perMonthEq = Math.Round(unitPrice / 12m, 0);
+                string txt = "Gói năm (12 tháng): <b>" + unitPrice.ToString("N0") + " đ/năm</b><br />" +
+                             "Tương đương khoảng <b>" + perMonthEq.ToString("N0") + " đ/tháng</b>";
+                if (sale > 0)
+                    txt += "<br />Tiết kiệm: <b>" + (original - unitPrice).ToString("N0") + " đ</b> (-" + sale + "%)";
+                return txt;
+            }
+
             int[] months = { 1, 3, 6, 12 };
             int[] discounts =
             {
@@ -54,12 +87,13 @@ namespace CloudCampus
             var parts = new System.Collections.Generic.List<string>();
             for (int i = 0; i < months.Length; i++)
             {
-                decimal total = Math.Round(perMonth * months[i] * (100 - discounts[i]) / 100m);
+                decimal total = Math.Round(unitPrice * months[i] * (100 - discounts[i]) / 100m);
                 string label = months[i] + " tháng: <b>" + total.ToString("N0") + " đ</b>";
                 if (discounts[i] > 0) label += " (giảm " + discounts[i] + "%)";
                 parts.Add(label);
             }
-            return "Giá theo kỳ (giảm mô phỏng):<br />" + string.Join("<br />", parts);
+            return (sale > 0 ? "Giá theo kỳ (đã áp Sale -" + sale + "%):<br />" : "Giá theo kỳ (giảm mô phỏng):<br />")
+                + string.Join("<br />", parts);
         }
     }
 }

@@ -18,7 +18,9 @@ namespace CloudCampus
     {
         public static decimal PriceFor(DataRow plan, int months, int discountPercent)
         {
-            var monthly = Convert.ToDecimal(plan["PricePerMonth"]);
+            var original = Convert.ToDecimal(plan["PricePerMonth"]);
+            var sale = plan.Table.Columns.Contains("SalePercent") ? PlanPricing.ClampSale(plan["SalePercent"]) : 0;
+            var monthly = PlanPricing.EffectivePrice(original, sale);
             var total = monthly * months;
             return Math.Round(total * (100 - discountPercent) / 100m, 0);
         }
@@ -102,10 +104,11 @@ namespace CloudCampus
                         }
                         var nowDb = Convert.ToDateTime(ScalarTx(conn, tx, "SELECT GETDATE()"));
                         string planName = null;
-                        int cpu = 0, ram = 0, ssd = 0, gpu = 0;
+                        int cpu = 0, ram = 0, ssd = 0, gpu = 0, salePct = 0;
                         decimal monthly = 0m;
+                        string billingCycle = "Monthly";
                         using (var cmd = new SqlCommand(
-                            "SELECT Name, CpuCores, RamGb, SsdGb, GpuCount, PricePerMonth " +
+                            "SELECT Name, CpuCores, RamGb, SsdGb, GpuCount, PricePerMonth, BillingCycle, SalePercent " +
                             "FROM Plans WITH (UPDLOCK) WHERE PlanId=@plan AND IsActive=1", conn, tx))
                         {
                             cmd.Parameters.AddWithValue("@plan", planId);
@@ -119,11 +122,14 @@ namespace CloudCampus
                                     ssd = Convert.ToInt32(reader["SsdGb"]);
                                     gpu = Convert.ToInt32(reader["GpuCount"]);
                                     monthly = Convert.ToDecimal(reader["PricePerMonth"]);
+                                    billingCycle = PlanPricing.NormalizeCycle(reader["BillingCycle"]);
+                                    salePct = PlanPricing.ClampSale(reader["SalePercent"]);
                                 }
                             }
                         }
                         if (planName == null)
                         { tx.Rollback(); return "Gói không tồn tại hoặc đã ngừng bán."; }
+                        monthly = PlanPricing.EffectivePrice(monthly, salePct);
 
                         // Xem trước % giảm để tính giá/kiểm tra số dư; lượt coupon
                         // chỉ bị tiêu ở câu UPDATE nguyên tử phía dưới, sau khi
@@ -224,6 +230,7 @@ namespace CloudCampus
                             DataAccess.Param("@key",
                                 (object)WalletService.NormalizeKey(idempotencyKey) ?? DBNull.Value));
 
+                        int durationMonths = billingCycle == "Yearly" ? months * 12 : months;
                         var ip = "10.10." + (nodeId % 250 + 1) + "." + (new Random().Next(2, 250));
                         var vmId = Convert.ToInt32(ScalarTx(conn, tx,
                             "INSERT INTO VirtualMachines(UserId,PlanId,NodeId,OsName,IpAddress,Status,StartAt,ExpireAt) " +
@@ -231,7 +238,7 @@ namespace CloudCampus
                             DataAccess.Param("@uid", userId), DataAccess.Param("@plan", planId),
                             DataAccess.Param("@node", nodeId), DataAccess.Param("@os", osName),
                             DataAccess.Param("@ip", ip), DataAccess.Param("@start", nowDb),
-                            DataAccess.Param("@expire", nowDb.AddMonths(months))));
+                            DataAccess.Param("@expire", nowDb.AddMonths(durationMonths))));
 
                         Exec(conn, tx,
                             "UPDATE Nodes SET CpuUsed=CpuUsed+@cpu, RamUsedGb=RamUsedGb+@ram, " +
@@ -245,7 +252,7 @@ namespace CloudCampus
                             DataAccess.Param("@uid", userId), DataAccess.Param("@vm", vmId),
                             DataAccess.Param("@amt", price), DataAccess.Param("@disc", discount),
                             DataAccess.Param("@pstart", nowDb),
-                            DataAccess.Param("@pend", nowDb.AddMonths(months)));
+                            DataAccess.Param("@pend", nowDb.AddMonths(durationMonths)));
                         Exec(conn, tx,
                             "INSERT INTO UsageLogs(VmId,CpuPercent,RamPercent,BandwidthMb) VALUES(@vm,5,10,0)",
                             DataAccess.Param("@vm", vmId));
@@ -298,7 +305,7 @@ namespace CloudCampus
                         DateTime expireAt;
                         string status;
                         using (var cmd = new SqlCommand(
-                            "SELECT p.PricePerMonth, vm.ExpireAt, vm.Status " +
+                            "SELECT p.PricePerMonth, p.SalePercent, vm.ExpireAt, vm.Status " +
                             "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +
                             "WHERE vm.VmId=@vm AND vm.UserId=@uid AND vm.Status<>'Cancelled'",
@@ -313,7 +320,9 @@ namespace CloudCampus
                                     tx.Rollback();
                                     return "Không tìm thấy máy đang hoạt động của bạn (máy đã hủy không gia hạn được).";
                                 }
-                                price = Convert.ToDecimal(reader["PricePerMonth"]) * months;
+                                decimal basePrice = Convert.ToDecimal(reader["PricePerMonth"]);
+                                int salePct = PlanPricing.ClampSale(reader["SalePercent"]);
+                                price = PlanPricing.EffectivePrice(basePrice, salePct) * months;
                                 expireAt = Convert.ToDateTime(reader["ExpireAt"]);
                                 status = Convert.ToString(reader["Status"]);
                             }

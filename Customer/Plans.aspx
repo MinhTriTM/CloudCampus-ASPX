@@ -38,6 +38,12 @@
     <asp:Button ID="btnSearch" runat="server" Text="Lọc gói" CssClass="btn secondary" OnClick="btnSearch_Click" />
 </div>
 
+<div class="cycle-tabs" role="tablist" aria-label="Chọn chu kỳ gói">
+    <asp:LinkButton ID="btnCycleAll" runat="server" CssClass="cycle-tab active" CommandArgument="" OnClick="btnCycle_Click">Tất cả gói</asp:LinkButton>
+    <asp:LinkButton ID="btnCycleMonthly" runat="server" CssClass="cycle-tab" CommandArgument="Monthly" OnClick="btnCycle_Click">Gói tháng</asp:LinkButton>
+    <asp:LinkButton ID="btnCycleYearly" runat="server" CssClass="cycle-tab" CommandArgument="Yearly" OnClick="btnCycle_Click">Gói năm</asp:LinkButton>
+</div>
+
 <div class="preset-bar" aria-label="Điền nhanh mã khuyến mãi">
     <span class="preset-label">Mã ưu đãi 1 chạm:</span>
     <button type="button" class="preset-chip" onclick="ccApplyCouponAll('SINHVIEN20')">Áp SINHVIEN20 (-20%)</button>
@@ -48,17 +54,26 @@
 <asp:Repeater ID="rptPlans" runat="server" OnItemCommand="rptPlans_ItemCommand"><ItemTemplate>
     <div class="card plan-card pl-card pl-cat-<%# CategorySlug(Eval("Category")) %>">
         <div class="pl-head">
-            <span class="pl-cat-badge"><%# CategoryIcon(Eval("Category")) %><%# HttpUtility.HtmlEncode(Eval("Category")) %></span>
+            <div class="pl-head-left">
+                <span class="pl-cat-badge"><%# CategoryIcon(Eval("Category")) %><%# HttpUtility.HtmlEncode(Eval("Category")) %></span>
+                <span class="pl-cycle-chip"><%# CycleLabel(Eval("BillingCycle")) %></span>
+            </div>
             <div class="plan-top"><%# SlotBadge(Container.DataItem) %></div>
         </div>
         <h3 class="pl-title"><%# HttpUtility.HtmlEncode(Eval("Name")) %></h3>
         <p class="pl-desc"><%# HttpUtility.HtmlEncode(Eval("Description")) %></p>
 
         <div class="pl-price-box">
-            <div class="pl-price"><%# string.Format("{0:N0}", Eval("PricePerMonth")) %> <span class="pl-cur">đ/tháng</span></div>
-            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToDecimal(Eval("PricePerHour")) > 0 %>'>
-                <span class="pl-hour-chip"><%# string.Format("{0:N0} đ/giờ", Eval("PricePerHour")) %></span>
-            </asp:PlaceHolder>
+            <div class="pl-price-stack">
+                <%# OriginalPriceHtml(Eval("PricePerMonth"), Eval("SalePercent"), Eval("BillingCycle")) %>
+                <div class="pl-price"><%# FormatFinalPrice(Eval("PricePerMonth"), Eval("SalePercent")) %> <span class="pl-cur"><%# PriceUnit(Eval("BillingCycle")) %></span></div>
+            </div>
+            <div class="pl-price-side">
+                <%# SaleBadgeHtml(Eval("SalePercent")) %>
+                <asp:PlaceHolder runat="server" Visible='<%# Convert.ToDecimal(Eval("PricePerHour")) > 0 %>'>
+                    <span class="pl-hour-chip"><%# string.Format("{0:N0} đ/giờ", Eval("PricePerHour")) %></span>
+                </asp:PlaceHolder>
+            </div>
         </div>
 
         <div class="spec-chips pl-specs">
@@ -82,7 +97,7 @@
             <div class="pl-inputs">
                 <div class="pl-months">
                     <asp:TextBox ID="txtMonths" runat="server" Text="1" TextMode="Number" Width="62" />
-                    <span>tháng</span>
+                    <span><%# QtyUnit(Eval("BillingCycle")) %></span>
                 </div>
                 <asp:TextBox ID="txtCoupon" runat="server" placeholder="Mã giảm giá" CssClass="pl-coupon" />
             </div>
@@ -94,4 +109,8 @@
     </div>
 </ItemTemplate></asp:Repeater>
 </div>
+<asp:Panel ID="pnlNoPlans" runat="server" Visible="false" CssClass="vm-empty" style="margin-top:16px">
+    <h3>Chưa có gói nào trong mục này</h3>
+    <p>Hãy chuyển sang tab khác hoặc thêm gói mới trong trang Quản trị gói dịch vụ.</p>
+</asp:Panel>
 </asp:Content>

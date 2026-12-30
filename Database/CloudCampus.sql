@@ -325,6 +325,10 @@ IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'Descript
     ALTER TABLE Plans ADD Description NVARCHAR(500) NULL;
 IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'IsActive') IS NULL
     ALTER TABLE Plans ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'BillingCycle') IS NULL
+    ALTER TABLE Plans ADD BillingCycle NVARCHAR(10) NOT NULL CONSTRAINT DF_Plans_BillingCycle DEFAULT 'Monthly';
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'SalePercent') IS NULL
+    ALTER TABLE Plans ADD SalePercent INT NOT NULL CONSTRAINT DF_Plans_SalePercent DEFAULT 0;
 IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Name') IS NULL
     ALTER TABLE Nodes ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
 IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Location') IS NULL

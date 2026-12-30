@@ -12,6 +12,8 @@ namespace CloudCampus
         public int PlanId { get; set; }
         public string PlanName { get; set; }
         public string Category { get; set; }
+        public string BillingCycle { get; set; }
+        public int SalePercent { get; set; }
         public int Months { get; set; }
         public decimal PricePerMonth { get; set; }
         public string CouponCode { get; set; }

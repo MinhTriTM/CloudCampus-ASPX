@@ -1274,6 +1274,80 @@ aside.workspace-sidebar a.nav-active svg { opacity: 1; color: var(--primary); }
   box-shadow: 0 0 0 2px var(--surface);
 }
 
+/* Tab Gói tháng / Gói năm & huy hiệu Sale % */
+.cycle-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 0 12px;
+  border-radius: 12px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+.cycle-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.cycle-tab:hover { color: var(--on-surface); }
+.cycle-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.pl-head-left {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pl-cycle-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  border: 1px solid var(--outline-variant);
+}
+.pl-price-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pl-price-old {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--outline);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+.pl-price-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.pl-sale-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(239, 68, 68, 0.28);
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;
