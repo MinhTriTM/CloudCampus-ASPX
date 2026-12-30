@@ -1,6 +1,4 @@
 using System;
-using System.Data;
-using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
 
@@ -17,23 +15,20 @@ namespace CloudCampus
         private void Bind()
         {
             // UserId luôn lấy từ session, không nhận từ URL/form (chống IDOR).
+            int uid = AuthHelper.CurrentUserId.Value;
             var table = DataAccess.Query(
                 "SELECT u.FullName, u.Phone, u.Email, u.CreatedAt, r.Name AS RoleName " +
                 "FROM Users u JOIN Roles r ON r.RoleId=u.RoleId WHERE u.UserId=@uid",
-                DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
+                DataAccess.Param("@uid", uid));
             if (table.Rows.Count == 0)
             {
                 ShowMsg("Không tìm thấy tài khoản của bạn.", false);
-                btnSave.Enabled = false;
                 return;
             }
             var row = table.Rows[0];
             string fullName = Convert.ToString(row["FullName"]);
             string phone = row["Phone"] == DBNull.Value ? "" : Convert.ToString(row["Phone"]);
-            int uid = AuthHelper.CurrentUserId.Value;
 
-            txtFullName.Text = fullName;
-            txtPhone.Text = phone;
             lblDisplayName.Text = HttpUtility.HtmlEncode(fullName);
             lblPhoneView.Text = string.IsNullOrWhiteSpace(phone) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(phone);
             lblEmail.Text = HttpUtility.HtmlEncode(Convert.ToString(row["Email"]));
@@ -41,7 +36,6 @@ namespace CloudCampus
             lblCreatedAt.Text = Convert.ToDateTime(row["CreatedAt"]).ToString("dd/MM/yyyy");
             lblInitials.Text = HttpUtility.HtmlEncode(GetInitials(fullName));
 
-            // Thống kê nhanh của khách hàng
             var vmObj = DataAccess.Scalar("SELECT COUNT(*) FROM VirtualMachines WHERE UserId=@uid AND Status<>'Cancelled'", DataAccess.Param("@uid", uid));
             var invObj = DataAccess.Scalar("SELECT COUNT(*) FROM Invoices WHERE UserId=@uid", DataAccess.Param("@uid", uid));
             var balObj = DataAccess.Scalar("SELECT Balance FROM Wallets WHERE UserId=@uid", DataAccess.Param("@uid", uid));
@@ -58,36 +52,6 @@ namespace CloudCampus
             var parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpperInvariant();
             return (parts[parts.Length - 2].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpperInvariant();
-        }
-
-        protected void btnSave_Click(object sender, EventArgs e)
-        {
-            string fullName = txtFullName.Text.Trim();
-            string phone = txtPhone.Text.Trim();
-            if (fullName.Length < 2 || fullName.Length > 100)
-            { ShowMsg("Họ tên phải từ 2 đến 100 ký tự.", false); return; }
-            if (phone.Length > 0 && !Regex.IsMatch(phone, @"^\+?[0-9 ]{9,15}$"))
-            { ShowMsg("Số điện thoại chưa đúng định dạng (9-15 chữ số).", false); return; }
-
-            int changed = DataAccess.Execute(
-                "UPDATE Users SET FullName=@name, Phone=@phone WHERE UserId=@uid",
-                DataAccess.Param("@name", fullName),
-                DataAccess.Param("@phone", phone.Length == 0 ? (object)DBNull.Value : phone),
-                DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
-            if (changed == 0)
-            { ShowMsg("Không cập nhật được hồ sơ.", false); return; }
-
-            Session["UserName"] = fullName;
-            AuditLog.Write("UpdateProfile", "Cập nhật họ tên/số điện thoại");
-            ShowMsg("Đã lưu hồ sơ.", true);
-            Bind();
-        }
-
-        protected void btnLogout_Click(object sender, EventArgs e)
-        {
-            AuditLog.Write("Logout", AuthHelper.CurrentUserName);
-            AuthHelper.SignOut();
-            Response.Redirect("~/Default.aspx");
         }
 
         private void ShowMsg(string text, bool ok)

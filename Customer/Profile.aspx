@@ -3,13 +3,12 @@
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head">
     <h2>Hồ sơ cá nhân</h2>
-    <p>Quản lý thông tin liên hệ, giao diện hiển thị và bảo mật tài khoản. Email và vai trò được hệ thống bảo vệ cố định.</p>
 </div>
 
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
 <div class="pf-layout">
-    <!-- Cột trái: Avatar lớn + thông tin tóm tắt giống VisionCleanse -->
+    <!-- Cột trái: Avatar lớn + thông tin tóm tắt -->
     <aside class="pf-aside">
         <div class="pf-avatar-wrap">
             <div class="pf-avatar" aria-hidden="true">
@@ -36,14 +35,9 @@
                 <span>Tham gia: <asp:Label ID="lblCreatedAt" runat="server" /></span>
             </div>
         </div>
-
-        <div class="pf-aside-actions">
-            <a class="btn secondary btn-sm" href="/Account/ChangePassword.aspx" style="justify-content:center">Đổi mật khẩu</a>
-            <asp:Button ID="btnLogout" runat="server" Text="Đăng xuất" CssClass="btn ghost btn-sm" OnClick="btnLogout_Click" CausesValidation="false" />
-        </div>
     </aside>
 
-    <!-- Cột phải: Thống kê + Chỉnh sửa thông tin + Giao diện -->
+    <!-- Cột phải: Thống kê gọn -->
     <section class="pf-main">
         <div class="pf-stats">
             <div class="pf-stat-card">
@@ -57,39 +51,6 @@
             <div class="pf-stat-card">
                 <span class="pf-stat-label">Hóa đơn</span>
                 <strong class="pf-stat-val"><asp:Label ID="lblInvoiceCount" runat="server" Text="0" /></strong>
-            </div>
-        </div>
-
-        <div class="card pf-card">
-            <h3>Thông tin cá nhân</h3>
-            <div class="pf-form-grid">
-                <div>
-                    <label>Họ và tên</label>
-                    <asp:TextBox ID="txtFullName" runat="server" MaxLength="100" />
-                </div>
-                <div>
-                    <label>Số điện thoại</label>
-                    <asp:TextBox ID="txtPhone" runat="server" MaxLength="20" TextMode="Phone" placeholder="Ví dụ: 0901234567" />
-                </div>
-            </div>
-            <div style="margin-top:14px">
-                <asp:Button ID="btnSave" runat="server" Text="Lưu thay đổi" CssClass="btn" OnClick="btnSave_Click" />
-            </div>
-        </div>
-
-        <div class="card pf-card">
-            <h3>Giao diện hiển thị</h3>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-                <button type="button" class="btn secondary btn-sm" data-theme-choice="light" onclick="ccSetTheme('light')">Sáng</button>
-                <button type="button" class="btn secondary btn-sm" data-theme-choice="dark" onclick="ccSetTheme('dark')">Tối</button>
-            </div>
-        </div>
-
-        <div class="card pf-card">
-            <h3>Bảo mật tài khoản</h3>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-                <a class="btn secondary btn-sm" href="/Account/ChangePassword.aspx">Đổi mật khẩu</a>
-                <a class="btn secondary btn-sm" href="/Customer/ApiKeys.aspx">Quản lý API Keys</a>
             </div>
         </div>
     </section>
