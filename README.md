@@ -229,3 +229,11 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
   API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
 - Quên mật khẩu là trang mô phỏng (chưa gửi email thật). Doanh thu Admin là doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền hủy máy.
 - Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).
+
+
+## File bo sung giai doan production
+
+- `App_Code/PlanPricing.cs` — logic gia goi dung chung.
+- `Scripts/cloudcampus-ui.js` — theme `cloudcampus-theme`, bang/loc va tuong tac UI phia client.
+- `docs/deploy-guide.md` — huong dan Docker Windows Containers, CI/CD va deploy IIS; doc luu y connection string trong container truoc khi chay.
+- `docs/ke-hoach-hoan-thien.md` — ke hoach kiem chung chay that, E2E, deploy, bao cao va dong goi.

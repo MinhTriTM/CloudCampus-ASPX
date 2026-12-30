@@ -14,6 +14,7 @@ services:
     environment:
       # Chuỗi kết nối SQL Server (có thể ghi đè qua .env khi deploy)
       - CLOUDCAMPUS_ENV=${CLOUDCAMPUS_ENV:-Production}
+      - CLOUDCAMPUS_DB_CONNECTION=${CLOUDCAMPUS_DB_CONNECTION:-Data Source=host.docker.internal\SQLEXPRESS;Initial Catalog=CloudCampus;Integrated Security=True;TrustServerCertificate=True}
     volumes:
       - ./Uploads:C:\inetpub\wwwroot\Uploads
     restart: unless-stopped

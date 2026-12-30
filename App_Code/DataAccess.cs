@@ -14,7 +14,12 @@ namespace CloudCampus
     {
         private static string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["CloudCampusDb"].ConnectionString; }
+            get
+            {
+                var fromEnvironment = Environment.GetEnvironmentVariable("CLOUDCAMPUS_DB_CONNECTION");
+                if (!string.IsNullOrWhiteSpace(fromEnvironment)) return fromEnvironment;
+                return ConfigurationManager.ConnectionStrings["CloudCampusDb"].ConnectionString;
+            }
         }
 
         public static SqlConnection CreateConnection()

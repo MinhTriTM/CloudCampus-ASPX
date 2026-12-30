@@ -17,6 +17,8 @@ docker compose up -d --build
 
 Container tự động chạy `aspnet_compiler.exe` khi build và tích hợp `HEALTHCHECK` kiểm tra `/Status.aspx` mỗi 30 giây.
 
+> Lưu ý DB: trong container, `.\SQLEXPRESS` là chính container, không phải máy host. Đặt `CLOUDCAMPUS_DB_CONNECTION` trong `.env` trỏ tới `host.docker.internal\SQLEXPRESS` hoặc SQL Server truy cập được từ container. `Integrated Security=True` dùng identity của container/AppPool, không tự thành tài khoản Windows của host; nếu SQL Server không cấp quyền cho identity đó, hãy dùng SQL login riêng cho môi trường deploy và không commit mật khẩu.
+
 ## 2. CI/CD tự động với GitHub Actions
 
 File workflow nằm tại `.github/workflows/ci-cd.yml`:
