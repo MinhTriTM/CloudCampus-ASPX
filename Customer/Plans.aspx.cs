@@ -22,6 +22,28 @@ namespace CloudCampus
         protected string SlotBadge(object item) { return PlanPricing.SlotBadge(item); }
         protected bool HasSlot(object item) { return PlanPricing.HasSlot(item); }
         protected string TermPrices(object item) { return PlanPricing.TermPricesText(item); }
+
+        protected string CategorySlug(object catObj)
+        {
+            var cat = (Convert.ToString(catObj) ?? "").Trim().ToLowerInvariant();
+            if (cat == "gpu" || cat == "vps" || cat == "storage" || cat == "api") return cat;
+            return "vps";
+        }
+
+        protected string CategoryIcon(object catObj)
+        {
+            switch (CategorySlug(catObj))
+            {
+                case "gpu":
+                    return "<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/></svg>";
+                case "storage":
+                    return "<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M21 12c0 1.66-4 3-9 3s-9-1.34-9-3\"/><path d=\"M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5\"/></svg>";
+                case "api":
+                    return "<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"16 18 22 12 16 6\"/><polyline points=\"8 6 2 12 8 18\"/></svg>";
+                default:
+                    return "<svg width=\"13\" height=\"13\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"20\" height=\"7\" rx=\"2\"/><rect x=\"2\" y=\"14\" width=\"20\" height=\"7\" rx=\"2\"/></svg>";
+            }
+        }
         protected void btnSearch_Click(object sender, EventArgs e) { Bind(txtSearch.Text.Trim()); }
         protected void rptPlans_ItemCommand(object source, RepeaterCommandEventArgs e)
         {

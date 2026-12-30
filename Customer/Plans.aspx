@@ -38,25 +38,49 @@
     <button type="button" class="preset-chip" onclick="ccApplyCouponAll('GPU10')">Áp GPU10 (-10%)</button>
 </div>
 
-<div class="grid">
+<div class="grid plans-grid">
 <asp:Repeater ID="rptPlans" runat="server" OnItemCommand="rptPlans_ItemCommand"><ItemTemplate>
-    <div class="card plan-card">
-        <div class="plan-top"><%# SlotBadge(Container.DataItem) %></div>
-        <h3><%# HttpUtility.HtmlEncode(Eval("Name")) %></h3>
-        <div class="spec-chips">
-            <span><%# Eval("CpuCores") %> vCPU</span>
-            <span><%# Eval("RamGb") %> GB RAM</span>
-            <span><%# Eval("SsdGb") %> GB SSD</span>
-            <span><%# Eval("GpuCount") %> GPU</span>
+    <div class="card plan-card pl-card pl-cat-<%# CategorySlug(Eval("Category")) %>">
+        <div class="pl-head">
+            <span class="pl-cat-badge"><%# CategoryIcon(Eval("Category")) %><%# HttpUtility.HtmlEncode(Eval("Category")) %></span>
+            <div class="plan-top"><%# SlotBadge(Container.DataItem) %></div>
         </div>
-        <p><%# HttpUtility.HtmlEncode(Eval("Description")) %></p>
-        <p class="price"><%# string.Format("{0:N0} đ", Eval("PricePerMonth")) %> <small>/ tháng</small></p>
-        <p class="spec"><%# string.Format("hoặc {0:N0} đ / giờ", Eval("PricePerHour")) %></p>
-        <p class="term-prices"><%# TermPrices(Container.DataItem) %></p>
-        <div class="plan-actions">
-            <asp:TextBox ID="txtMonths" runat="server" Text="1" TextMode="Number" Width="68" /> <span class="muted" style="font-size:13px">tháng</span>
-            <asp:TextBox ID="txtCoupon" runat="server" placeholder="Mã giảm giá" Width="125" />
-            <asp:Button ID="btnRent" runat="server" Text="Thuê ngay" CssClass="btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
+        <h3 class="pl-title"><%# HttpUtility.HtmlEncode(Eval("Name")) %></h3>
+        <p class="pl-desc"><%# HttpUtility.HtmlEncode(Eval("Description")) %></p>
+
+        <div class="pl-price-box">
+            <div class="pl-price"><%# string.Format("{0:N0}", Eval("PricePerMonth")) %> <span class="pl-cur">đ/tháng</span></div>
+            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToDecimal(Eval("PricePerHour")) > 0 %>'>
+                <span class="pl-hour-chip"><%# string.Format("{0:N0} đ/giờ", Eval("PricePerHour")) %></span>
+            </asp:PlaceHolder>
+        </div>
+
+        <div class="spec-chips pl-specs">
+            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToInt32(Eval("CpuCores")) > 0 %>'>
+                <span><strong><%# Eval("CpuCores") %></strong> vCPU</span>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToInt32(Eval("RamGb")) > 0 %>'>
+                <span><strong><%# Eval("RamGb") %></strong> GB RAM</span>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToInt32(Eval("SsdGb")) > 0 %>'>
+                <span><strong><%# Eval("SsdGb") %></strong> GB SSD</span>
+            </asp:PlaceHolder>
+            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToInt32(Eval("GpuCount")) > 0 %>'>
+                <span class="pl-spec-gpu"><strong><%# Eval("GpuCount") %></strong> GPU</span>
+            </asp:PlaceHolder>
+        </div>
+
+        <div class="term-prices pl-terms"><%# TermPrices(Container.DataItem) %></div>
+
+        <div class="plan-actions pl-actions">
+            <div class="pl-inputs">
+                <div class="pl-months">
+                    <asp:TextBox ID="txtMonths" runat="server" Text="1" TextMode="Number" Width="62" />
+                    <span>tháng</span>
+                </div>
+                <asp:TextBox ID="txtCoupon" runat="server" placeholder="Mã giảm giá" CssClass="pl-coupon" />
+            </div>
+            <asp:Button ID="btnRent" runat="server" Text="Thuê ngay" CssClass="btn pl-rent-btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
         </div>
     </div>
 </ItemTemplate></asp:Repeater>

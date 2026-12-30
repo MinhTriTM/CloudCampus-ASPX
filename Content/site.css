@@ -973,6 +973,223 @@ aside.workspace-sidebar a.nav-active svg { opacity: 1; color: var(--primary); }
   .md-grid { grid-template-columns: 1fr; }
 }
 
+/* ==========================================================================
+   Thẻ gói dịch vụ nổi bật (Customer/Plans.aspx)
+   ========================================================================== */
+.plans-grid {
+  gap: 20px;
+  align-items: stretch;
+}
+
+.pl-card {
+  --pl-accent: #0284c7;
+  --pl-accent-2: #0ea5e9;
+  --pl-soft: rgba(2, 132, 199, 0.10);
+  --pl-border: rgba(2, 132, 199, 0.30);
+  --pl-glow: rgba(2, 132, 199, 0.18);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px 22px 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out);
+}
+.pl-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--pl-accent), var(--pl-accent-2));
+}
+.pl-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--pl-border);
+  box-shadow: 0 18px 36px var(--pl-glow);
+}
+
+.pl-cat-gpu {
+  --pl-accent: #7c3aed;
+  --pl-accent-2: #0284c7;
+  --pl-soft: rgba(124, 58, 237, 0.11);
+  --pl-border: rgba(124, 58, 237, 0.36);
+  --pl-glow: rgba(124, 58, 237, 0.20);
+}
+.pl-cat-storage {
+  --pl-accent: #059669;
+  --pl-accent-2: #0d9488;
+  --pl-soft: rgba(16, 185, 129, 0.11);
+  --pl-border: rgba(16, 185, 129, 0.34);
+  --pl-glow: rgba(16, 185, 129, 0.18);
+}
+.pl-cat-api {
+  --pl-accent: #d97706;
+  --pl-accent-2: #ea580c;
+  --pl-soft: rgba(245, 158, 11, 0.12);
+  --pl-border: rgba(245, 158, 11, 0.36);
+  --pl-glow: rgba(245, 158, 11, 0.18);
+}
+
+.pl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pl-cat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pl-soft);
+  color: var(--pl-accent);
+  border: 1px solid var(--pl-border);
+}
+.pl-head .plan-top { margin: 0; }
+
+.pl-title {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--on-surface);
+  line-height: 1.25;
+}
+.pl-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+  min-height: 20px;
+}
+
+.pl-price-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--pl-soft);
+  border: 1px solid var(--pl-border);
+}
+.pl-price {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--pl-accent);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.pl-cur {
+  font-family: var(--font-sans, inherit);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  letter-spacing: 0;
+}
+.pl-hour-chip {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  background: var(--surface);
+  border: 1px solid var(--outline-variant);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.pl-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.pl-specs span {
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+  color: var(--on-surface-variant);
+}
+.pl-specs span strong { color: var(--on-surface); font-weight: 700; }
+.pl-specs .pl-spec-gpu {
+  background: var(--pl-soft);
+  border-color: var(--pl-border);
+  color: var(--pl-accent);
+}
+.pl-specs .pl-spec-gpu strong { color: var(--pl-accent); }
+
+.pl-terms {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
+}
+
+.pl-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 6px;
+}
+.pl-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pl-months {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+  flex-shrink: 0;
+}
+.pl-months input { margin: 0 !important; }
+.pl-coupon {
+  flex: 1;
+  min-width: 0;
+  width: auto !important;
+  margin: 0 !important;
+}
+.pl-rent-btn {
+  width: 100%;
+  background: linear-gradient(90deg, var(--pl-accent), var(--pl-accent-2)) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 700;
+  padding: 11px 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px var(--pl-glow);
+}
+.pl-rent-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.pl-rent-btn:disabled {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+  box-shadow: none;
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;
