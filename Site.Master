@@ -4,11 +4,12 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230284C7'/%3E%3Cpath d='M22 21H11a5 5 0 1 1 4.7-6.6h1.3a3.5 3.5 0 1 1 5 6.6Z' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">CloudCampus</asp:ContentPlaceHolder></title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=8-fix" rel="stylesheet" />
+    <link href="~/Content/site.css?v=10-polish" rel="stylesheet" />
     <script>
     // Áp chế độ Sáng/Tối tức thì trước khi trình duyệt vẽ để chống nhấp nháy FOUC
     (function () {
@@ -235,7 +236,7 @@
                             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
                         </svg>
                     </span>
-                    Cloud<span class="logo-accent">Campus</span>
+                    <span>Cloud<span class="logo-accent">Campus</span></span>
                 </a>
                 <p>Nền tảng hạ tầng Cloud GPU &amp; VPS tối ưu cho sinh viên nghiên cứu AI, đồ án tốt nghiệp và thực hành quản trị hệ thống.</p>
                 <span class="status-pill"><span class="status-dot"></span>Tất cả cụm Node hoạt động ổn định</span>
@@ -283,6 +284,6 @@
         </div>
     </div>
 </form>
-<script src="/Scripts/cloudcampus-ui.js?v=8-fix" defer="defer"></script>
+<script src="/Scripts/cloudcampus-ui.js?v=9-clean" defer="defer"></script>
 </body>
 </html>
