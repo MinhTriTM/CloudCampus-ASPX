@@ -65,13 +65,11 @@
     <div class="vc-hero-glow" aria-hidden="true"></div>
 
     <h1 class="vc-hero-title">
-        <span>Cl</span>
-        <span class="vc-hero-badge" id="vcHeroBadge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-            </svg>
+        <span class="logo-cloud">Cl</span>
+        <span class="vc-hero-logo" aria-hidden="true">
+            <img src="/Content/images/logo-icon.png?v=1" alt="" class="vc-hero-logo-img" />
         </span>
-        <span>ud<span class="logo-accent">Campus</span></span>
+        <span class="logo-cloud">ud</span><span class="logo-accent">Campus</span>
     </h1>
 
     <p class="vc-hero-sub">Hạ tầng GPU Cloud &amp; VPS cho sinh viên.</p>
@@ -103,10 +101,8 @@
         <div class="vc-window-grid">
             <aside class="vc-window-side" aria-hidden="true">
                 <div class="vc-window-brand">
-                    <span class="logo-mark" style="width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
-                    </span>
-                    <span>CloudCampus</span>
+                    <img src="/Content/images/logo-icon.png?v=1" alt="CloudCampus" style="width:22px;height:22px;object-fit:contain;flex-shrink:0" />
+                    <span><span class="logo-cloud">Cloud</span><span class="logo-accent">Campus</span></span>
                 </div>
                 <div class="vc-window-menu">
                     <span class="active">Máy của tôi</span>

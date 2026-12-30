@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=32-logo" rel="stylesheet" />
+    <link href="~/Content/site.css?v=33-brand" rel="stylesheet" />
     <script>
     // Áp chế độ Sáng/Tối & trạng thái thu gọn sidebar tức thì để chống nhấp nháy FOUC
     (function () {
@@ -38,7 +38,7 @@
             </button>
             <a class="logo" href="/Default.aspx">
                 <img src="/Content/images/logo-icon.png?v=1" alt="CloudCampus" class="logo-img" />
-                <span>Cloud<span class="logo-accent">Campus</span></span>
+                <span><span class="logo-cloud">Cloud</span><span class="logo-accent">Campus</span></span>
                 <span class="logo-badge">EDU</span>
             </a>
         </div>
@@ -248,7 +248,7 @@
             <div class="footer-brand">
                 <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:#F8FAFC">
                     <span class="footer-logo-badge"><img src="/Content/images/logo-icon.png?v=1" alt="CloudCampus" class="footer-logo-img" /></span>
-                    <span>Cloud<span class="logo-accent">Campus</span></span>
+                    <span><span class="logo-cloud-light">Cloud</span><span class="logo-accent-light">Campus</span></span>
                 </a>
                 <p>Nền tảng hạ tầng Cloud GPU &amp; VPS tối ưu cho sinh viên nghiên cứu AI, đồ án tốt nghiệp và thực hành quản trị hệ thống.</p>
                 <span class="status-pill"><span class="status-dot"></span>Tất cả cụm Node hoạt động ổn định</span>
