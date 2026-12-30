@@ -62,6 +62,55 @@ namespace CloudCampus
                    category == "Storage" || category == "API";
         }
 
+        protected void btnCancelAll_Click(object sender, EventArgs e)
+        {
+            Bind();
+            ShowMsg("Đã hủy các thay đổi chưa lưu.", true);
+        }
+
+        protected void btnSaveAll_Click(object sender, EventArgs e)
+        {
+            var updates = new System.Collections.Generic.List<Tuple<int, string, decimal, int, bool>>();
+            foreach (GridViewRow row in gv.Rows)
+            {
+                if (row.RowType != DataControlRowType.DataRow) continue;
+                int planId = Convert.ToInt32(gv.DataKeys[row.RowIndex].Value);
+                var ddlCycle = (DropDownList)row.FindControl("ddlCycle");
+                var txtPrice = (TextBox)row.FindControl("txtPrice");
+                var txtSale = (TextBox)row.FindControl("txtSale");
+                var chkActive = (CheckBox)row.FindControl("chkActive");
+
+                decimal price;
+                int sale;
+                if (!TryNonNegativeDecimal(txtPrice.Text.Trim(), out price))
+                {
+                    ShowMsg("Gói #" + planId + ": Giá gốc không hợp lệ.", false);
+                    return;
+                }
+                if (!TrySalePercent(txtSale.Text.Trim(), out sale))
+                {
+                    ShowMsg("Gói #" + planId + ": Sale (%) phải từ 0 đến 90.", false);
+                    return;
+                }
+                string cycle = PlanPricing.NormalizeCycle(ddlCycle.SelectedValue);
+                updates.Add(Tuple.Create(planId, cycle, price, sale, chkActive.Checked));
+            }
+
+            foreach (var u in updates)
+            {
+                DataAccess.Execute(
+                    "UPDATE Plans SET BillingCycle=@Cycle, PricePerMonth=@Price, SalePercent=@Sale, IsActive=@Active WHERE PlanId=@id",
+                    DataAccess.Param("@Cycle", u.Item2),
+                    DataAccess.Param("@Price", u.Item3),
+                    DataAccess.Param("@Sale", u.Item4),
+                    DataAccess.Param("@Active", u.Item5),
+                    DataAccess.Param("@id", u.Item1));
+            }
+            AuditLog.Write("AdminBulkUpdate", "Plans count=" + updates.Count);
+            Bind();
+            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ.", true);
+        }
+
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
             DataAccess.Execute("DELETE FROM Plans WHERE PlanId=@id",

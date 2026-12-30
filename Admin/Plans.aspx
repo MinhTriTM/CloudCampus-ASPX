@@ -12,6 +12,11 @@
 </div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
+<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+    <asp:Button ID="btnCancelAll" runat="server" Text="Hủy thay đổi" CssClass="btn secondary btn-sm" OnClick="btnCancelAll_Click" CausesValidation="false" />
+    <asp:Button ID="btnSaveAll" runat="server" Text="Lưu tất cả" CssClass="btn btn-sm" OnClick="btnSaveAll_Click" />
+</div>
+
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
  DataKeyNames="PlanId" OnRowDeleting="gv_RowDeleting"><Columns>
 <asp:BoundField DataField="PlanId" HeaderText="ID" ReadOnly="true" />
@@ -23,19 +28,41 @@
     </ItemTemplate>
 </asp:TemplateField>
 <asp:BoundField DataField="Category" HeaderText="Loại" HtmlEncode="true" />
-<asp:BoundField DataField="BillingCycle" HeaderText="Chu kỳ" HtmlEncode="true" />
+<asp:TemplateField HeaderText="Chu kỳ">
+    <ItemTemplate>
+        <asp:DropDownList ID="ddlCycle" runat="server" SelectedValue='<%# CloudCampus.PlanPricing.NormalizeCycle(Eval("BillingCycle")) %>'
+            style="width:auto;min-width:105px;margin:0;padding:5px 8px;font-size:13px">
+            <asp:ListItem Value="Monthly" Text="Tháng" />
+            <asp:ListItem Value="Yearly" Text="Năm" />
+        </asp:DropDownList>
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:BoundField DataField="CpuCores" HeaderText="CPU" />
 <asp:BoundField DataField="RamGb" HeaderText="RAM" />
 <asp:BoundField DataField="SsdGb" HeaderText="SSD" />
 <asp:BoundField DataField="GpuCount" HeaderText="GPU" />
-<asp:BoundField DataField="PricePerMonth" HeaderText="Giá gốc" DataFormatString="{0:N0} đ" />
-<asp:BoundField DataField="SalePercent" HeaderText="Sale (%)" />
+<asp:TemplateField HeaderText="Giá gốc (đ)">
+    <ItemTemplate>
+        <asp:TextBox ID="txtPrice" runat="server" Text='<%# Convert.ToDecimal(Eval("PricePerMonth")).ToString("0") %>'
+            style="width:110px;margin:0;padding:5px 8px;font-size:13px" />
+    </ItemTemplate>
+</asp:TemplateField>
+<asp:TemplateField HeaderText="Sale (%)">
+    <ItemTemplate>
+        <asp:TextBox ID="txtSale" runat="server" Text='<%# CloudCampus.PlanPricing.ClampSale(Eval("SalePercent")).ToString() %>'
+            TextMode="Number" style="width:72px;margin:0;padding:5px 8px;font-size:13px" />
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:TemplateField HeaderText="Giá sau Sale">
     <ItemTemplate>
         <strong><%# FormatSalePrice(Eval("PricePerMonth"), Eval("SalePercent"), Eval("BillingCycle")) %></strong>
     </ItemTemplate>
 </asp:TemplateField>
-<asp:CheckBoxField DataField="IsActive" HeaderText="Đang bán" />
+<asp:TemplateField HeaderText="Đang bán">
+    <ItemTemplate>
+        <asp:CheckBox ID="chkActive" runat="server" Checked='<%# Convert.ToBoolean(Eval("IsActive")) %>' />
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
     <a class="btn secondary btn-sm" href='<%# "PlanDetail.aspx?id=" + Eval("PlanId") %>'>Chi tiết</a>
     <asp:Button runat="server" Text="Xóa" CssClass="btn danger btn-sm" CommandName="Delete"
