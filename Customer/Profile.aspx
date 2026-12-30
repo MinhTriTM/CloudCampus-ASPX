@@ -35,6 +35,19 @@
                 <span>Tham gia: <asp:Label ID="lblCreatedAt" runat="server" /></span>
             </div>
         </div>
+
+        <asp:Button ID="btnEditToggle" runat="server" Text="Chỉnh sửa hồ sơ" CssClass="btn secondary btn-sm" OnClick="btnEditToggle_Click" CausesValidation="false" Style="width:100%" />
+
+        <asp:Panel ID="pnlEdit" runat="server" Visible="false" CssClass="card pf-edit-panel">
+            <label>Họ và tên</label>
+            <asp:TextBox ID="txtFullName" runat="server" MaxLength="100" />
+            <label style="margin-top:8px">Số điện thoại</label>
+            <asp:TextBox ID="txtPhone" runat="server" MaxLength="20" TextMode="Phone" placeholder="0901234567" />
+            <div style="display:flex;gap:8px;margin-top:12px">
+                <asp:Button ID="btnCancelEdit" runat="server" Text="Hủy" CssClass="btn ghost btn-sm" OnClick="btnCancelEdit_Click" CausesValidation="false" Style="flex:1" />
+                <asp:Button ID="btnSave" runat="server" Text="Lưu" CssClass="btn btn-sm" OnClick="btnSave_Click" Style="flex:1" />
+            </div>
+        </asp:Panel>
     </aside>
 
     <!-- Cột phải: Thống kê gọn -->

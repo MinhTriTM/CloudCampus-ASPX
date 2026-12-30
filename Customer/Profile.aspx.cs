@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Web.UI;
 
@@ -29,6 +30,8 @@ namespace CloudCampus
             string fullName = Convert.ToString(row["FullName"]);
             string phone = row["Phone"] == DBNull.Value ? "" : Convert.ToString(row["Phone"]);
 
+            txtFullName.Text = fullName;
+            txtPhone.Text = phone;
             lblDisplayName.Text = HttpUtility.HtmlEncode(fullName);
             lblPhoneView.Text = string.IsNullOrWhiteSpace(phone) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(phone);
             lblEmail.Text = HttpUtility.HtmlEncode(Convert.ToString(row["Email"]));
@@ -44,6 +47,44 @@ namespace CloudCampus
             lblVmCount.Text = vmObj == null || vmObj == DBNull.Value ? "0" : Convert.ToString(vmObj);
             lblInvoiceCount.Text = invObj == null || invObj == DBNull.Value ? "0" : Convert.ToString(invObj);
             lblBalance.Text = string.Format("{0:N0} đ", bal);
+        }
+
+        protected void btnEditToggle_Click(object sender, EventArgs e)
+        {
+            pnlEdit.Visible = true;
+            btnEditToggle.Visible = false;
+        }
+
+        protected void btnCancelEdit_Click(object sender, EventArgs e)
+        {
+            pnlEdit.Visible = false;
+            btnEditToggle.Visible = true;
+            Bind();
+        }
+
+        protected void btnSave_Click(object sender, EventArgs e)
+        {
+            string fullName = txtFullName.Text.Trim();
+            string phone = txtPhone.Text.Trim();
+            if (fullName.Length < 2 || fullName.Length > 100)
+            { ShowMsg("Họ tên phải từ 2 đến 100 ký tự.", false); return; }
+            if (phone.Length > 0 && !Regex.IsMatch(phone, @"^\+?[0-9 ]{9,15}$"))
+            { ShowMsg("Số điện thoại chưa đúng định dạng (9-15 chữ số).", false); return; }
+
+            int changed = DataAccess.Execute(
+                "UPDATE Users SET FullName=@name, Phone=@phone WHERE UserId=@uid",
+                DataAccess.Param("@name", fullName),
+                DataAccess.Param("@phone", phone.Length == 0 ? (object)DBNull.Value : phone),
+                DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
+            if (changed == 0)
+            { ShowMsg("Không cập nhật được hồ sơ.", false); return; }
+
+            Session["UserName"] = fullName;
+            AuditLog.Write("UpdateProfile", "Cập nhật họ tên/số điện thoại");
+            pnlEdit.Visible = false;
+            btnEditToggle.Visible = true;
+            ShowMsg("Đã lưu hồ sơ.", true);
+            Bind();
         }
 
         private static string GetInitials(string name)
