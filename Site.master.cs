@@ -33,7 +33,7 @@ namespace CloudCampus
                 if (AuthHelper.CurrentRole == Roles.Admin)
                     lnkUserChip.NavigateUrl = "~/Admin/Profile.aspx";
                 else if (AuthHelper.CurrentRole == Roles.Technician)
-                    lnkUserChip.NavigateUrl = "~/Account/ChangePassword.aspx";
+                    lnkUserChip.NavigateUrl = "~/Tech/Profile.aspx";
                 else
                     lnkUserChip.NavigateUrl = "~/Customer/Profile.aspx";
             }
