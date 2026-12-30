@@ -579,6 +579,69 @@
     items.forEach(function (el) { io.observe(el); });
   }
 
+  function initProgressiveHelp() {
+    var path = (window.location.pathname || "").toLowerCase();
+    // Giữ nguyên nội dung trên 2 trang tài liệu chuyên biệt
+    if (path === "/guide.aspx" || path === "/help.aspx") return;
+    var main = document.querySelector("main.app-main");
+    if (!main) return;
+
+    var blocks = [];
+    main.querySelectorAll(".page-head > p, .warn-box, .note-box").forEach(function (el) {
+      var text = (el.textContent || "").trim();
+      if (!text) return;
+      // Chỉ giữ lại nếu là khối hướng dẫn / cảnh báo giới hạn demo / mô tả tiêu đề
+      var isWarn = el.classList.contains("warn-box");
+      blocks.push({ html: el.innerHTML, isWarn: isWarn });
+      el.classList.add("cc-help-hidden");
+    });
+
+    if (!blocks.length) return;
+
+    var heading = main.querySelector(".page-head h2, .page-head h1, h2");
+    if (!heading) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cc-help-btn";
+    btn.textContent = "?";
+    btn.title = "Hướng dẫn & lưu ý";
+    btn.setAttribute("aria-label", "Mở cửa sổ hướng dẫn trang này");
+    heading.classList.add("cc-heading-with-help");
+    heading.appendChild(btn);
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "cc-help-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Hướng dẫn & lưu ý");
+
+    var bodyHtml = blocks.map(function (b) {
+      return '<div class="cc-help-item' + (b.isWarn ? ' warn' : '') + '">' + b.html + '</div>';
+    }).join("");
+
+    backdrop.innerHTML =
+      '<div class="cc-help-dialog">' +
+        '<div class="cc-help-head">' +
+          '<strong>Hướng dẫn &amp; lưu ý</strong>' +
+          '<button type="button" class="cc-help-close" aria-label="Đóng">×</button>' +
+        '</div>' +
+        '<div class="cc-help-body">' + bodyHtml + '</div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+
+    function open() { backdrop.classList.add("open"); }
+    function close() { backdrop.classList.remove("open"); }
+
+    btn.addEventListener("click", open);
+    backdrop.querySelector(".cc-help-close").addEventListener("click", close);
+    backdrop.addEventListener("click", function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && backdrop.classList.contains("open")) close();
+    });
+  }
+
   function boot() {
     updateThemeButton();
     initWorkspaceShell();
@@ -592,6 +655,7 @@
     initProgressAndScrollTop();
     initNeuralCanvas();
     initScrollReveal();
+    initProgressiveHelp();
   }
 
   if (document.readyState === "loading") {
