@@ -2,102 +2,178 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">CloudCampus — Nền tảng GPU Cloud &amp; VPS cho Sinh viên</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 
-<!-- ===== HERO 2 CỘT BẤT ĐỐI XỨNG + LIVE INTERACTIVE CONSOLE ===== -->
-<section class="hero-v4">
-    <div class="hero-grid">
+<!-- ===== 1. HERO CĂN GIỮA + ICON BADGE ĐỘNG + CỬA SỔ PREVIEW MACOS ===== -->
+<section class="vc-hero" id="top">
+    <div class="vc-hero-glow" aria-hidden="true"></div>
+
+    <h1 class="vc-hero-title">
+        <span>Cl</span>
+        <span class="vc-hero-badge" id="vcHeroBadge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+        </span>
+        <span>ud<span class="logo-accent">Campus</span></span>
+    </h1>
+
+    <p class="vc-hero-sub">Từ ý tưởng đồ án đến hạ tầng GPU Cloud &amp; VPS sẵn sàng chạy trong 30 giây.</p>
+    <p class="vc-hero-desc">Thuê máy ảo VPS, container GPU huấn luyện AI theo giờ, lưu trữ NAS và gói API — thanh toán bằng ví nội bộ, không cần thẻ ngân hàng, kiểm tra tài nguyên node thật trong SQL Server.</p>
+
+    <div class="vc-hero-actions">
+        <a class="btn btn-lg" href="/Customer/Plans.aspx">
+            Bắt đầu miễn phí
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a class="vc-hero-link" href="/Account/Login.aspx">Đã có tài khoản? Đăng nhập dùng thử Demo 500K</a>
+    </div>
+
+    <!-- Cửa sổ preview phong cách macOS nhúng Console tương tác -->
+    <div class="vc-window vc-reveal">
+        <div class="vc-window-bar">
+            <div class="vc-window-dots">
+                <span class="vc-dot r"></span>
+                <span class="vc-dot y"></span>
+                <span class="vc-dot g"></span>
+                <span class="vc-window-title" style="margin-left:8px">CloudCampus Workspace — Atomic Provisioning</span>
+            </div>
+            <div class="hero-console-tabs" role="tablist">
+                <button type="button" class="hc-tab active" data-hc="gpu">GPU PyTorch</button>
+                <button type="button" class="hc-tab" data-hc="vps">VPS Ubuntu</button>
+                <button type="button" class="hc-tab" data-hc="ollama">Docker LLM</button>
+            </div>
+        </div>
+        <div class="vc-window-grid">
+            <aside class="vc-window-side" aria-hidden="true">
+                <div class="vc-window-brand">
+                    <span class="logo-mark" style="width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                    </span>
+                    <span>CloudCampus</span>
+                </div>
+                <div class="vc-window-menu">
+                    <span class="active">Máy của tôi</span>
+                    <span>Thuê gói dịch vụ</span>
+                    <span>Docker GPU theo giờ</span>
+                    <span>Ví sinh viên</span>
+                    <span>Tường lửa &amp; Snapshot</span>
+                </div>
+            </aside>
+            <div class="vc-window-main">
+                <div class="hero-console" aria-label="Bảng điều khiển mẫu CloudCampus">
+                    <div class="hero-console-body" id="hcBody">
+                        <div><span class="t-dim">$</span> <span class="t-cmd">cc deploy --image pytorch-2.5-cuda12 --plan gpu-t4 --coupon GPU10</span></div>
+                        <div><span class="t-ok">✓</span> Khớp tài nguyên Node <b>HN-GPU-01</b> (1x NVIDIA T4 16GB VRAM)</div>
+                        <div><span class="t-ok">✓</span> Khấu trừ ví sinh viên &amp; sinh khóa Idempotency thành công</div>
+                        <div><span class="t-ok">✓</span> Sẵn sàng kết nối: <span class="t-cmd">ssh student@10.24.0.18</span> · JupyterLab :8888</div>
+                        <div><span class="t-warn">⚡</span> Trạng thái: <b>RUNNING</b> · Firewall + Snapshot đã bật</div>
+                    </div>
+                    <div class="hero-console-metrics">
+                        <div class="hcm-item">
+                            <span>GPU VRAM</span>
+                            <strong id="hcM1">12.4 / 16 GB</strong>
+                            <div class="hcm-bar"><i id="hcB1" style="width:77%"></i></div>
+                        </div>
+                        <div class="hcm-item">
+                            <span>CPU Node</span>
+                            <strong id="hcM2">4 vCPU · 38%</strong>
+                            <div class="hcm-bar"><i id="hcB2" style="width:38%"></i></div>
+                        </div>
+                        <div class="hcm-item">
+                            <span>Độ trễ cụm</span>
+                            <strong id="hcM3">4.2 ms · HN</strong>
+                            <div class="hcm-bar"><i id="hcB3" style="width:18%"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 2. QUY TRÌNH DẠNG PILL TABS ===== -->
+<section class="vc-section vc-reveal" id="workflows">
+    <div class="vc-split-head">
         <div>
-            <span class="pill"><span class="status-dot"></span>Hạ tầng Cloud sinh viên — Ví nội bộ 0₫ phí ẩn</span>
-            <h1>GPU Cloud &amp; VPS<br /><span class="grad-text">Nhanh cho mọi đồ án</span></h1>
-            <p class="lead">Thuê máy ảo VPS, container GPU huấn luyện AI theo giờ, lưu trữ NAS và gói API — khởi tạo dưới 30 giây, theo dõi tài nguyên, tường lửa và hóa đơn trên một bảng điều khiển duy nhất.</p>
-            <div class="actions">
-                <a class="btn" href="/Customer/Plans.aspx">
-                    Khởi tạo máy ảo ngay
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </a>
-                <a class="btn ghost" href="#bang-gia">Xem bảng giá</a>
-                <a class="btn secondary" href="/Account/Login.aspx">Dùng thử Demo 500K</a>
-            </div>
-            <div class="hero-checks">
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>PBKDF2 100.000 vòng</span>
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>SQL Transaction nguyên tử</span>
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Hoàn tiền phần chưa dùng</span>
-            </div>
+            <span class="vc-kicker">Quy trình vận hành</span>
+            <h2>Trợ thủ hạ tầng cho mọi đồ án</h2>
         </div>
+        <p>Chỉ cần chọn gói và bấm thuê. CloudCampus tự động kiểm tra tài nguyên node, trừ ví nguyên tử, cấp máy mô phỏng, tạo hóa đơn và ghi nhận kiểm toán đầy đủ.</p>
+    </div>
 
-        <div class="hero-console" aria-label="Bảng điều khiển mẫu CloudCampus">
-            <div class="hero-console-bar">
-                <div class="hero-console-dots">
-                    <span class="t-dot r"></span><span class="t-dot y"></span><span class="t-dot g"></span>
-                </div>
-                <div class="hero-console-tabs" role="tablist">
-                    <button type="button" class="hc-tab active" data-hc="gpu">GPU PyTorch</button>
-                    <button type="button" class="hc-tab" data-hc="vps">VPS Ubuntu</button>
-                    <button type="button" class="hc-tab" data-hc="ollama">Docker LLM</button>
-                </div>
+    <div class="vc-pill-tabs" role="tablist" aria-label="Quy trình CloudCampus">
+        <button type="button" class="vc-pill-tab active" data-wf="provision">Cấp phát VPS &amp; GPU</button>
+        <button type="button" class="vc-pill-tab" data-wf="monitor">Giám sát &amp; Firewall</button>
+        <button type="button" class="vc-pill-tab" data-wf="billing">Ví nguyên tử &amp; Hoàn tiền</button>
+    </div>
+
+    <div class="vc-wf-card">
+        <div>
+            <h3 id="wfHeading">Kiểm tra tài nguyên Node thật trước khi cấp</h3>
+            <p class="vc-wf-sub" id="wfSub">Không bao giờ cấp quá tải CPU, RAM, SSD hoặc GPU.</p>
+            <p class="vc-wf-body" id="wfBody">Mỗi lệnh thuê VPS hoặc Docker GPU theo giờ đều khóa bản ghi gói, ví, node và mã giảm giá trong một SQL Transaction duy nhất để chống race condition khi nhiều người thuê đồng thời.</p>
+            <ul class="vc-bullets" id="wfBullets">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Áp mã giảm giá <code>SINHVIEN20</code> &amp; <code>GPU10</code> hợp lệ</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Hỗ trợ Docker GPU theo giờ (1–72 giờ)</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Kho ứng dụng 1 chạm: PyTorch, JupyterLab, Ollama</li>
+            </ul>
+            <a class="btn btn-dark" href="/Customer/Plans.aspx">Dùng thử ngay →</a>
+        </div>
+        <div class="vc-wf-preview">
+            <div class="vc-wf-icon" id="wfIcon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
             </div>
-            <div class="hero-console-body" id="hcBody">
-                <div><span class="t-dim">$</span> <span class="t-cmd">cc deploy --image pytorch-2.5-cuda12 --plan gpu-t4 --coupon GPU10</span></div>
-                <div><span class="t-ok">✓</span> Khớp tài nguyên Node <b>HN-GPU-01</b> (1x NVIDIA T4 16GB VRAM)</div>
-                <div><span class="t-ok">✓</span> Khấu trừ ví sinh viên &amp; sinh khóa Idempotency thành công</div>
-                <div><span class="t-ok">✓</span> Sẵn sàng kết nối: <span class="t-cmd">ssh student@10.24.0.18</span> · JupyterLab :8888</div>
-                <div><span class="t-warn">⚡</span> Trạng thái: <b>RUNNING</b> · Firewall + Snapshot tự động đã bật</div>
+            <strong id="wfPreviewTitle" style="font-size:17px">Cấp phát VPS &amp; GPU</strong>
+            <p class="muted" id="wfPreviewDesc" style="margin:6px 0 0;font-size:13px;max-width:290px">Tự động chọn node đủ tài nguyên, xuất hóa đơn điện tử và cập nhật trạng thái ngay trên Máy của tôi.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== 3. MARQUEE HỆ SINH THÁI CÔNG NGHỆ ===== -->
+<section class="vc-marquee-section vc-reveal" id="integrations">
+    <div class="vc-marquee-head">
+        <h2>Một nền tảng. Kết nối mọi công cụ học tập.</h2>
+        <p>Tương thích mượt với các framework AI, môi trường dev và hệ quản trị cơ sở dữ liệu phổ biến.</p>
+    </div>
+    <div class="vc-marquee-mask">
+        <div class="vc-marquee-track">
+            <div class="vc-marquee-group">
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>PyTorch CUDA</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>JupyterLab</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Ollama LLM</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>TensorFlow</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Ubuntu 24.04</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Docker GPU</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>WordPress</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>n8n Workflow</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>MySQL &amp; Redis</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>SQL Server</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>ASP.NET Web Forms</span>
             </div>
-            <div class="hero-console-metrics">
-                <div class="hcm-item">
-                    <span>GPU VRAM</span>
-                    <strong id="hcM1">12.4 / 16 GB</strong>
-                    <div class="hcm-bar"><i id="hcB1" style="width:77%"></i></div>
-                </div>
-                <div class="hcm-item">
-                    <span>CPU Node</span>
-                    <strong id="hcM2">4 vCPU · 38%</strong>
-                    <div class="hcm-bar"><i id="hcB2" style="width:38%"></i></div>
-                </div>
-                <div class="hcm-item">
-                    <span>Độ trễ cụm</span>
-                    <strong id="hcM3">4.2 ms · HN</strong>
-                    <div class="hcm-bar"><i id="hcB3" style="width:18%"></i></div>
-                </div>
+            <div class="vc-marquee-group" aria-hidden="true">
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>PyTorch CUDA</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>JupyterLab</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Ollama LLM</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>TensorFlow</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Ubuntu 24.04</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>Docker GPU</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>WordPress</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>n8n Workflow</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>MySQL &amp; Redis</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>SQL Server</span>
+                <span class="vc-marquee-chip"><i class="vc-marquee-dot"></i>ASP.NET Web Forms</span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ===== TRUST METRICS BAR ===== -->
-<section class="trust-strip" aria-label="Chỉ số nền tảng">
-    <div class="trust-item">
-        <span class="trust-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-        <div><strong>99.9%</strong><span>Uptime cụm Node</span></div>
-    </div>
-    <div class="trust-item">
-        <span class="trust-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-        <div><strong>&lt; 30s</strong><span>Cấp phát máy tự động</span></div>
-    </div>
-    <div class="trust-item">
-        <span class="trust-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
-        <div><strong>16 Bảng</strong><span>CSDL chuẩn hóa chặt</span></div>
-    </div>
-    <div class="trust-item">
-        <span class="trust-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
-        <div><strong>0 đ</strong><span>Phí ẩn · Không cần thẻ</span></div>
-    </div>
-</section>
-
-<!-- ===== BENTO GRID 12 CỘT (1 LEAD INTERACTIVE ESTIMATOR + 4 SUPPORTING TILES) ===== -->
-<section class="bento-section" aria-label="Điểm nổi bật kiến trúc CloudCampus">
-    <div class="section-head">
-        <h2>Trải nghiệm hạ tầng Cloud toàn diện trong một bảng điều khiển</h2>
-        <p>Ước tính chi phí tức thì, chọn stack AI một chạm và giám sát toàn bộ tài nguyên ngay trên trình duyệt.</p>
-    </div>
-
+<!-- ===== 4. BỘ ƯỚC TÍNH CHI PHÍ TƯƠNG TÁC ===== -->
+<section class="bento-section vc-reveal" aria-label="Ước tính chi phí">
     <div class="bento-grid">
-        <!-- Lead Tile (7 cột x 2 hàng): Bộ Ước Tính Chi Phí Tương Tác -->
         <div class="bento-tile bento-lead">
             <div>
-                <span class="bento-kicker">Ước tính chi phí tức thì</span>
+                <span class="vc-kicker">Ước tính chi phí tức thì</span>
                 <h3>Tính thử chi phí đồ án &amp; mã ưu đãi sinh viên</h3>
-                <p class="muted" style="margin:0">Chọn cấu hình mẫu, thời gian sử dụng và thử áp mã giảm giá <code>SINHVIEN20</code> hoặc <code>GPU10</code> để biết chi phí dự kiến trước khi nạp ví.</p>
-
+                <p class="muted" style="margin:0">Chọn cấu hình mẫu, thời gian sử dụng và thử áp mã giảm giá <code>SINHVIEN20</code> hoặc <code>GPU10</code>.</p>
                 <div class="est-controls">
                     <div>
                         <label for="estPlan">Cấu hình dịch vụ</label>
@@ -119,14 +195,12 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="est-coupons" aria-label="Chọn nhanh mã giảm giá">
                     <button type="button" class="coupon-pill active" data-disc="0">Không dùng mã</button>
                     <button type="button" class="coupon-pill" data-disc="20">SINHVIEN20 (-20%)</button>
                     <button type="button" class="coupon-pill" data-disc="10">GPU10 (-10%)</button>
                 </div>
             </div>
-
             <div class="est-result">
                 <div>
                     <small id="estNote">Tổng ước tính sau ưu đãi kỳ hạn &amp; mã giảm giá</small>
@@ -136,39 +210,34 @@
             </div>
         </div>
 
-        <!-- Supporting Tile 1 -->
         <div class="bento-tile bento-sm">
-            <span class="bento-kicker">1-Click AI &amp; Dev Stack</span>
-            <h3>Cài đặt môi trường trong 1 chạm</h3>
-            <p class="muted" style="margin:0">Tích hợp sẵn kho ứng dụng và Docker GPU cho nghiên cứu AI, web và tự động hóa workflow.</p>
+            <span class="vc-kicker">Chỉ số nền tảng</span>
+            <h3>Sẵn sàng cho demo thực tế</h3>
+            <p class="muted" style="margin:0 0 12px">Toàn bộ dữ liệu gói, người dùng, ví và hóa đơn được lưu trữ &amp; ràng buộc chặt trên SQL Server.</p>
             <div class="stack-pills">
-                <span>PyTorch CUDA</span>
-                <span>JupyterLab</span>
-                <span>Ollama LLM</span>
-                <span>TensorFlow</span>
-                <span>WordPress</span>
-                <span>n8n</span>
-                <span>MySQL &amp; Redis</span>
+                <span>16 Bảng CSDL</span>
+                <span>&lt; 30s Cấp phát</span>
+                <span>0đ Phí ẩn</span>
+                <span>3 Vai trò RBAC</span>
             </div>
         </div>
 
-        <!-- Supporting Tile 2 -->
         <div class="bento-tile bento-sm">
-            <span class="bento-kicker">Ví nguyên tử &amp; Bảo mật</span>
-            <h3>An toàn dữ liệu &amp; Giao dịch</h3>
-            <p class="muted" style="margin:0 0 12px">Mọi lệnh trừ ví, gia hạn, hoàn tiền chạy trong SQL Transaction nguyên tử kèm khóa chống bấm đúp Idempotency.</p>
+            <span class="vc-kicker">Thuần ASP.NET &amp; HTML</span>
+            <h3>Nhẹ, rõ ràng, dễ bảo trì</h3>
+            <p class="muted" style="margin:0 0 12px">Kiến trúc Web Forms (.NET Framework 4.8.1) với CSS3 &amp; JavaScript thuần, hỗ trợ Dark Mode và phím tắt <code>Ctrl+K</code>.</p>
             <div class="spec-chips">
-                <span>PBKDF2 100k</span>
-                <span>Firewall theo VM</span>
-                <span>Snapshot</span>
-                <span>AuditLog 100%</span>
+                <span>ASP.NET 4.8.1</span>
+                <span>C# CodeFile</span>
+                <span>Dark Mode</span>
+                <span>Responsive</span>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ===== BẢNG GIÁ LẤY TRỰC TIẾP TỪ CSDL ===== -->
-<section id="bang-gia">
+<!-- ===== 5. BẢNG GIÁ LẤY TRỰC TIẾP TỪ SQL SERVER ===== -->
+<section id="bang-gia" class="vc-section vc-reveal">
     <div class="section-head">
         <h2>Bảng giá minh bạch cho mọi quy mô dự án</h2>
         <p>Dữ liệu gói dịch vụ lấy trực tiếp từ SQL Server. Hỗ trợ giảm giá kỳ hạn 3/6/12 tháng, mã khuyến mãi và hoàn tiền phần chưa dùng.</p>
@@ -207,51 +276,123 @@
         Chưa có gói nào trong nhóm này.</p>
 </section>
 
-<!-- ===== 4 TRỤ CỘT KỸ THUẬT ===== -->
-<section class="features">
-    <div class="feature">
-        <span class="ico" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        </span>
-        <h3>An toàn từ gốc</h3>
-        <p>Mật khẩu băm PBKDF2-SHA256 100.000 vòng, 100% truy vấn tham số hóa chống SQL Injection, phân quyền server-side và nhật ký kiểm toán.</p>
+<!-- ===== 6. BẢO MẬT (2 THẺ PHONG CÁCH VISIONCLEANSE) ===== -->
+<section class="vc-section vc-reveal" id="security">
+    <div class="vc-split-head">
+        <div>
+            <span class="vc-kicker">Bảo mật</span>
+            <h2>An toàn &amp; Toàn vẹn dữ liệu</h2>
+        </div>
+        <p>Thiết kế với nguyên tắc bảo mật ngay từ lõi: không nối chuỗi SQL, phân quyền phía server và giao dịch ví có khóa chống bấm đúp.</p>
     </div>
-    <div class="feature">
-        <span class="ico" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-        </span>
-        <h3>Ví sinh viên nguyên tử</h3>
-        <p>Nạp ví, áp mã giảm giá, gia hạn và hoàn tiền theo kỳ trong một SQL Transaction nguyên tử — chống bấm đúp với khóa Idempotency.</p>
-    </div>
-    <div class="feature">
-        <span class="ico" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
-        </span>
-        <h3>Docker GPU &amp; Ứng dụng 1 chạm</h3>
-        <p>Khởi chạy nhanh PyTorch, TensorFlow, JupyterLab, Ollama, WordPress, n8n kèm tường lửa theo máy và ảnh chụp Snapshot.</p>
-    </div>
-    <div class="feature">
-        <span class="ico" aria-hidden="true">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </span>
-        <h3>Giám sát &amp; Quản trị rõ ràng</h3>
-        <p>Admin theo dõi doanh thu ròng, tải CPU/RAM/SSD/GPU từng Node, xuất CSV chuẩn UTF-8; kỹ thuật viên xử lý ticket ngay trên hệ thống.</p>
+
+    <div class="vc-sec-box">
+        <div class="vc-sec-card">
+            <span class="vc-sec-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <h3>Chống SQL Injection &amp; XSS</h3>
+            <p>100% truy vấn qua <code>DataAccess</code> dùng <code>SqlParameter</code>. Mã hóa <code>HtmlEncode</code> cho mọi dữ liệu người dùng nhập và chống CSV Injection khi xuất báo cáo.</p>
+        </div>
+        <div class="vc-sec-card">
+            <span class="vc-sec-ico" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <h3>Xác thực PBKDF2 &amp; Phân quyền RBAC</h3>
+            <p>Mật khẩu băm PBKDF2-SHA256 100.000 vòng + salt ngẫu nhiên, khóa tài khoản 15 phút sau 5 lần sai. Kiểm tra vai trò <code>Admin/Tech/Customer</code> ở server trên từng trang.</p>
+        </div>
     </div>
 </section>
 
-<!-- ===== CTA BANNER ===== -->
-<section class="cta-banner">
-    <h2>Sẵn sàng triển khai đồ án của bạn?</h2>
-    <p>Đăng nhập ngay bằng tài khoản demo có sẵn 500.000 đ trong ví hoặc so sánh cấu hình để chọn máy phù hợp nhất.</p>
-    <div class="cta-actions">
-        <a class="btn-white" href="/Account/Login.aspx">Đăng nhập trải nghiệm ngay</a>
-        <a class="btn-outline-light" href="/Compare.aspx">So sánh chi tiết các gói</a>
+<!-- ===== 7. CTA CUỐI TRANG ===== -->
+<section class="vc-cta vc-reveal">
+    <span class="vc-kicker">Bắt đầu ngay</span>
+    <h2>Triển khai nhanh hơn. Quản lý gọn hơn.</h2>
+    <p class="muted" style="max-width:560px;margin:8px auto 0">Đăng nhập bằng tài khoản demo có sẵn 500.000 đ trong ví để trải nghiệm đầy đủ thuê VPS, Docker GPU, tường lửa và hoàn tiền tự động.</p>
+    <div class="vc-cta-btns">
+        <a class="btn" href="/Account/Register.aspx" style="padding:12px 30px">Tạo tài khoản miễn phí</a>
+        <a class="btn ghost" href="/Account/Login.aspx" style="padding:12px 30px">Đăng nhập ngay</a>
     </div>
 </section>
 
 <script>
 (function () {
-    // 1. Lọc bảng giá theo danh mục
+    // 1. Cycling icon badge in Hero Title
+    var badge = document.getElementById('vcHeroBadge');
+    var iconPaths = [
+        '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>',
+        '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+        '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>'
+    ];
+    if (badge && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var idx = 0;
+        setInterval(function () {
+            idx = (idx + 1) % iconPaths.length;
+            badge.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + iconPaths[idx] + '</svg>';
+        }, 2000);
+    }
+
+    // 2. Pill-Tab Workflow switcher
+    var wfData = {
+        provision: {
+            heading: 'Kiểm tra tài nguyên Node thật trước khi cấp',
+            sub: 'Không bao giờ cấp quá tải CPU, RAM, SSD hoặc GPU.',
+            body: 'Mỗi lệnh thuê VPS hoặc Docker GPU theo giờ đều khóa bản ghi gói, ví, node và mã giảm giá trong một SQL Transaction duy nhất để chống race condition khi nhiều người thuê đồng thời.',
+            bullets: [
+                'Áp mã giảm giá SINHVIEN20 & GPU10 hợp lệ',
+                'Hỗ trợ Docker GPU theo giờ (1–72 giờ)',
+                'Kho ứng dụng 1 chạm: PyTorch, JupyterLab, Ollama'
+            ],
+            title: 'Cấp phát VPS & GPU',
+            desc: 'Tự động chọn node đủ tài nguyên, xuất hóa đơn điện tử và cập nhật trạng thái ngay trên Máy của tôi.',
+            icon: '<rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>'
+        },
+        monitor: {
+            heading: 'Giám sát Node & Tường lửa theo từng máy ảo',
+            sub: 'Cảnh báo tự động khi tải tài nguyên chạm ngưỡng 85%.',
+            body: 'Quản trị viên theo dõi tải CPU/RAM/SSD/GPU theo thời gian thực trên Monitoring. Khách hàng quản lý quy tắc tường lửa IPv4/CIDR, cảnh báo mở cổng 22/3389 ra 0.0.0.0/0 và ảnh chụp Snapshot.',
+            bullets: [
+                'Trang Status công khai hiển thị mức dùng từng cụm Node',
+                'Tối đa 50 quy tắc Firewall & 10 Snapshot mỗi máy',
+                'Ghi nhận AuditLog kèm địa chỉ IP cho mọi thao tác'
+            ],
+            title: 'Giám sát & Firewall',
+            desc: 'Phát hiện sớm node quá tải, máy tạm ngưng hoặc sắp hết hạn trong vòng 7 ngày.',
+            icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'
+        },
+        billing: {
+            heading: 'Giao dịch nguyên tử & Hoàn tiền theo từng kỳ',
+            sub: 'Bấm đúp hay F5 gửi lại không bao giờ trừ tiền hai lần.',
+            body: 'Biểu mẫu thuê, nạp ví, gia hạn và Docker GPU sử dụng token IdempotencyKey lưu unique theo người dùng. Khi hủy máy, hệ thống hoàn tiền theo từng kỳ hóa đơn và trả tài nguyên về node.',
+            bullets: [
+                'Khóa IdempotencyKey chống trừ/cộng tiền trùng lặp',
+                'Gia hạn sớm thất bại không làm tạm dừng máy còn hạn',
+                'Xuất báo cáo CSV cá nhân & quản trị chuẩn UTF-8 BOM'
+            ],
+            title: 'Ví nguyên tử & Hoàn tiền',
+            desc: 'Mọi biến động ví được ghi vào Transactions và đối soát minh bạch với hóa đơn.',
+            icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>'
+        }
+    };
+    var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>';
+    document.querySelectorAll('.vc-pill-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('.vc-pill-tab').forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            var d = wfData[tab.getAttribute('data-wf')];
+            if (!d) return;
+            document.getElementById('wfHeading').textContent = d.heading;
+            document.getElementById('wfSub').textContent = d.sub;
+            document.getElementById('wfBody').textContent = d.body;
+            document.getElementById('wfBullets').innerHTML = d.bullets.map(function (b) { return '<li>' + checkSvg + b + '</li>'; }).join('');
+            document.getElementById('wfPreviewTitle').textContent = d.title;
+            document.getElementById('wfPreviewDesc').textContent = d.desc;
+            document.getElementById('wfIcon').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' + d.icon + '</svg>';
+        });
+    });
+
+    // 3. Lọc bảng giá theo danh mục
     var tabs = document.querySelectorAll('.tab[data-filter]');
     var cards = document.querySelectorAll('#planGrid .plan-card');
     var empty = document.getElementById('planEmpty');
@@ -269,7 +410,7 @@
         });
     });
 
-    // 2. Interactive Hero Console Switcher
+    // 4. Interactive Hero Console Switcher
     var presets = {
         gpu: {
             lines: [
@@ -277,7 +418,7 @@
                 '<span class="t-ok">✓</span> Khớp tài nguyên Node <b>HN-GPU-01</b> (1x NVIDIA T4 16GB VRAM)',
                 '<span class="t-ok">✓</span> Khấu trừ ví sinh viên &amp; sinh khóa Idempotency thành công',
                 '<span class="t-ok">✓</span> Sẵn sàng kết nối: <span class="t-cmd">ssh student@10.24.0.18</span> · JupyterLab :8888',
-                '<span class="t-warn">⚡</span> Trạng thái: <b>RUNNING</b> · Firewall + Snapshot tự động đã bật'
+                '<span class="t-warn">⚡</span> Trạng thái: <b>RUNNING</b> · Firewall + Snapshot đã bật'
             ],
             m1: ['12.4 / 16 GB', 77], m2: ['4 vCPU · 38%', 38], m3: ['4.2 ms · HN', 18]
         },
@@ -320,7 +461,7 @@
         });
     });
 
-    // 3. Interactive Cost Estimator (Bento Lead Tile)
+    // 5. Interactive Cost Estimator
     var selPlan = document.getElementById('estPlan');
     var selTerm = document.getElementById('estTerm');
     var couponBtns = document.querySelectorAll('.coupon-pill');
@@ -336,7 +477,6 @@
         var tParts = selTerm.value.split('|');
         var mult = parseInt(tParts[0], 10);
         var termDisc = parseInt(tParts[1], 10);
-
         var raw, label;
         if (unit === 'hour') {
             var hours = mult * 10;

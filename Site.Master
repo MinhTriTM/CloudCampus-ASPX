@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=5-ultra" rel="stylesheet" />
+    <link href="~/Content/site.css?v=6-vc" rel="stylesheet" />
     <script>
     // Áp chế độ Sáng/Tối tức thì trước khi trình duyệt vẽ để chống nhấp nháy FOUC
     (function () {
@@ -22,6 +22,8 @@
     </script>
 </head>
 <body>
+<canvas id="ccNetCanvas" class="vc-net-canvas" aria-hidden="true"></canvas>
+<div id="ccCursorSpot" class="vc-cursor-spot" aria-hidden="true"></div>
 <form id="form1" runat="server">
     <header class="top">
         <div class="top-left">
@@ -36,7 +38,7 @@
                         <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
                     </svg>
                 </span>
-                <span>CloudCampus</span>
+                <span>Cloud<span class="logo-accent">Campus</span></span>
                 <span class="logo-badge">EDU</span>
             </a>
         </div>
@@ -224,16 +226,16 @@
         </main>
     </div>
 
-    <footer class="site-footer">
+    <footer class="site-footer vc-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--on-surface)">
+                <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:#F8FAFC">
                     <span class="logo-mark" style="width:30px;height:30px;border-radius:9px">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
                         </svg>
                     </span>
-                    CloudCampus
+                    Cloud<span class="logo-accent">Campus</span>
                 </a>
                 <p>Nền tảng hạ tầng Cloud GPU &amp; VPS tối ưu cho sinh viên nghiên cứu AI, đồ án tốt nghiệp và thực hành quản trị hệ thống.</p>
                 <span class="status-pill"><span class="status-dot"></span>Tất cả cụm Node hoạt động ổn định</span>
@@ -262,6 +264,7 @@
             <span>© 2026 CloudCampus — ASP.NET Web Forms (.NET Framework 4.8.1 + SQL Server)</span>
             <span class="mono">PBKDF2-SHA256 · Parameterized SQL · Atomic Billing</span>
         </div>
+        <div class="vc-watermark" aria-hidden="true">CLOUDCAMPUS</div>
     </footer>
 
     <!-- Command Palette (Ctrl+K) -->
@@ -280,6 +283,6 @@
         </div>
     </div>
 </form>
-<script src="/Scripts/cloudcampus-ui.js?v=5-ultra" defer="defer"></script>
+<script src="/Scripts/cloudcampus-ui.js?v=6-vc" defer="defer"></script>
 </body>
 </html>
