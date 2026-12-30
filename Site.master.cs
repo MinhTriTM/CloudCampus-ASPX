@@ -11,11 +11,23 @@ namespace CloudCampus
             var loggedIn = AuthHelper.IsLoggedIn;
             lnkLogin.Visible = !loggedIn;
             lnkRegister.Visible = !loggedIn;
-            // HtmlEncode chống XSS khi hiển thị tên người dùng.
-            lblUser.Text = loggedIn
-                ? HttpUtility.HtmlEncode(AuthHelper.CurrentUserName) + " (" +
-                  HttpUtility.HtmlEncode(AuthHelper.CurrentRole) + ") · "
-                : "";
+            lnkUserChip.Visible = loggedIn;
+            if (loggedIn)
+            {
+                // HtmlEncode chống XSS khi hiển thị tên người dùng.
+                lblUser.Text = HttpUtility.HtmlEncode(AuthHelper.CurrentUserName) + " (" +
+                    HttpUtility.HtmlEncode(AuthHelper.CurrentRole) + ")";
+                if (AuthHelper.CurrentRole == Roles.Admin)
+                    lnkUserChip.NavigateUrl = "~/Admin/SystemSettings.aspx";
+                else if (AuthHelper.CurrentRole == Roles.Technician)
+                    lnkUserChip.NavigateUrl = "~/Account/ChangePassword.aspx";
+                else
+                    lnkUserChip.NavigateUrl = "~/Customer/Profile.aspx";
+            }
+            else
+            {
+                lblUser.Text = "";
+            }
             phCustomer.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Customer;
             phAdmin.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             phTech.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Technician;

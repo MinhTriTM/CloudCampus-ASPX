@@ -58,10 +58,10 @@
                 <span class="cmd-kbd">Ctrl K</span>
             </button>
             <a id="btnConsoleJump" class="btn btn-sm console-jump" href="/Customer/MyMachines.aspx">Vào Console</a>
-            <span id="userChip" class="user-chip">
+            <asp:HyperLink ID="lnkUserChip" runat="server" Visible="false" CssClass="user-chip" ToolTip="Mở hồ sơ &amp; cài đặt tài khoản">
                 <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>
                 <span class="user-chip-text"><asp:Label ID="lblUser" runat="server" /></span>
-            </span>
+            </asp:HyperLink>
             <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Account/Login.aspx"
                 CssClass="btn-login">Đăng nhập</asp:HyperLink>
             <asp:HyperLink ID="lnkRegister" runat="server" NavigateUrl="~/Account/Register.aspx"
@@ -190,6 +190,10 @@
                 <a href="/Tech/Tickets.aspx" data-role-link="1" data-group="Kỹ thuật">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     Ticket sự cố
+                </a>
+                <a href="/Account/ChangePassword.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Hồ sơ &amp; Mật khẩu
                 </a>
             </asp:PlaceHolder>
 
