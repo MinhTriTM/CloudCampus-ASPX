@@ -5,5 +5,6 @@ obj/
 Uploads/*
 !Uploads/.gitkeep
 packages/
+.env
 
 ezy/

@@ -14,7 +14,15 @@ namespace CloudCampus
     {
         private static string ConnectionString
         {
-            get { return ConfigurationManager.ConnectionStrings["CloudCampusDb"].ConnectionString; }
+            get
+            {
+                // Docker/production: biến môi trường ghi đè Web.config.
+                // Dev/IIS Express không đặt biến này thì dùng Web.config như cũ.
+                var fromEnvironment = Environment.GetEnvironmentVariable("CLOUDCAMPUS_DB_CONNECTION");
+                if (!string.IsNullOrWhiteSpace(fromEnvironment))
+                    return fromEnvironment.Trim();
+                return ConfigurationManager.ConnectionStrings["CloudCampusDb"].ConnectionString;
+            }
         }
 
         public static SqlConnection CreateConnection()

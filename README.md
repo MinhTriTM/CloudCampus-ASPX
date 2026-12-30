@@ -35,9 +35,12 @@ CloudCampus/
 │               công khai (uptime mô phỏng), Compare, Help, Error
 ├── Tech/       Nodes, Tickets
 ├── Database/   CloudCampus.sql (1 script idempotent: tạo DB/bảng/cột/seed còn thiếu, chạy lại không xóa dữ liệu)
-├── Scripts/    TaoHashMatKhau.ps1
+├── Scripts/    TaoHashMatKhau.ps1, cloudcampus-ui.js (UI dùng chung),
+│               deploy-iis.ps1 (deploy IIS một chạm)
+├── docs/       deploy-guide.md (Docker/CI/IIS), báo cáo, slide, ảnh Stitch
+├── Dockerfile + docker-compose.yml + .env.example (Windows container, xem docs/deploy-guide.md)
 ├── Site.Master + Content/site.css
-└── Web.config  Chuỗi kết nối CloudCampusDb
+└── Web.config  Chuỗi kết nối CloudCampusDb (env CLOUDCAMPUS_DB_CONNECTION ghi đè khi Docker/production)
 ```
 
 Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
@@ -83,6 +86,28 @@ kèm IIS Express) và SQL Server Express hoặc LocalDB + SSMS.
 > Đã biên dịch và chạy kiểm chứng thực tế trên Windows 11 + .NET Framework 4.8.1
 > (`aspnet_compiler.exe` Exit code 0) + SQL Server Express (`CloudCampus.sql`
 > chạy 2 lần idempotent, 16/16 bảng `OK`) + IIS Express (HTTP 200).
+
+## Triển khai (Docker / IIS / CI)
+
+Chi tiết ở `docs/deploy-guide.md`. Tóm tắt:
+
+- **Docker (Windows container)**: `Copy-Item .env.example .env`, sửa
+  `CLOUDCAMPUS_DB_CONNECTION` trong `.env` trỏ `host.docker.internal` bằng
+  SQL login riêng (không dùng `.\SQLEXPRESS`/Integrated Security trong
+  container, không commit `.env`), rồi `docker compose up -d --build`.
+  `App_Code/DataAccess.cs` ưu tiên biến môi trường này trước `Web.config`.
+- **IIS một chạm**: `Scripts/deploy-iis.ps1 -SqlServer ".\SQLEXPRESS"`
+  cập nhật `Web.config` tại thư mục đích theo `-SqlServer`, đặt
+  `debug=false`/`customErrors On`, cấp quyền SQL tối thiểu cho AppPool
+  identity và kiểm tra `Status.aspx` HTTP 200.
+- **CI** (`.github/workflows/ci-cd.yml`): biên dịch ASP.NET, chạy
+  `Database/CloudCampus.sql` hai lần và assert đủ 16 dòng `OK` sau mỗi
+  lần, đóng gói `CloudCampus-release.zip` (deploy trực tiếp, không kèm
+  Database/Docker/README/.env.example) và `CloudCampus-submission.zip`
+  (nộp bài riêng, gồm SQL + báo cáo/slide).
+- `Web.config` trong repo mặc định `compilation debug="false"` cho
+  production. Debug local có thể tạm đặt `debug="true"` và
+  `customErrors mode="Off"` trên máy mình, không commit bản đó.
 
 ## Tài khoản mẫu (chỉ dùng local/demo)
 
