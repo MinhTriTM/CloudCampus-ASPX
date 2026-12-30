@@ -28,11 +28,36 @@ namespace CloudCampus
                 return;
             }
             var row = table.Rows[0];
-            txtFullName.Text = Convert.ToString(row["FullName"]);
-            txtPhone.Text = row["Phone"] == DBNull.Value ? "" : Convert.ToString(row["Phone"]);
+            string fullName = Convert.ToString(row["FullName"]);
+            string phone = row["Phone"] == DBNull.Value ? "" : Convert.ToString(row["Phone"]);
+            int uid = AuthHelper.CurrentUserId.Value;
+
+            txtFullName.Text = fullName;
+            txtPhone.Text = phone;
+            lblDisplayName.Text = HttpUtility.HtmlEncode(fullName);
+            lblPhoneView.Text = string.IsNullOrWhiteSpace(phone) ? "Chưa cập nhật" : HttpUtility.HtmlEncode(phone);
             lblEmail.Text = HttpUtility.HtmlEncode(Convert.ToString(row["Email"]));
             lblRole.Text = HttpUtility.HtmlEncode(Convert.ToString(row["RoleName"]));
             lblCreatedAt.Text = Convert.ToDateTime(row["CreatedAt"]).ToString("dd/MM/yyyy");
+            lblInitials.Text = HttpUtility.HtmlEncode(GetInitials(fullName));
+
+            // Thống kê nhanh của khách hàng
+            var vmObj = DataAccess.Scalar("SELECT COUNT(*) FROM VirtualMachines WHERE UserId=@uid AND Status<>'Cancelled'", DataAccess.Param("@uid", uid));
+            var invObj = DataAccess.Scalar("SELECT COUNT(*) FROM Invoices WHERE UserId=@uid", DataAccess.Param("@uid", uid));
+            var balObj = DataAccess.Scalar("SELECT Balance FROM Wallets WHERE UserId=@uid", DataAccess.Param("@uid", uid));
+            decimal bal = balObj == null || balObj == DBNull.Value ? 0m : Convert.ToDecimal(balObj);
+
+            lblVmCount.Text = vmObj == null || vmObj == DBNull.Value ? "0" : Convert.ToString(vmObj);
+            lblInvoiceCount.Text = invObj == null || invObj == DBNull.Value ? "0" : Convert.ToString(invObj);
+            lblBalance.Text = string.Format("{0:N0} đ", bal);
+        }
+
+        private static string GetInitials(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return "CC";
+            var parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpperInvariant();
+            return (parts[parts.Length - 2].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpperInvariant();
         }
 
         protected void btnSave_Click(object sender, EventArgs e)
