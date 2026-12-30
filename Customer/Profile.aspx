@@ -67,14 +67,20 @@
             </div>
         </div>
 
-        <!-- 1. Chi tiêu theo tháng (6 tháng) -->
+        <!-- 1. Chi tiêu theo tháng / theo năm -->
         <div class="card pf-chart-card">
             <div class="pf-chart-head">
-                <h3>Chi tiêu theo tháng (6 tháng gần nhất)</h3>
-                <div class="pf-legend">
-                    <span><i class="lg-dep"></i>Nạp ví</span>
-                    <span><i class="lg-spend"></i>Chi thuê &amp; gia hạn</span>
-                    <span><i class="lg-ref"></i>Hoàn tiền</span>
+                <h3><asp:Label ID="lblSpendChartTitle" runat="server" Text="Chi tiêu theo tháng (6 tháng gần nhất)" /></h3>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <div class="pf-legend">
+                        <span><i class="lg-dep"></i>Nạp ví</span>
+                        <span><i class="lg-spend"></i>Chi thuê &amp; gia hạn</span>
+                        <span><i class="lg-ref"></i>Hoàn tiền</span>
+                    </div>
+                    <asp:DropDownList ID="ddlSpendRange" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlSpendRange_SelectedIndexChanged" CssClass="pf-range-select">
+                        <asp:ListItem Value="month" Selected="True">Theo tháng</asp:ListItem>
+                        <asp:ListItem Value="year">Theo năm</asp:ListItem>
+                    </asp:DropDownList>
                 </div>
             </div>
             <asp:Literal ID="litMonthlyChart" runat="server" />

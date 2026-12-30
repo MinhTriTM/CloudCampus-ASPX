@@ -58,29 +58,62 @@ namespace CloudCampus
             BindHeatmap(uid);
         }
 
+        protected void ddlSpendRange_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            BindMonthlyChart(AuthHelper.CurrentUserId.Value);
+        }
+
         private void BindMonthlyChart(int uid)
         {
-            var start = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-5);
+            bool byYear = ddlSpendRange.SelectedValue == "year";
+            lblSpendChartTitle.Text = byYear
+                ? "Chi tiêu theo năm (5 năm gần nhất)"
+                : "Chi tiêu theo tháng (6 tháng gần nhất)";
+
             var map = new Dictionary<string, decimal[]>();
             var order = new List<DateTime>();
-            for (int i = 0; i < 6; i++)
+            DateTime start;
+
+            if (byYear)
             {
-                var m = start.AddMonths(i);
-                order.Add(m);
-                map[m.ToString("yyyy-MM")] = new decimal[3]; // 0: Deposit, 1: Spend, 2: Refund
+                int curYear = DateTime.Today.Year;
+                start = new DateTime(curYear - 4, 1, 1);
+                for (int i = 0; i < 5; i++)
+                {
+                    var y = new DateTime(curYear - 4 + i, 1, 1);
+                    order.Add(y);
+                    map[y.Year.ToString(CultureInfo.InvariantCulture)] = new decimal[3];
+                }
+            }
+            else
+            {
+                start = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-5);
+                for (int i = 0; i < 6; i++)
+                {
+                    var m = start.AddMonths(i);
+                    order.Add(m);
+                    map[m.ToString("yyyy-MM")] = new decimal[3]; // 0: Deposit, 1: Spend, 2: Refund
+                }
             }
 
-            var dt = DataAccess.Query(
-                "SELECT YEAR(CreatedAt) AS Y, MONTH(CreatedAt) AS M, Type, SUM(ABS(Amount)) AS Total " +
-                "FROM Transactions WHERE UserId=@uid AND CreatedAt>=@start " +
-                "GROUP BY YEAR(CreatedAt), MONTH(CreatedAt), Type",
+            string sql = byYear
+                ? "SELECT YEAR(CreatedAt) AS Y, 1 AS M, Type, SUM(ABS(Amount)) AS Total " +
+                  "FROM Transactions WHERE UserId=@uid AND CreatedAt>=@start " +
+                  "GROUP BY YEAR(CreatedAt), Type"
+                : "SELECT YEAR(CreatedAt) AS Y, MONTH(CreatedAt) AS M, Type, SUM(ABS(Amount)) AS Total " +
+                  "FROM Transactions WHERE UserId=@uid AND CreatedAt>=@start " +
+                  "GROUP BY YEAR(CreatedAt), MONTH(CreatedAt), Type";
+
+            var dt = DataAccess.Query(sql,
                 DataAccess.Param("@uid", uid),
                 DataAccess.Param("@start", start));
 
             decimal maxVal = 1m;
             foreach (DataRow r in dt.Rows)
             {
-                string key = string.Format("{0:D4}-{1:D2}", Convert.ToInt32(r["Y"]), Convert.ToInt32(r["M"]));
+                string key = byYear
+                    ? Convert.ToInt32(r["Y"]).ToString(CultureInfo.InvariantCulture)
+                    : string.Format("{0:D4}-{1:D2}", Convert.ToInt32(r["Y"]), Convert.ToInt32(r["M"]));
                 if (!map.ContainsKey(key)) continue;
                 string type = Convert.ToString(r["Type"]);
                 decimal total = r["Total"] == DBNull.Value ? 0m : Convert.ToDecimal(r["Total"]);
@@ -96,14 +129,15 @@ namespace CloudCampus
             }
 
             var sb = new StringBuilder();
-            sb.Append("<div class='pf-bar-chart'>");
-            foreach (var m in order)
+            sb.AppendFormat("<div class='pf-bar-chart' style='grid-template-columns:repeat({0},minmax(0,1fr))'>", order.Count);
+            foreach (var item in order)
             {
-                var arr = map[m.ToString("yyyy-MM")];
+                string key = byYear ? item.Year.ToString(CultureInfo.InvariantCulture) : item.ToString("yyyy-MM");
+                var arr = map[key];
                 int h0 = arr[0] > 0 ? Math.Max(6, (int)Math.Round(arr[0] / maxVal * 100)) : 2;
                 int h1 = arr[1] > 0 ? Math.Max(6, (int)Math.Round(arr[1] / maxVal * 100)) : 2;
                 int h2 = arr[2] > 0 ? Math.Max(6, (int)Math.Round(arr[2] / maxVal * 100)) : 2;
-                string label = "T" + m.Month + "/" + (m.Year % 100);
+                string label = byYear ? item.Year.ToString(CultureInfo.InvariantCulture) : ("T" + item.Month + "/" + (item.Year % 100));
                 sb.Append("<div class='pf-bar-group'>");
                 sb.Append("<div class='pf-bars'>");
                 sb.AppendFormat("<i class='b-dep' style='height:{0}%' title='Nạp ví {1}: {2:N0} đ'></i>", h0, label, arr[0]);
