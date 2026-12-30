@@ -17,6 +17,24 @@
 <div class="kpi kpi-indigo"><p class="kpi-label">Cảnh báo</p><p class="kpi-value"><asp:Label ID="lblAlerts" runat="server" /></p></div>
 </div>
 
+<!-- 4 vòng đo tổng công suất toàn cụm (CPU / RAM / SSD / GPU) -->
+<div class="card mon-gauges-card">
+    <h3 class="mon-sec-title">Tổng công suất cụm Node đang hoạt động</h3>
+    <asp:Literal ID="litClusterGauges" runat="server" />
+</div>
+
+<!-- 2 biểu đồ cạnh nhau: Donut trạng thái VM + Tải từng Node -->
+<div class="mon-charts-grid">
+    <div class="card mon-chart-card">
+        <h3 class="mon-sec-title">Phân bổ trạng thái máy ảo</h3>
+        <asp:Literal ID="litVmDonut" runat="server" />
+    </div>
+    <div class="card mon-chart-card">
+        <h3 class="mon-sec-title">Mức tải theo từng Node</h3>
+        <asp:Literal ID="litNodeBars" runat="server" />
+    </div>
+</div>
+
 <h3>Cảnh báo cần xử lý</h3>
 <asp:Label ID="lblNoAlert" runat="server" Visible="false" CssClass="msg-ok"
  Text="Không có cảnh báo: mọi node dưới ngưỡng tài nguyên và không có máy sắp hết hạn." />
