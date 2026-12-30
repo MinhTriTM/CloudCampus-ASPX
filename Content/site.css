@@ -228,6 +228,7 @@ body.is-console header.top {
   transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 .mobile-menu-btn:hover { background: var(--surface-container); border-color: var(--primary-border); }
+body.is-console .mobile-menu-btn { display: inline-flex; }
 
 header.top .logo {
   display: inline-flex;
@@ -509,6 +510,43 @@ aside.workspace-sidebar a.nav-active svg { opacity: 1; color: var(--primary); }
   color: var(--on-surface-variant);
 }
 .sb-footer-card strong { display: block; color: var(--on-surface); margin-bottom: 4px; font-size: 13px; }
+
+/* Desktop: nút thu gọn / mở rộng thanh bên (kiểu VisionCleanse) */
+@media (min-width: 961px) {
+  body.is-console .app-shell {
+    transition: grid-template-columns 200ms var(--ease-out);
+  }
+  body.is-console aside.workspace-sidebar {
+    transition: padding 200ms var(--ease-out);
+  }
+  html[data-sidebar="collapsed"] body.is-console .app-shell {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  html[data-sidebar="collapsed"] body.is-console aside.workspace-sidebar {
+    padding: 14px 10px 24px;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  html[data-sidebar="collapsed"] body.is-console .sb-group-title,
+  html[data-sidebar="collapsed"] body.is-console .sb-footer-card {
+    display: none;
+  }
+  html[data-sidebar="collapsed"] body.is-console aside.workspace-sidebar a {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    line-height: 0;
+    overflow: hidden;
+  }
+  html[data-sidebar="collapsed"] body.is-console aside.workspace-sidebar a svg {
+    width: 20px;
+    height: 20px;
+    opacity: 0.88;
+  }
+}
 
 main.app-main {
   max-width: 1320px;

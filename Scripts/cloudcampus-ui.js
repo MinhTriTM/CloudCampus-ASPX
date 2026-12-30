@@ -185,17 +185,64 @@
     var backdrop = document.getElementById("drawerBackdrop");
     if (!btn || !sidebar || !backdrop) return;
 
-    function toggle(open) {
+    // Gắn tooltip tên mục cho icon khi thanh bên thu gọn (kiểu VisionCleanse)
+    sidebar.querySelectorAll("a").forEach(function (a) {
+      if (!a.getAttribute("title")) {
+        var label = (a.textContent || "").trim();
+        if (label) a.setAttribute("title", label);
+      }
+    });
+
+    function isDesktop() {
+      return window.innerWidth > 960;
+    }
+
+    function syncButtonState() {
+      if (isDesktop()) {
+        var collapsed = document.documentElement.getAttribute("data-sidebar") === "collapsed";
+        var msg = collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên";
+        btn.setAttribute("title", msg);
+        btn.setAttribute("aria-label", msg);
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      } else {
+        var open = sidebar.classList.contains("drawer-open");
+        var msgM = open ? "Đóng menu điều hướng" : "Mở menu điều hướng";
+        btn.setAttribute("title", msgM);
+        btn.setAttribute("aria-label", msgM);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    }
+
+    function toggleDrawer(open) {
       sidebar.classList.toggle("drawer-open", open);
       backdrop.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      syncButtonState();
     }
+
+    function toggleCollapse() {
+      var collapsed = document.documentElement.getAttribute("data-sidebar") === "collapsed";
+      if (collapsed) {
+        document.documentElement.removeAttribute("data-sidebar");
+        try { localStorage.setItem("cloudcampus-sidebar-collapsed", "0"); } catch (e) { }
+      } else {
+        document.documentElement.setAttribute("data-sidebar", "collapsed");
+        try { localStorage.setItem("cloudcampus-sidebar-collapsed", "1"); } catch (e) { }
+      }
+      syncButtonState();
+    }
+
+    syncButtonState();
     btn.addEventListener("click", function () {
-      toggle(!sidebar.classList.contains("drawer-open"));
+      if (isDesktop()) {
+        toggleCollapse();
+      } else {
+        toggleDrawer(!sidebar.classList.contains("drawer-open"));
+      }
     });
-    backdrop.addEventListener("click", function () { toggle(false); });
+    backdrop.addEventListener("click", function () { toggleDrawer(false); });
+    window.addEventListener("resize", syncButtonState);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") toggle(false);
+      if (e.key === "Escape") toggleDrawer(false);
     });
   }
 
