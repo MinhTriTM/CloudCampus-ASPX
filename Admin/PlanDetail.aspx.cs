@@ -59,10 +59,8 @@ namespace CloudCampus
             txtPricePerMonth.Text = price.ToString("0");
             txtSalePercent.Text = sale.ToString();
             txtDescription.Text = r["Description"] == DBNull.Value ? "" : Convert.ToString(r["Description"]);
-            bool isActive = Convert.ToBoolean(r["IsActive"]);
-            chkIsActive.Checked = isActive;
-            btnDelete.Text = isActive ? "Ngừng bán gói" : "Mở bán lại";
-            btnDelete.CssClass = isActive ? "btn ghost" : "btn secondary";
+            string planStatus = PlanPricing.NormalizePlanStatus(r["PlanStatus"], r["IsActive"]);
+            ddlPlanStatus.SelectedValue = planStatus;
             UpdatePreview(price, sale, cycle);
         }
 
@@ -118,10 +116,13 @@ namespace CloudCampus
                 return;
             }
 
+            string planStatus = PlanPricing.NormalizePlanStatus(ddlPlanStatus.SelectedValue, true);
+            bool isActive = planStatus == "Active";
+
             DataAccess.Execute(
                 "UPDATE Plans SET Name=@Name, Category=@Category, BillingCycle=@Cycle, CpuCores=@CpuCores, RamGb=@RamGb, " +
                 "SsdGb=@SsdGb, GpuCount=@GpuCount, PricePerHour=@PricePerHour, PricePerMonth=@PricePerMonth, " +
-                "SalePercent=@SalePercent, Description=@Description, IsActive=@IsActive WHERE PlanId=@id",
+                "SalePercent=@SalePercent, Description=@Description, PlanStatus=@Status, IsActive=@IsActive WHERE PlanId=@id",
                 DataAccess.Param("@Name", name), DataAccess.Param("@Category", category),
                 DataAccess.Param("@Cycle", cycle),
                 DataAccess.Param("@CpuCores", cpu), DataAccess.Param("@RamGb", ram),
@@ -129,23 +130,13 @@ namespace CloudCampus
                 DataAccess.Param("@PricePerHour", priceHour), DataAccess.Param("@PricePerMonth", priceMonth),
                 DataAccess.Param("@SalePercent", salePct),
                 DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc),
-                DataAccess.Param("@IsActive", chkIsActive.Checked),
+                DataAccess.Param("@Status", planStatus),
+                DataAccess.Param("@IsActive", isActive),
                 DataAccess.Param("@id", PlanId));
 
-            AuditLog.Write("AdminUpdate", "Plans " + PlanId + " (sale " + salePct + "%)");
+            AuditLog.Write("AdminUpdate", "Plans " + EntityCode.PlanCode(PlanId) + " status=" + planStatus + " sale=" + salePct + "%");
             UpdatePreview(priceMonth, salePct, cycle);
-            ShowMsg("Đã lưu thay đổi gói #" + PlanId + ".", true);
-        }
-
-        protected void btnDelete_Click(object sender, EventArgs e)
-        {
-            // Chính sách không xóa cứng: chỉ chuyển trạng thái IsActive.
-            DataAccess.Execute("UPDATE Plans SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE PlanId=@id",
-                DataAccess.Param("@id", PlanId));
-            string code = EntityCode.PlanCode(PlanId);
-            AuditLog.Write("TogglePlanStatus", code);
-            ShowMsg("Đã cập nhật trạng thái gói " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
-            Bind();
+            ShowMsg("Đã lưu thay đổi gói " + EntityCode.PlanCode(PlanId) + " (" + PlanPricing.PlanStatusLabel(planStatus) + ").", true);
         }
     }
 }

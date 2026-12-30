@@ -18,7 +18,7 @@
 </div>
 
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
- DataKeyNames="PlanId" OnRowDeleting="gv_RowDeleting"><Columns>
+ DataKeyNames="PlanId"><Columns>
 <asp:TemplateField HeaderText="Mã gói">
     <ItemTemplate>
         <code class="mono"><%# CloudCampus.EntityCode.PlanCode(Eval("PlanId")) %></code>
@@ -35,7 +35,7 @@
 <asp:TemplateField HeaderText="Chu kỳ">
     <ItemTemplate>
         <asp:DropDownList ID="ddlCycle" runat="server" SelectedValue='<%# CloudCampus.PlanPricing.NormalizeCycle(Eval("BillingCycle")) %>'
-            style="width:auto;min-width:105px;margin:0;padding:5px 8px;font-size:13px">
+            style="width:auto;min-width:100px;margin:0;padding:5px 8px;font-size:13px">
             <asp:ListItem Value="Monthly" Text="Tháng" />
             <asp:ListItem Value="Yearly" Text="Năm" />
         </asp:DropDownList>
@@ -48,13 +48,13 @@
 <asp:TemplateField HeaderText="Giá gốc (đ)">
     <ItemTemplate>
         <asp:TextBox ID="txtPrice" runat="server" Text='<%# Convert.ToDecimal(Eval("PricePerMonth")).ToString("0") %>'
-            style="width:110px;margin:0;padding:5px 8px;font-size:13px" />
+            style="width:108px;margin:0;padding:5px 8px;font-size:13px" />
     </ItemTemplate>
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Sale (%)">
     <ItemTemplate>
         <asp:TextBox ID="txtSale" runat="server" Text='<%# CloudCampus.PlanPricing.ClampSale(Eval("SalePercent")).ToString() %>'
-            TextMode="Number" style="width:72px;margin:0;padding:5px 8px;font-size:13px" />
+            TextMode="Number" style="width:68px;margin:0;padding:5px 8px;font-size:13px" />
     </ItemTemplate>
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Giá sau Sale">
@@ -64,18 +64,19 @@
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Trạng thái">
     <ItemTemplate>
-        <asp:CheckBox ID="chkActive" runat="server" Checked='<%# Convert.ToBoolean(Eval("IsActive")) %>' />
-        <span class="badge <%# Convert.ToBoolean(Eval("IsActive")) ? "running" : "stopped" %>" style="margin-left:4px">
-            <%# Convert.ToBoolean(Eval("IsActive")) ? "Đang bán" : "Ngừng bán" %>
-        </span>
+        <asp:DropDownList ID="ddlStatus" runat="server"
+            SelectedValue='<%# CloudCampus.PlanPricing.NormalizePlanStatus(Eval("PlanStatus"), Eval("IsActive")) %>'
+            style="width:auto;min-width:190px;margin:0;padding:5px 8px;font-size:13px">
+            <asp:ListItem Value="Active" Text="Đang bán" />
+            <asp:ListItem Value="Scheduled" Text="Sắp bán (đã lên lịch)" />
+            <asp:ListItem Value="OutOfStock" Text="Hết hàng (chờ bổ sung)" />
+            <asp:ListItem Value="Discontinued" Text="Ngừng bán" />
+        </asp:DropDownList>
     </ItemTemplate>
 </asp:TemplateField>
 <asp:BoundField DataField="CreatedAt" HeaderText="Ngày tạo" DataFormatString="{0:dd/MM/yyyy}" />
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
     <a class="btn secondary btn-sm" href='<%# "PlanDetail.aspx?id=" + Eval("PlanId") %>'>Chi tiết</a>
-    <asp:Button runat="server" Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Ngừng bán" : "Mở bán" %>'
-        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn ghost btn-sm" : "btn secondary btn-sm" %>'
-        CommandName="Delete" />
 </ItemTemplate></asp:TemplateField>
 </Columns></asp:GridView></div>
 </asp:Content>

@@ -49,6 +49,14 @@
         <div><label>Sale ban đầu (%)</label><asp:TextBox ID="txtSalePercent" runat="server" Text="0" TextMode="Number" /></div>
     </div>
 
+    <label>Trạng thái gói</label>
+    <asp:DropDownList ID="ddlPlanStatus" runat="server">
+        <asp:ListItem Value="Active" Text="Đang bán" />
+        <asp:ListItem Value="Scheduled" Text="Sắp bán (đã lên lịch)" />
+        <asp:ListItem Value="OutOfStock" Text="Hết hàng (chờ bổ sung)" />
+        <asp:ListItem Value="Discontinued" Text="Ngừng bán" />
+    </asp:DropDownList>
+
     <label>Mô tả ngắn</label>
     <asp:TextBox ID="txtDescription" runat="server" placeholder="Phù hợp cho làm đồ án, train AI..." />
 

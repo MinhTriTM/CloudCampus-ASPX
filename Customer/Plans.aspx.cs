@@ -36,11 +36,11 @@ namespace CloudCampus
             btnCycleYearly.CssClass = cycle == "Yearly" ? "cycle-tab active" : "cycle-tab";
 
             var dt = DataAccess.Query(
-                "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE IsActive=1 " +
+                "SELECT Plans.*" + PlanPricing.SlotColumn + "FROM Plans WHERE PlanStatus IN ('Active','Scheduled','OutOfStock') " +
                 "AND (@cat='' OR Category=@cat) " +
                 "AND (@cyc='' OR BillingCycle=@cyc) " +
                 "AND (@kw='' OR Name LIKE '%' + @kw + '%' OR Description LIKE '%' + @kw + '%') " +
-                "ORDER BY BillingCycle, PricePerMonth",
+                "ORDER BY CASE PlanStatus WHEN 'Active' THEN 0 WHEN 'Scheduled' THEN 1 ELSE 2 END, BillingCycle, PricePerMonth",
                 DataAccess.Param("@cat", ddlCategory.SelectedValue),
                 DataAccess.Param("@cyc", cycle),
                 DataAccess.Param("@kw", keyword));
@@ -87,6 +87,28 @@ namespace CloudCampus
         }
         protected string SlotBadge(object item) { return PlanPricing.SlotBadge(item); }
         protected bool HasSlot(object item) { return PlanPricing.HasSlot(item); }
+        protected string StatusOrSlotBadge(object item)
+        {
+            var row = (System.Data.DataRowView)item;
+            string st = PlanPricing.NormalizePlanStatus(row["PlanStatus"], row["IsActive"]);
+            if (st == "Active") return PlanPricing.SlotBadge(item);
+            return PlanPricing.PlanStatusBadge(st);
+        }
+        protected bool CanOrder(object item)
+        {
+            var row = (System.Data.DataRowView)item;
+            string st = PlanPricing.NormalizePlanStatus(row["PlanStatus"], row["IsActive"]);
+            return st == "Active" && PlanPricing.HasSlot(item);
+        }
+        protected string OrderButtonText(object item)
+        {
+            var row = (System.Data.DataRowView)item;
+            string st = PlanPricing.NormalizePlanStatus(row["PlanStatus"], row["IsActive"]);
+            if (st == "Scheduled") return "Sắp mở bán";
+            if (st == "OutOfStock") return "Hết hàng";
+            if (!PlanPricing.HasSlot(item)) return "Hết slot";
+            return "Thuê ngay";
+        }
         protected string TermPrices(object item) { return PlanPricing.TermPricesText(item); }
 
         protected string CategorySlug(object catObj)
@@ -122,7 +144,7 @@ namespace CloudCampus
             {
                 AuthHelper.RequireRole(Roles.Customer);
                 var dt = DataAccess.Query(
-                    "SELECT PlanId, Name, Category, BillingCycle, PricePerMonth, SalePercent FROM Plans WHERE PlanId=@pid AND IsActive=1",
+                    "SELECT PlanId, Name, Category, BillingCycle, PricePerMonth, SalePercent FROM Plans WHERE PlanId=@pid AND IsActive=1 AND PlanStatus='Active'",
                     DataAccess.Param("@pid", planId));
                 if (dt.Rows.Count == 0)
                 {

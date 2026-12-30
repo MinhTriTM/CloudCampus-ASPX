@@ -59,17 +59,22 @@ namespace CloudCampus
                 return;
             }
 
+            string planStatus = PlanPricing.NormalizePlanStatus(ddlPlanStatus.SelectedValue, true);
+            bool isActive = planStatus == "Active";
+
             int newPlanId = Convert.ToInt32(DataAccess.Scalar(
-                "INSERT INTO Plans(Name,Category,BillingCycle,CpuCores,RamGb,SsdGb,GpuCount,PricePerHour,PricePerMonth,SalePercent,Description) " +
+                "INSERT INTO Plans(Name,Category,BillingCycle,CpuCores,RamGb,SsdGb,GpuCount,PricePerHour,PricePerMonth,SalePercent,Description,PlanStatus,IsActive) " +
                 "OUTPUT INSERTED.PlanId " +
-                "VALUES(@Name,@Category,@Cycle,@CpuCores,@RamGb,@SsdGb,@GpuCount,@PricePerHour,@PricePerMonth,@SalePercent,@Description)",
+                "VALUES(@Name,@Category,@Cycle,@CpuCores,@RamGb,@SsdGb,@GpuCount,@PricePerHour,@PricePerMonth,@SalePercent,@Description,@Status,@Active)",
                 DataAccess.Param("@Name", name), DataAccess.Param("@Category", category),
                 DataAccess.Param("@Cycle", cycle),
                 DataAccess.Param("@CpuCores", cpu), DataAccess.Param("@RamGb", ram),
                 DataAccess.Param("@SsdGb", ssd), DataAccess.Param("@GpuCount", gpu),
                 DataAccess.Param("@PricePerHour", priceHour), DataAccess.Param("@PricePerMonth", priceMonth),
                 DataAccess.Param("@SalePercent", salePct),
-                DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc)));
+                DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc),
+                DataAccess.Param("@Status", planStatus),
+                DataAccess.Param("@Active", isActive)));
             string planCode = EntityCode.PlanCode(newPlanId);
             AuditLog.Write("AdminAdd", "Plans " + planCode + " " + name + " (" + cycle + ", sale " + salePct + "%)");
             Response.Redirect("Plans.aspx?added=" + HttpUtility.UrlEncode(name) + "&code=" + HttpUtility.UrlEncode(planCode), false);

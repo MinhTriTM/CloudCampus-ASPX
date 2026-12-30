@@ -59,7 +59,7 @@
                 <span class="pl-cycle-chip"><%# CycleLabel(Eval("BillingCycle")) %></span>
                 <code class="mono" style="font-size:10.5px;color:var(--outline);padding:2px 6px;border-radius:6px;background:var(--surface-low);border:1px solid var(--outline-variant)"><%# CloudCampus.EntityCode.PlanCode(Eval("PlanId")) %></code>
             </div>
-            <div class="plan-top"><%# SlotBadge(Container.DataItem) %></div>
+            <div class="plan-top"><%# StatusOrSlotBadge(Container.DataItem) %></div>
         </div>
         <h3 class="pl-title"><%# HttpUtility.HtmlEncode(Eval("Name")) %></h3>
         <p class="pl-desc"><%# HttpUtility.HtmlEncode(Eval("Description")) %></p>
@@ -103,8 +103,8 @@
                 <asp:TextBox ID="txtCoupon" runat="server" placeholder="Mã giảm giá" CssClass="pl-coupon" />
             </div>
             <div class="pl-btn-row">
-                <asp:Button ID="btnAddCart" runat="server" Text="+ Giỏ hàng" CssClass="btn secondary btn-sm pl-cart-btn" CommandName="AddToCart" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
-                <asp:Button ID="btnRent" runat="server" Text="Thuê ngay" CssClass="btn btn-sm pl-rent-btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# HasSlot(Container.DataItem) %>' />
+                <asp:Button ID="btnAddCart" runat="server" Text="+ Giỏ hàng" CssClass="btn secondary btn-sm pl-cart-btn" CommandName="AddToCart" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# CanOrder(Container.DataItem) %>' />
+                <asp:Button ID="btnRent" runat="server" Text='<%# OrderButtonText(Container.DataItem) %>' CssClass="btn btn-sm pl-rent-btn" CommandName="Rent" CommandArgument='<%# Eval("PlanId") %>' Enabled='<%# CanOrder(Container.DataItem) %>' />
             </div>
         </div>
     </div>

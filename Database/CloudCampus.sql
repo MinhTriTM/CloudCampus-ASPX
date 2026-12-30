@@ -606,3 +606,9 @@ IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallR
 IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'IsActive') IS NULL
     ALTER TABLE dbo.Snapshots ADD IsActive BIT NOT NULL CONSTRAINT DF_Snapshots_IsActive DEFAULT 1;
 GO
+
+GO
+-- Trạng thái chi tiết của gói dịch vụ (Active / Scheduled / OutOfStock / Discontinued)
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'PlanStatus') IS NULL
+    ALTER TABLE dbo.Plans ADD PlanStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Plans_PlanStatus DEFAULT 'Active';
+GO

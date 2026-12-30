@@ -71,7 +71,7 @@ namespace CloudCampus
 
         protected void btnSaveAll_Click(object sender, EventArgs e)
         {
-            var updates = new System.Collections.Generic.List<Tuple<int, string, decimal, int, bool>>();
+            var updates = new System.Collections.Generic.List<Tuple<int, string, decimal, int, string, bool>>();
             foreach (GridViewRow row in gv.Rows)
             {
                 if (row.RowType != DataControlRowType.DataRow) continue;
@@ -79,7 +79,7 @@ namespace CloudCampus
                 var ddlCycle = (DropDownList)row.FindControl("ddlCycle");
                 var txtPrice = (TextBox)row.FindControl("txtPrice");
                 var txtSale = (TextBox)row.FindControl("txtSale");
-                var chkActive = (CheckBox)row.FindControl("chkActive");
+                var ddlStatus = (DropDownList)row.FindControl("ddlStatus");
 
                 decimal price;
                 int sale;
@@ -94,7 +94,9 @@ namespace CloudCampus
                     return;
                 }
                 string cycle = PlanPricing.NormalizeCycle(ddlCycle.SelectedValue);
-                updates.Add(Tuple.Create(planId, cycle, price, sale, chkActive.Checked));
+                string status = PlanPricing.NormalizePlanStatus(ddlStatus.SelectedValue, true);
+                bool active = status == "Active";
+                updates.Add(Tuple.Create(planId, cycle, price, sale, status, active));
             }
 
             using (var conn = DataAccess.CreateConnection())
@@ -107,12 +109,13 @@ namespace CloudCampus
                         foreach (var u in updates)
                         {
                             using (var cmd = new System.Data.SqlClient.SqlCommand(
-                                "UPDATE Plans SET BillingCycle=@Cycle, PricePerMonth=@Price, SalePercent=@Sale, IsActive=@Active WHERE PlanId=@id", conn, tx))
+                                "UPDATE Plans SET BillingCycle=@Cycle, PricePerMonth=@Price, SalePercent=@Sale, PlanStatus=@Status, IsActive=@Active WHERE PlanId=@id", conn, tx))
                             {
                                 cmd.Parameters.AddWithValue("@Cycle", u.Item2);
                                 cmd.Parameters.AddWithValue("@Price", u.Item3);
                                 cmd.Parameters.AddWithValue("@Sale", u.Item4);
-                                cmd.Parameters.AddWithValue("@Active", u.Item5);
+                                cmd.Parameters.AddWithValue("@Status", u.Item5);
+                                cmd.Parameters.AddWithValue("@Active", u.Item6);
                                 cmd.Parameters.AddWithValue("@id", u.Item1);
                                 cmd.ExecuteNonQuery();
                             }
@@ -128,19 +131,7 @@ namespace CloudCampus
             }
             AuditLog.Write("AdminBulkUpdate", "Plans count=" + updates.Count);
             Bind();
-            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ (transaction nguyên tử).", true);
-        }
-
-        protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
-        {
-            // Chính sách không xóa cứng: chỉ cập nhật trạng thái IsActive để giữ toàn bộ lịch sử.
-            int planId = Convert.ToInt32(e.Keys[0]);
-            DataAccess.Execute("UPDATE Plans SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE PlanId=@id",
-                DataAccess.Param("@id", planId));
-            string code = EntityCode.PlanCode(planId);
-            AuditLog.Write("TogglePlanStatus", code);
-            ShowMsg("Đã cập nhật trạng thái gói " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
-            Bind();
+            ShowMsg("Đã lưu thay đổi cho " + updates.Count + " gói dịch vụ.", true);
         }
     }
 }

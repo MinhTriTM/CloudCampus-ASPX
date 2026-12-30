@@ -45,6 +45,42 @@ namespace CloudCampus
             return string.Equals(s, "Yearly", StringComparison.OrdinalIgnoreCase) ? "Yearly" : "Monthly";
         }
 
+        public static string NormalizePlanStatus(object statusObj, object isActiveObj)
+        {
+            var s = (Convert.ToString(statusObj) ?? "").Trim();
+            if (s == "Active" || s == "Scheduled" || s == "OutOfStock" || s == "Discontinued")
+                return s;
+            bool active = isActiveObj != null && isActiveObj != DBNull.Value && Convert.ToBoolean(isActiveObj);
+            return active ? "Active" : "Discontinued";
+        }
+
+        public static string PlanStatusLabel(string status)
+        {
+            switch (status)
+            {
+                case "Active": return "Đang bán";
+                case "Scheduled": return "Sắp bán (đã lên lịch)";
+                case "OutOfStock": return "Hết hàng (chờ bổ sung)";
+                case "Discontinued": return "Ngừng bán";
+                default: return "Ngừng bán";
+            }
+        }
+
+        public static string PlanStatusBadge(string status)
+        {
+            switch (status)
+            {
+                case "Active":
+                    return "<span class=\"badge slot\">Đang bán</span>";
+                case "Scheduled":
+                    return "<span class=\"badge suspended\">Sắp bán</span>";
+                case "OutOfStock":
+                    return "<span class=\"badge noslot\">Hết hàng</span>";
+                default:
+                    return "<span class=\"badge stopped\">Ngừng bán</span>";
+            }
+        }
+
         public static int ClampSale(object value)
         {
             int pct = 0;

@@ -60,17 +60,17 @@
     <label>Mô tả ngắn</label>
     <asp:TextBox ID="txtDescription" runat="server" />
 
-    <label style="display:inline-flex;align-items:center;gap:8px;margin:8px 0 16px;cursor:pointer">
-        <asp:CheckBox ID="chkIsActive" runat="server" />
-        <span>Đang mở bán</span>
-    </label>
+    <label>Trạng thái gói</label>
+    <asp:DropDownList ID="ddlPlanStatus" runat="server" style="margin-bottom:16px">
+        <asp:ListItem Value="Active" Text="Đang bán" />
+        <asp:ListItem Value="Scheduled" Text="Sắp bán (đã lên lịch)" />
+        <asp:ListItem Value="OutOfStock" Text="Hết hàng (chờ bổ sung)" />
+        <asp:ListItem Value="Discontinued" Text="Ngừng bán" />
+    </asp:DropDownList>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <asp:Button ID="btnSave" runat="server" Text="Lưu thay đổi" CssClass="btn" OnClick="btnSave_Click" />
-            <a class="btn secondary" href="Plans.aspx">Quay lại</a>
-        </div>
-        <asp:Button ID="btnDelete" runat="server" Text="Ngừng bán" CssClass="btn ghost" OnClick="btnDelete_Click" />
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <asp:Button ID="btnSave" runat="server" Text="Lưu thay đổi" CssClass="btn" OnClick="btnSave_Click" />
+        <a class="btn secondary" href="Plans.aspx">Quay lại</a>
     </div>
 </asp:Panel>
 </asp:Content>
