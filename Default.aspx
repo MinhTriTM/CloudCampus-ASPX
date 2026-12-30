@@ -2,6 +2,64 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">CloudCampus — Nền tảng GPU Cloud &amp; VPS cho Sinh viên</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 
+<!-- ===== WORKSPACE DASHBOARD (CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP) ===== -->
+<asp:PlaceHolder ID="phWorkspace" runat="server" Visible="false">
+<div class="ws-home">
+    <div class="ws-hero-row">
+        <div>
+            <span class="ws-badge"><asp:Label ID="lblWsRole" runat="server" /> Workspace</span>
+            <h1 class="ws-greeting">Chào mừng trở lại, <asp:Label ID="lblWsName" runat="server" />!</h1>
+        </div>
+        <div class="ws-activity" aria-hidden="true">
+            <span class="ws-activity-label">Hoạt động gần đây</span>
+            <div class="ws-dots">
+                <span class="wd-day">T2</span><span class="wd-day">T3</span><span class="wd-day">T4</span><span class="wd-day">T5</span><span class="wd-day">T6</span><span class="wd-day">T7</span><span class="wd-day">CN</span>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i>
+                <i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="ws-kpi-grid">
+        <div class="ws-kpi-card">
+            <span class="ws-kpi-label"><asp:Label ID="lblKpi1Label" runat="server" /></span>
+            <strong class="ws-kpi-value"><asp:Label ID="lblKpi1Value" runat="server" Text="0" /></strong>
+            <span class="ws-kpi-sub"><asp:Label ID="lblKpi1Sub" runat="server" /></span>
+        </div>
+        <div class="ws-kpi-card">
+            <span class="ws-kpi-label"><asp:Label ID="lblKpi2Label" runat="server" /></span>
+            <strong class="ws-kpi-value"><asp:Label ID="lblKpi2Value" runat="server" Text="0" /></strong>
+            <span class="ws-kpi-sub"><asp:Label ID="lblKpi2Sub" runat="server" /></span>
+        </div>
+        <div class="ws-kpi-card">
+            <span class="ws-kpi-label"><asp:Label ID="lblKpi3Label" runat="server" /></span>
+            <strong class="ws-kpi-value"><asp:Label ID="lblKpi3Value" runat="server" Text="0" /></strong>
+            <span class="ws-kpi-sub"><asp:Label ID="lblKpi3Sub" runat="server" /></span>
+        </div>
+    </div>
+
+    <div class="ws-actions-grid">
+        <asp:HyperLink ID="lnkAct1" runat="server" CssClass="ws-action-card ws-grad-1">
+            <h3><asp:Label ID="lblAct1Title" runat="server" /></h3>
+            <p><asp:Label ID="lblAct1Desc" runat="server" /></p>
+        </asp:HyperLink>
+        <asp:HyperLink ID="lnkAct2" runat="server" CssClass="ws-action-card ws-grad-2">
+            <h3><asp:Label ID="lblAct2Title" runat="server" /></h3>
+            <p><asp:Label ID="lblAct2Desc" runat="server" /></p>
+        </asp:HyperLink>
+        <asp:HyperLink ID="lnkAct3" runat="server" CssClass="ws-action-card ws-grad-3">
+            <h3><asp:Label ID="lblAct3Title" runat="server" /></h3>
+            <p><asp:Label ID="lblAct3Desc" runat="server" /></p>
+        </asp:HyperLink>
+    </div>
+</div>
+</asp:PlaceHolder>
+
+<!-- ===== LANDING PAGE (CHỈ HIỆN KHI CHƯA ĐĂNG NHẬP) ===== -->
+<asp:PlaceHolder ID="phLanding" runat="server">
+
 <!-- ===== 1. HERO CĂN GIỮA + ICON BADGE ĐỘNG + CỬA SỔ PREVIEW MACOS ===== -->
 <section class="vc-hero" id="top">
     <div class="vc-hero-glow" aria-hidden="true"></div>
@@ -500,4 +558,5 @@
     recalc();
 })();
 </script>
+</asp:PlaceHolder>
 </asp:Content>
