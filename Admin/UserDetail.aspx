@@ -53,7 +53,33 @@
         </div>
     </div>
 
-    <h3>Máy ảo của người dùng</h3>
+    <div class="card" style="margin-bottom:18px;padding:16px 20px">
+        <h3 style="margin:0 0 12px;font-size:15.5px">Tổng quan dịch vụ đã sử dụng</h3>
+        <div style="display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:10px">
+            <div style="padding:12px;border-radius:12px;background:var(--surface-low);border:1px solid var(--outline-variant)">
+                <div class="muted" style="font-size:12px">Máy đang chạy</div>
+                <strong style="font-size:20px;color:#059669"><asp:Label ID="lblRunningVms" runat="server" /></strong>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--surface-low);border:1px solid var(--outline-variant)">
+                <div class="muted" style="font-size:12px">Hóa đơn đã tạo</div>
+                <strong style="font-size:20px"><asp:Label ID="lblInvoiceCount" runat="server" /></strong>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--surface-low);border:1px solid var(--outline-variant)">
+                <div class="muted" style="font-size:12px">Snapshot</div>
+                <strong style="font-size:20px"><asp:Label ID="lblSnapshotCount" runat="server" /></strong>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--surface-low);border:1px solid var(--outline-variant)">
+                <div class="muted" style="font-size:12px">Quy tắc Firewall</div>
+                <strong style="font-size:20px"><asp:Label ID="lblFirewallCount" runat="server" /></strong>
+            </div>
+            <div style="padding:12px;border-radius:12px;background:var(--surface-low);border:1px solid var(--outline-variant)">
+                <div class="muted" style="font-size:12px">API Key / Ticket</div>
+                <strong style="font-size:20px"><asp:Label ID="lblApiTicketCount" runat="server" /></strong>
+            </div>
+        </div>
+    </div>
+
+    <h3>Máy ảo đã thuê &amp; sử dụng gần nhất</h3>
     <div class="table-wrap">
         <asp:GridView ID="gvMachines" runat="server" CssClass="data" AutoGenerateColumns="false" EmptyDataText="Chưa thuê máy nào.">
             <Columns>
@@ -61,17 +87,46 @@
                     <ItemTemplate><code class="mono"><%# CloudCampus.EntityCode.MachineCode(Eval("VmId"), Eval("StartAt")) %></code></ItemTemplate>
                 </asp:TemplateField>
                 <asp:BoundField DataField="PlanName" HeaderText="Gói" HtmlEncode="true" />
+                <asp:BoundField DataField="Category" HeaderText="Loại" HtmlEncode="true" />
+                <asp:TemplateField HeaderText="Cấu hình">
+                    <ItemTemplate><%# FormatSpec(Eval("CpuCores"), Eval("RamGb"), Eval("SsdGb"), Eval("GpuCount")) %></ItemTemplate>
+                </asp:TemplateField>
+                <asp:BoundField DataField="NodeName" HeaderText="Node" HtmlEncode="true" />
                 <asp:BoundField DataField="IpAddress" HeaderText="IP" HtmlEncode="true" />
-                <asp:BoundField DataField="OsName" HeaderText="HĐH" HtmlEncode="true" />
                 <asp:TemplateField HeaderText="Trạng thái">
                     <ItemTemplate><span class="badge <%# Convert.ToString(Eval("Status")).ToLower() %>"><%# HttpUtility.HtmlEncode(Eval("Status")) %></span></ItemTemplate>
                 </asp:TemplateField>
-                <asp:BoundField DataField="ExpireAt" HeaderText="Hết hạn" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
+                <asp:TemplateField HeaderText="CPU / RAM gần nhất">
+                    <ItemTemplate><%# FormatUsage(Eval("CpuPercent"), Eval("RamPercent"), Eval("BandwidthMb")) %></ItemTemplate>
+                </asp:TemplateField>
+                <asp:BoundField DataField="StartAt" HeaderText="Ngày thuê" DataFormatString="{0:dd/MM/yyyy}" />
+                <asp:BoundField DataField="ExpireAt" HeaderText="Hết hạn" DataFormatString="{0:dd/MM/yyyy}" />
             </Columns>
         </asp:GridView>
     </div>
 
-    <h3>Giao dịch gần đây</h3>
+    <h3>Hóa đơn đã thuê / gia hạn</h3>
+    <div class="table-wrap">
+        <asp:GridView ID="gvInvoices" runat="server" CssClass="data" AutoGenerateColumns="false" EmptyDataText="Chưa có hóa đơn nào.">
+            <Columns>
+                <asp:TemplateField HeaderText="Mã đơn hàng">
+                    <ItemTemplate><code class="mono"><%# CloudCampus.EntityCode.OrderCode(Eval("InvoiceId"), Eval("CreatedAt")) %></code></ItemTemplate>
+                </asp:TemplateField>
+                <asp:BoundField DataField="PlanName" HeaderText="Gói" HtmlEncode="true" />
+                <asp:BoundField DataField="Amount" HeaderText="Số tiền (đ)" DataFormatString="{0:N0}" />
+                <asp:BoundField DataField="DiscountPercent" HeaderText="Giảm (%)" />
+                <asp:TemplateField HeaderText="Kỳ hạn">
+                    <ItemTemplate><%# FormatPeriod(Eval("PeriodStart"), Eval("PeriodEnd")) %></ItemTemplate>
+                </asp:TemplateField>
+                <asp:TemplateField HeaderText="Trạng thái">
+                    <ItemTemplate><span class="badge <%# Convert.ToString(Eval("Status")).ToLower() %>"><%# HttpUtility.HtmlEncode(Eval("Status")) %></span></ItemTemplate>
+                </asp:TemplateField>
+                <asp:BoundField DataField="CreatedAt" HeaderText="Ngày tạo" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
+            </Columns>
+        </asp:GridView>
+    </div>
+
+    <h3>Giao dịch ví gần đây</h3>
     <div class="table-wrap">
         <asp:GridView ID="gvTx" runat="server" CssClass="data" AutoGenerateColumns="false" EmptyDataText="Chưa có giao dịch nào.">
             <Columns>

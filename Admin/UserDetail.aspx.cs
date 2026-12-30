@@ -95,18 +95,83 @@ namespace CloudCampus
             lblTotalRefund.Text = Convert.ToDecimal(s["Refund"]).ToString("N0") + " đ";
 
             var vms = DataAccess.Query(
-                "SELECT vm.*, p.Name AS PlanName FROM VirtualMachines vm JOIN Plans p ON p.PlanId=vm.PlanId " +
+                "SELECT vm.*, p.Name AS PlanName, p.Category, p.CpuCores, p.RamGb, p.SsdGb, p.GpuCount, " +
+                "n.Name AS NodeName, ulog.CpuPercent, ulog.RamPercent, ulog.BandwidthMb " +
+                "FROM VirtualMachines vm " +
+                "JOIN Plans p ON p.PlanId=vm.PlanId " +
+                "LEFT JOIN Nodes n ON n.NodeId=vm.NodeId " +
+                "OUTER APPLY (SELECT TOP 1 CpuPercent, RamPercent, BandwidthMb FROM UsageLogs WHERE VmId=vm.VmId ORDER BY RecordedAt DESC, UsageId DESC) ulog " +
                 "WHERE vm.UserId=@id ORDER BY vm.VmId DESC",
                 DataAccess.Param("@id", TargetUserId));
             lblVmCount.Text = vms.Rows.Count.ToString();
+            int runningCount = 0;
+            foreach (System.Data.DataRow vr in vms.Rows)
+                if (Convert.ToString(vr["Status"]) == "Running") runningCount++;
+            lblRunningVms.Text = runningCount.ToString();
             gvMachines.DataSource = vms;
             gvMachines.DataBind();
 
+            var invoices = DataAccess.Query(
+                "SELECT i.InvoiceId, i.Amount, i.DiscountPercent, i.Status, i.PeriodStart, i.PeriodEnd, i.CreatedAt, " +
+                "ISNULL(p.Name, N'—') AS PlanName " +
+                "FROM Invoices i " +
+                "LEFT JOIN VirtualMachines vm ON vm.VmId=i.VmId " +
+                "LEFT JOIN Plans p ON p.PlanId=vm.PlanId " +
+                "WHERE i.UserId=@id ORDER BY i.InvoiceId DESC",
+                DataAccess.Param("@id", TargetUserId));
+            lblInvoiceCount.Text = invoices.Rows.Count.ToString();
+            gvInvoices.DataSource = invoices;
+            gvInvoices.DataBind();
+
+            int snapCnt = SafeCount("SELECT COUNT(*) FROM Snapshots s JOIN VirtualMachines vm ON vm.VmId=s.VmId WHERE vm.UserId=@id");
+            int fwCnt = SafeCount("SELECT COUNT(*) FROM FirewallRules f JOIN VirtualMachines vm ON vm.VmId=f.VmId WHERE vm.UserId=@id");
+            int apiCnt = SafeCount("SELECT COUNT(*) FROM ApiKeys WHERE UserId=@id AND IsActive=1");
+            int ticketCnt = SafeCount("SELECT COUNT(*) FROM SupportTickets WHERE UserId=@id");
+            lblSnapshotCount.Text = snapCnt.ToString();
+            lblFirewallCount.Text = fwCnt.ToString();
+            lblApiTicketCount.Text = apiCnt + " / " + ticketCnt;
+
             gvTx.DataSource = DataAccess.Query(
-                "SELECT TOP 10 TransactionId, Type, Amount, Note, CreatedAt FROM Transactions " +
+                "SELECT TOP 15 TransactionId, Type, Amount, Note, CreatedAt FROM Transactions " +
                 "WHERE UserId=@id ORDER BY TransactionId DESC",
                 DataAccess.Param("@id", TargetUserId));
             gvTx.DataBind();
+        }
+
+        private int SafeCount(string sql)
+        {
+            try
+            {
+                var v = DataAccess.Scalar(sql, DataAccess.Param("@id", TargetUserId));
+                return v == null || v == DBNull.Value ? 0 : Convert.ToInt32(v);
+            }
+            catch { return 0; }
+        }
+
+        protected string FormatSpec(object cpu, object ram, object ssd, object gpu)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            int c = Convert.ToInt32(cpu), r = Convert.ToInt32(ram), s = Convert.ToInt32(ssd), g = Convert.ToInt32(gpu);
+            if (c > 0) parts.Add(c + " vCPU");
+            if (r > 0) parts.Add(r + " GB RAM");
+            if (s > 0) parts.Add(s + " GB SSD");
+            if (g > 0) parts.Add(g + " GPU");
+            return parts.Count == 0 ? "—" : string.Join(" · ", parts);
+        }
+
+        protected string FormatUsage(object cpuObj, object ramObj, object bwObj)
+        {
+            if (cpuObj == null || cpuObj == DBNull.Value) return "<span class=\"muted\">—</span>";
+            return Convert.ToInt32(cpuObj) + "% / " + Convert.ToInt32(ramObj) + "% · " +
+                Convert.ToInt64(bwObj).ToString("N0") + " MB";
+        }
+
+        protected string FormatPeriod(object pStart, object pEnd)
+        {
+            if (pStart == null || pStart == DBNull.Value || pEnd == null || pEnd == DBNull.Value)
+                return "<span class=\"muted\">—</span>";
+            return Convert.ToDateTime(pStart).ToString("dd/MM/yyyy") + " → " +
+                Convert.ToDateTime(pEnd).ToString("dd/MM/yyyy");
         }
 
         protected void btnToggle_Click(object sender, EventArgs e)
