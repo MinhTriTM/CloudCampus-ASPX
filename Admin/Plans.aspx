@@ -19,7 +19,11 @@
 
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
  DataKeyNames="PlanId" OnRowDeleting="gv_RowDeleting"><Columns>
-<asp:BoundField DataField="PlanId" HeaderText="ID" ReadOnly="true" />
+<asp:TemplateField HeaderText="Mã gói">
+    <ItemTemplate>
+        <code class="mono"><%# CloudCampus.EntityCode.PlanCode(Eval("PlanId")) %></code>
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:TemplateField HeaderText="Tên gói">
     <ItemTemplate>
         <a href='<%# "PlanDetail.aspx?id=" + Eval("PlanId") %>' style="font-weight:700;color:var(--on-surface);text-decoration:none">
@@ -58,15 +62,20 @@
         <strong><%# FormatSalePrice(Eval("PricePerMonth"), Eval("SalePercent"), Eval("BillingCycle")) %></strong>
     </ItemTemplate>
 </asp:TemplateField>
-<asp:TemplateField HeaderText="Đang bán">
+<asp:TemplateField HeaderText="Trạng thái">
     <ItemTemplate>
         <asp:CheckBox ID="chkActive" runat="server" Checked='<%# Convert.ToBoolean(Eval("IsActive")) %>' />
+        <span class="badge <%# Convert.ToBoolean(Eval("IsActive")) ? "running" : "stopped" %>" style="margin-left:4px">
+            <%# Convert.ToBoolean(Eval("IsActive")) ? "Đang bán" : "Ngừng bán" %>
+        </span>
     </ItemTemplate>
 </asp:TemplateField>
+<asp:BoundField DataField="CreatedAt" HeaderText="Ngày tạo" DataFormatString="{0:dd/MM/yyyy}" />
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
     <a class="btn secondary btn-sm" href='<%# "PlanDetail.aspx?id=" + Eval("PlanId") %>'>Chi tiết</a>
-    <asp:Button runat="server" Text="Xóa" CssClass="btn danger btn-sm" CommandName="Delete"
-        OnClientClick="return confirm('Xác nhận xóa gói dịch vụ này?');" />
+    <asp:Button runat="server" Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Ngừng bán" : "Mở bán" %>'
+        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn ghost btn-sm" : "btn secondary btn-sm" %>'
+        CommandName="Delete" />
 </ItemTemplate></asp:TemplateField>
 </Columns></asp:GridView></div>
 </asp:Content>

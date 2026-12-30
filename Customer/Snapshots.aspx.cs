@@ -78,7 +78,7 @@ namespace CloudCampus
             gv.DataSource = DataAccess.Query(
                 "SELECT s.Id, s.Name, s.SizeGB, s.CreatedAt FROM Snapshots s " +
                 "JOIN VirtualMachines vm ON vm.VmId=s.VmId " +
-                "WHERE s.VmId=@vm AND vm.UserId=@uid " +
+                "WHERE s.VmId=@vm AND vm.UserId=@uid AND s.IsActive=1 " +
                 "ORDER BY s.CreatedAt DESC, s.Id DESC",
                 DataAccess.Param("@vm", VmId),
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
@@ -141,7 +141,7 @@ namespace CloudCampus
                 "FROM VirtualMachines vm JOIN Plans p ON p.PlanId=vm.PlanId " +
                 "WHERE vm.VmId=@vm AND vm.UserId=@uid AND vm.Status<>'Cancelled' " +
                 "AND (SELECT COUNT(*) FROM Snapshots s WITH (UPDLOCK, HOLDLOCK) " +
-                "WHERE s.VmId=vm.VmId) < @max",
+                "WHERE s.VmId=vm.VmId AND s.IsActive=1) < @max",
                 DataAccess.Param("@name", name),
                 DataAccess.Param("@vm", VmId),
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value),
@@ -168,10 +168,10 @@ namespace CloudCampus
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out snapId))
             { ShowMsg("Snapshot không hợp lệ.", false); Bind(); return; }
 
-            // Xóa kèm JOIN quyền sở hữu máy: chỉ xóa được snapshot của mình.
+            // Xóa mềm (chỉ cập nhật IsActive=0) kèm JOIN quyền sở hữu máy để lưu lịch sử an toàn.
             var deleted = DataAccess.Execute(
-                "DELETE s FROM Snapshots s JOIN VirtualMachines vm ON vm.VmId=s.VmId " +
-                "WHERE s.Id=@id AND s.VmId=@vm AND vm.UserId=@uid",
+                "UPDATE s SET s.IsActive=0 FROM Snapshots s JOIN VirtualMachines vm ON vm.VmId=s.VmId " +
+                "WHERE s.Id=@id AND s.VmId=@vm AND vm.UserId=@uid AND s.IsActive=1",
                 DataAccess.Param("@id", snapId),
                 DataAccess.Param("@vm", VmId),
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));

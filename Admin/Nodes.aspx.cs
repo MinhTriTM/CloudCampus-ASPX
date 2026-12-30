@@ -143,19 +143,13 @@ namespace CloudCampus
 
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
+            // Chính sách không xóa cứng: chỉ cập nhật trạng thái IsActive để giữ lịch sử máy ảo/log.
             int nodeId = Convert.ToInt32(e.Keys[0]);
-            int vmCount = Convert.ToInt32(DataAccess.Scalar(
-                "SELECT COUNT(*) FROM VirtualMachines WHERE NodeId=@id",
-                DataAccess.Param("@id", nodeId)));
-            if (vmCount > 0)
-            {
-                ShowMsg("Không thể xóa Node #" + nodeId + " đang có " + vmCount + " máy ảo tham chiếu. Hãy bỏ tick 'Hoạt động' thay thế.", false);
-                return;
-            }
-            DataAccess.Execute("DELETE FROM Nodes WHERE NodeId=@id",
+            DataAccess.Execute("UPDATE Nodes SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE NodeId=@id",
                 DataAccess.Param("@id", nodeId));
-            AuditLog.Write("AdminDelete", "Nodes " + nodeId);
-            ShowMsg("Đã xóa Node #" + nodeId + ".", true);
+            string code = EntityCode.NodeCode(nodeId);
+            AuditLog.Write("ToggleNodeStatus", code);
+            ShowMsg("Đã cập nhật trạng thái node " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
             Bind();
         }
     }

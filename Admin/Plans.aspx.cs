@@ -13,8 +13,9 @@ namespace CloudCampus
             if (!IsPostBack)
             {
                 var added = Request.QueryString["added"];
+                var code = Request.QueryString["code"];
                 if (!string.IsNullOrWhiteSpace(added))
-                    ShowMsg("Đã thêm gói mới: " + added + ".", true);
+                    ShowMsg("Đã thêm gói mới: " + added + (!string.IsNullOrWhiteSpace(code) ? " (Mã gói: " + code + ")" : "") + ".", true);
                 Bind();
             }
         }
@@ -132,19 +133,13 @@ namespace CloudCampus
 
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
+            // Chính sách không xóa cứng: chỉ cập nhật trạng thái IsActive để giữ toàn bộ lịch sử.
             int planId = Convert.ToInt32(e.Keys[0]);
-            int vmCount = Convert.ToInt32(DataAccess.Scalar(
-                "SELECT COUNT(*) FROM VirtualMachines WHERE PlanId=@id",
-                DataAccess.Param("@id", planId)));
-            if (vmCount > 0)
-            {
-                ShowMsg("Không thể xóa gói #" + planId + " đang có " + vmCount + " máy ảo tham chiếu. Hãy bỏ tick 'Đang bán' thay thế.", false);
-                return;
-            }
-            DataAccess.Execute("DELETE FROM Plans WHERE PlanId=@id",
+            DataAccess.Execute("UPDATE Plans SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE PlanId=@id",
                 DataAccess.Param("@id", planId));
-            AuditLog.Write("AdminDelete", "Plans " + planId);
-            ShowMsg("Đã xóa gói #" + planId + ".", true);
+            string code = EntityCode.PlanCode(planId);
+            AuditLog.Write("TogglePlanStatus", code);
+            ShowMsg("Đã cập nhật trạng thái gói " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
             Bind();
         }
     }

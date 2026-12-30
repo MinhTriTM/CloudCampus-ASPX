@@ -42,7 +42,8 @@ namespace CloudCampus
 
             var r = dt.Rows[0];
             pnlForm.Visible = true;
-            lblPlanId.Text = PlanId.ToString();
+            lblPlanId.Text = "<code class=\"mono vm-code\" style=\"vertical-align:middle\">" +
+                HttpUtility.HtmlEncode(EntityCode.PlanCode(PlanId)) + "</code>";
             txtName.Text = Convert.ToString(r["Name"]);
             string cat = Convert.ToString(r["Category"]);
             if (ddlCategory.Items.FindByValue(cat) != null) ddlCategory.SelectedValue = cat;
@@ -58,7 +59,10 @@ namespace CloudCampus
             txtPricePerMonth.Text = price.ToString("0");
             txtSalePercent.Text = sale.ToString();
             txtDescription.Text = r["Description"] == DBNull.Value ? "" : Convert.ToString(r["Description"]);
-            chkIsActive.Checked = Convert.ToBoolean(r["IsActive"]);
+            bool isActive = Convert.ToBoolean(r["IsActive"]);
+            chkIsActive.Checked = isActive;
+            btnDelete.Text = isActive ? "Ngừng bán gói" : "Mở bán lại";
+            btnDelete.CssClass = isActive ? "btn ghost" : "btn secondary";
             UpdatePreview(price, sale, cycle);
         }
 
@@ -135,18 +139,13 @@ namespace CloudCampus
 
         protected void btnDelete_Click(object sender, EventArgs e)
         {
-            int vmCount = Convert.ToInt32(DataAccess.Scalar(
-                "SELECT COUNT(*) FROM VirtualMachines WHERE PlanId=@id",
-                DataAccess.Param("@id", PlanId)));
-            if (vmCount > 0)
-            {
-                ShowMsg("Không thể xóa gói đang có " + vmCount + " máy ảo tham chiếu. Hãy bỏ tick 'Đang mở bán' thay thế.", false);
-                return;
-            }
-            DataAccess.Execute("DELETE FROM Plans WHERE PlanId=@id", DataAccess.Param("@id", PlanId));
-            AuditLog.Write("AdminDelete", "Plans " + PlanId);
-            Response.Redirect("Plans.aspx", false);
-            Context.ApplicationInstance.CompleteRequest();
+            // Chính sách không xóa cứng: chỉ chuyển trạng thái IsActive.
+            DataAccess.Execute("UPDATE Plans SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE PlanId=@id",
+                DataAccess.Param("@id", PlanId));
+            string code = EntityCode.PlanCode(PlanId);
+            AuditLog.Write("TogglePlanStatus", code);
+            ShowMsg("Đã cập nhật trạng thái gói " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
+            Bind();
         }
     }
 }

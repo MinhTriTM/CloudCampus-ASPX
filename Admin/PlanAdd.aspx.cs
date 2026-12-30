@@ -59,8 +59,9 @@ namespace CloudCampus
                 return;
             }
 
-            DataAccess.Execute(
+            int newPlanId = Convert.ToInt32(DataAccess.Scalar(
                 "INSERT INTO Plans(Name,Category,BillingCycle,CpuCores,RamGb,SsdGb,GpuCount,PricePerHour,PricePerMonth,SalePercent,Description) " +
+                "OUTPUT INSERTED.PlanId " +
                 "VALUES(@Name,@Category,@Cycle,@CpuCores,@RamGb,@SsdGb,@GpuCount,@PricePerHour,@PricePerMonth,@SalePercent,@Description)",
                 DataAccess.Param("@Name", name), DataAccess.Param("@Category", category),
                 DataAccess.Param("@Cycle", cycle),
@@ -68,9 +69,10 @@ namespace CloudCampus
                 DataAccess.Param("@SsdGb", ssd), DataAccess.Param("@GpuCount", gpu),
                 DataAccess.Param("@PricePerHour", priceHour), DataAccess.Param("@PricePerMonth", priceMonth),
                 DataAccess.Param("@SalePercent", salePct),
-                DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc));
-            AuditLog.Write("AdminAdd", "Plans " + name + " (" + cycle + ", sale " + salePct + "%)");
-            Response.Redirect("Plans.aspx?added=" + HttpUtility.UrlEncode(name), false);
+                DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc)));
+            string planCode = EntityCode.PlanCode(newPlanId);
+            AuditLog.Write("AdminAdd", "Plans " + planCode + " " + name + " (" + cycle + ", sale " + salePct + "%)");
+            Response.Redirect("Plans.aspx?added=" + HttpUtility.UrlEncode(name) + "&code=" + HttpUtility.UrlEncode(planCode), false);
             Context.ApplicationInstance.CompleteRequest();
         }
     }

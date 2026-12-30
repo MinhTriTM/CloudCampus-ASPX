@@ -4,7 +4,7 @@
 <nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx" class="active">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a></nav>
 <div class="page-head-row">
     <div class="page-head">
-        <h2>Chi tiết gói #<asp:Label ID="lblPlanId" runat="server" /></h2>
+        <h2>Chi tiết gói <asp:Label ID="lblPlanId" runat="server" /></h2>
     </div>
     <div class="page-actions">
         <a class="btn secondary btn-sm" href="Plans.aspx">← Quay lại danh sách gói</a>
@@ -70,8 +70,7 @@
             <asp:Button ID="btnSave" runat="server" Text="Lưu thay đổi" CssClass="btn" OnClick="btnSave_Click" />
             <a class="btn secondary" href="Plans.aspx">Quay lại</a>
         </div>
-        <asp:Button ID="btnDelete" runat="server" Text="Xóa gói" CssClass="btn danger" OnClick="btnDelete_Click"
-            OnClientClick="return confirm('Xác nhận xóa gói dịch vụ này?');" />
+        <asp:Button ID="btnDelete" runat="server" Text="Ngừng bán" CssClass="btn ghost" OnClick="btnDelete_Click" />
     </div>
 </asp:Panel>
 </asp:Content>

@@ -123,8 +123,8 @@ namespace CloudCampus
             gvInvoices.DataSource = invoices;
             gvInvoices.DataBind();
 
-            int snapCnt = SafeCount("SELECT COUNT(*) FROM Snapshots s JOIN VirtualMachines vm ON vm.VmId=s.VmId WHERE vm.UserId=@id");
-            int fwCnt = SafeCount("SELECT COUNT(*) FROM FirewallRules f JOIN VirtualMachines vm ON vm.VmId=f.VmId WHERE vm.UserId=@id");
+            int snapCnt = SafeCount("SELECT COUNT(*) FROM Snapshots s JOIN VirtualMachines vm ON vm.VmId=s.VmId WHERE vm.UserId=@id AND s.IsActive=1");
+            int fwCnt = SafeCount("SELECT COUNT(*) FROM FirewallRules f JOIN VirtualMachines vm ON vm.VmId=f.VmId WHERE vm.UserId=@id AND f.IsActive=1");
             int apiCnt = SafeCount("SELECT COUNT(*) FROM ApiKeys WHERE UserId=@id AND IsActive=1");
             int ticketCnt = SafeCount("SELECT COUNT(*) FROM SupportTickets WHERE UserId=@id");
             lblSnapshotCount.Text = snapCnt.ToString();

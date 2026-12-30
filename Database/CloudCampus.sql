@@ -596,3 +596,13 @@ IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys
 IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_SupportTickets_Open' AND object_id=OBJECT_ID('dbo.SupportTickets'))
     CREATE INDEX IX_SupportTickets_Open ON dbo.SupportTickets(Status) WHERE Status = 'Open';
 GO
+
+GO
+-- Soft-delete & thời gian tạo gói (idempotent)
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'CreatedAt') IS NULL
+    ALTER TABLE dbo.Plans ADD CreatedAt DATETIME NOT NULL CONSTRAINT DF_Plans_CreatedAt DEFAULT GETDATE();
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'IsActive') IS NULL
+    ALTER TABLE dbo.FirewallRules ADD IsActive BIT NOT NULL CONSTRAINT DF_FirewallRules_IsActive DEFAULT 1;
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'IsActive') IS NULL
+    ALTER TABLE dbo.Snapshots ADD IsActive BIT NOT NULL CONSTRAINT DF_Snapshots_IsActive DEFAULT 1;
+GO

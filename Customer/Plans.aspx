@@ -57,6 +57,7 @@
             <div class="pl-head-left">
                 <span class="pl-cat-badge"><%# CategoryIcon(Eval("Category")) %><%# HttpUtility.HtmlEncode(Eval("Category")) %></span>
                 <span class="pl-cycle-chip"><%# CycleLabel(Eval("BillingCycle")) %></span>
+                <code class="mono" style="font-size:10.5px;color:var(--outline);padding:2px 6px;border-radius:6px;background:var(--surface-low);border:1px solid var(--outline-variant)"><%# CloudCampus.EntityCode.PlanCode(Eval("PlanId")) %></code>
             </div>
             <div class="plan-top"><%# SlotBadge(Container.DataItem) %></div>
         </div>

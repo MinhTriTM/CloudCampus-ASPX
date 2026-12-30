@@ -8,6 +8,10 @@ namespace CloudCampus
     /// Quy tắc định danh tập trung cho toàn hệ thống CloudCampus (không trùng lặp,
     /// có số kiểm tra mod-97 chống gõ nhầm, không cần thêm cột DB riêng):
     ///   - Mã khách hàng: KH-{UserId:D6}-{Checksum:D2}
+    ///   - Mã gói:        GOI-{PlanId:D6}-{Checksum:D2}
+    ///   - Mã Node:       ND-{NodeId:D6}-{Checksum:D2}
+    ///   - Mã khuyến mãi: KM-{CouponId:D6}-{Checksum:D2}
+    ///   - Mã ticket:     TK-{TicketId:D6}-{Checksum:D2}
     ///   - Mã máy ảo:     VM-{yyyyMMdd}-{VmId:D6}-{Checksum:D2}
     ///   - Mã đơn hàng:   DH-{yyyyMMdd}-{InvoiceId:D6}-{Checksum:D2}
     ///   - Mã giao dịch:  GD-{yyyyMMdd}-{TransactionId:D6}-{Checksum:D2}
@@ -20,6 +24,30 @@ namespace CloudCampus
         public static string CustomerCode(int userId)
         {
             return string.Format("KH-{0:D6}-{1:D2}", userId, Checksum(userId, 31L, 17L));
+        }
+
+        public static string PlanCode(object planIdObj)
+        {
+            int id = ToInt(planIdObj);
+            return string.Format("GOI-{0:D6}-{1:D2}", id, Checksum(id, 37L, 13L));
+        }
+
+        public static string NodeCode(object nodeIdObj)
+        {
+            int id = ToInt(nodeIdObj);
+            return string.Format("ND-{0:D6}-{1:D2}", id, Checksum(id, 43L, 11L));
+        }
+
+        public static string CouponCode(object couponIdObj)
+        {
+            int id = ToInt(couponIdObj);
+            return string.Format("KM-{0:D6}-{1:D2}", id, Checksum(id, 47L, 29L));
+        }
+
+        public static string TicketCode(object ticketIdObj)
+        {
+            int id = ToInt(ticketIdObj);
+            return string.Format("TK-{0:D6}-{1:D2}", id, Checksum(id, 59L, 31L));
         }
 
         public static string MachineCode(object vmIdObj, object startAtObj)

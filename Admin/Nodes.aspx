@@ -19,7 +19,11 @@
 
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"
  DataKeyNames="NodeId" OnRowDeleting="gv_RowDeleting"><Columns>
-<asp:BoundField DataField="NodeId" HeaderText="ID" ReadOnly="true" />
+<asp:TemplateField HeaderText="Mã Node">
+    <ItemTemplate>
+        <code class="mono"><%# CloudCampus.EntityCode.NodeCode(Eval("NodeId")) %></code>
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:TemplateField HeaderText="Tên node">
     <ItemTemplate>
         <asp:TextBox ID="txtName" runat="server" Text='<%# Eval("Name") %>'
@@ -60,14 +64,18 @@
     </ItemTemplate>
 </asp:TemplateField>
 <asp:BoundField DataField="GpuUsed" HeaderText="GPU dùng" ReadOnly="true" />
-<asp:TemplateField HeaderText="Hoạt động">
+<asp:TemplateField HeaderText="Trạng thái">
     <ItemTemplate>
         <asp:CheckBox ID="chkActive" runat="server" Checked='<%# Convert.ToBoolean(Eval("IsActive")) %>' />
+        <span class="badge <%# Convert.ToBoolean(Eval("IsActive")) ? "running" : "stopped" %>" style="margin-left:4px">
+            <%# Convert.ToBoolean(Eval("IsActive")) ? "Hoạt động" : "Tạm ngừng" %>
+        </span>
     </ItemTemplate>
 </asp:TemplateField>
 <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
-    <asp:Button runat="server" Text="Xóa" CssClass="btn danger btn-sm" CommandName="Delete"
-        OnClientClick="return confirm('Xác nhận xóa node này?');" />
+    <asp:Button runat="server" Text='<%# Convert.ToBoolean(Eval("IsActive")) ? "Tạm ngừng" : "Kích hoạt" %>'
+        CssClass='<%# Convert.ToBoolean(Eval("IsActive")) ? "btn ghost btn-sm" : "btn secondary btn-sm" %>'
+        CommandName="Delete" />
 </ItemTemplate></asp:TemplateField>
 </Columns></asp:GridView></div>
 </asp:Content>

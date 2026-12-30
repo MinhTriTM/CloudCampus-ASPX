@@ -107,7 +107,7 @@ namespace CloudCampus
                 "SELECT fr.Id, fr.Port, fr.Protocol, fr.[Action] AS [Action], " +
                 "fr.SourceIp, fr.CreatedAt FROM FirewallRules fr " +
                 "JOIN VirtualMachines vm ON vm.VmId=fr.VmId " +
-                "WHERE fr.VmId=@vm AND vm.UserId=@uid " +
+                "WHERE fr.VmId=@vm AND vm.UserId=@uid AND fr.IsActive=1 " +
                 "ORDER BY fr.Port ASC, fr.Protocol ASC, fr.Id ASC",
                 DataAccess.Param("@vm", VmId),
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
@@ -201,7 +201,7 @@ namespace CloudCampus
                 "FROM VirtualMachines vm " +
                 "WHERE vm.VmId=@vm AND vm.UserId=@uid AND vm.Status<>'Cancelled' " +
                 "AND (SELECT COUNT(*) FROM FirewallRules fr WITH (UPDLOCK, HOLDLOCK) " +
-                "WHERE fr.VmId=vm.VmId) < @max",
+                "WHERE fr.VmId=vm.VmId AND fr.IsActive=1) < @max",
                 DataAccess.Param("@port", port),
                 DataAccess.Param("@protocol", protocol),
                 DataAccess.Param("@action", action),
@@ -328,12 +328,11 @@ namespace CloudCampus
                 return;
             }
 
-            // Xóa kèm JOIN quyền sở hữu: chỉ xóa được quy tắc của mình.
-            // Không chặn theo Status: máy đã hủy vẫn xóa được quy tắc cũ.
+            // Xóa mềm (chỉ cập nhật IsActive=0) kèm JOIN quyền sở hữu để lưu lịch sử an toàn.
             var deleted = DataAccess.Execute(
-                "DELETE fr FROM FirewallRules fr " +
+                "UPDATE fr SET fr.IsActive=0 FROM FirewallRules fr " +
                 "JOIN VirtualMachines vm ON vm.VmId=fr.VmId " +
-                "WHERE fr.Id=@id AND fr.VmId=@vm AND vm.UserId=@uid",
+                "WHERE fr.Id=@id AND fr.VmId=@vm AND vm.UserId=@uid AND fr.IsActive=1",
                 DataAccess.Param("@id", ruleId),
                 DataAccess.Param("@vm", VmId),
                 DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));

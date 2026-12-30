@@ -104,9 +104,13 @@ namespace CloudCampus
 
         protected void gv_RowDeleting(object sender, GridViewDeleteEventArgs e)
         {
-            DataAccess.Execute("DELETE FROM Coupons WHERE CouponId=@id",
-                DataAccess.Param("@id", Convert.ToInt32(e.Keys[0])));
-            AuditLog.Write("AdminDelete", "Coupons " + e.Keys[0]);
+            // Chính sách không xóa cứng: chỉ cập nhật trạng thái IsActive để giữ lịch sử khuyến mãi.
+            int couponId = Convert.ToInt32(e.Keys[0]);
+            DataAccess.Execute("UPDATE Coupons SET IsActive = CASE WHEN IsActive=1 THEN 0 ELSE 1 END WHERE CouponId=@id",
+                DataAccess.Param("@id", couponId));
+            string code = EntityCode.CouponCode(couponId);
+            AuditLog.Write("ToggleCouponStatus", code);
+            ShowMsg("Đã cập nhật trạng thái mã " + code + " (lưu trữ an toàn, không xóa dữ liệu).", true);
             Bind();
         }
     }
