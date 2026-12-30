@@ -22,26 +22,24 @@ namespace CloudCampus
             Bind();
         }
 
-        private void Bind()
+        private System.Data.DataTable QueryLogs(out string action, out string email, out string ip)
         {
-            // Chỉ ghép mảnh WHERE cố định; mọi giá trị lọc đều qua SqlParameter.
-            // Không nạp toàn bộ bảng Users vào DropDownList để đảm bảo scale 10.000+ user.
             var where = new List<string>();
             var parameters = new List<SqlParameter>();
 
-            string action = txtAction.Text.Trim();
+            action = txtAction.Text.Trim();
             if (action.Length > 0)
             {
                 where.Add("a.Action LIKE '%' + @action + '%'");
                 parameters.Add(DataAccess.Param("@action", action));
             }
-            string email = txtUserEmail.Text.Trim();
+            email = txtUserEmail.Text.Trim();
             if (email.Length > 0)
             {
                 where.Add("u.Email LIKE '%' + @email + '%'");
                 parameters.Add(DataAccess.Param("@email", email));
             }
-            string ip = txtIp.Text.Trim();
+            ip = txtIp.Text.Trim();
             if (ip.Length > 0)
             {
                 where.Add("a.IpAddress LIKE @ip + '%'");
@@ -54,7 +52,25 @@ namespace CloudCampus
                 "FROM AuditLogs a LEFT JOIN Users u ON u.UserId=a.UserId" +
                 (where.Count > 0 ? " WHERE " + string.Join(" AND ", where.ToArray()) : "") +
                 " ORDER BY a.AuditId DESC";
-            var rows = DataAccess.Query(sql, parameters.ToArray());
+            return DataAccess.Query(sql, parameters.ToArray());
+        }
+
+        protected void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            AuthHelper.RequireRole(Roles.Admin);
+            string action, email, ip;
+            var rows = QueryLogs(out action, out email, out ip);
+            string csv = CsvExport.BuildCsv(rows);
+            AuditLog.Write("ExportCsv", "AuditLogs rows=" + rows.Rows.Count);
+            CsvExport.Download("cloudcampus-auditlogs-" + DateTime.Now.ToString("yyyyMMdd") + ".csv", csv);
+        }
+
+        private void Bind()
+        {
+            // Chỉ ghép mảnh WHERE cố định; mọi giá trị lọc đều qua SqlParameter.
+            // Không nạp toàn bộ bảng Users vào DropDownList để đảm bảo scale 10.000+ user.
+            string action, email, ip;
+            var rows = QueryLogs(out action, out email, out ip);
 
             var cmdLine = new System.Text.StringBuilder("C:\\CloudCampus\\Logs> audit --limit 200");
             if (action.Length > 0) cmdLine.Append(" --action=\"").Append(action).Append("\"");

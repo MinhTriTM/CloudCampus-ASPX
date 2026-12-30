@@ -375,16 +375,15 @@
     var h = document.querySelector("main.app-main h2, main.app-main h1");
     if (h) pageTitle = (h.textContent || "").replace(/\?$/, "").trim();
 
-    document.querySelectorAll(".table-wrap").forEach(function (wrap) {
-      if (wrap.querySelector(".cc-table-tools")) return;
-      var table = wrap.querySelector("table.data");
-      if (!table) return;
+    document.querySelectorAll("table.data").forEach(function (table) {
+      var wrap = table.closest(".table-wrap") || table.parentNode;
+      if (!wrap || wrap.querySelector('.cc-table-tools[data-for="' + (table.id || "tbl") + '"]')) return;
+      if (table.previousElementSibling && table.previousElementSibling.classList.contains("cc-table-tools")) return;
       var allRows = Array.prototype.slice.call(table.querySelectorAll("tr"));
       if (!allRows.length) return;
       var headerRow = allRows.find(function (tr) { return tr.querySelectorAll("th").length > 0; });
       if (!headerRow) return;
-      var dataRows = allRows.filter(function (tr) { return tr !== headerRow && tr.querySelectorAll("td").length > 1; });
-      if (dataRows.length === 0) return;
+      var dataRows = allRows.filter(function (tr) { return tr !== headerRow && tr.querySelectorAll("td").length > 0 && !(tr.querySelectorAll("td").length === 1 && tr.querySelector("td").colSpan > 1); });
 
       var ths = Array.prototype.slice.call(headerRow.querySelectorAll("th"));
       var colMeta = ths.map(function (th, idx) {
@@ -397,6 +396,7 @@
 
       var tools = document.createElement("div");
       tools.className = "cc-table-tools no-print";
+      if (table.id) tools.setAttribute("data-for", table.id);
       tools.innerHTML =
         '<div class="cc-table-search">' + ICONS.search +
         '<input type="text" placeholder="Lọc nhanh toàn bảng..." aria-label="Lọc nhanh toàn bảng" /></div>' +
@@ -406,7 +406,7 @@
           '<button type="button" class="cc-tbl-btn cc-tbl-btn-primary" data-act="report" title="Mở bản báo cáo in / lưu PDF">Xuất báo cáo</button>' +
           '<span class="cc-table-count">' + dataRows.length + ' dòng</span>' +
         '</div>';
-      wrap.insertBefore(tools, table);
+      table.parentNode.insertBefore(tools, table);
 
       // Tạo hàng lọc theo từng cột (ẩn mặc định để giao diện gọn sạch)
       var filterRow = document.createElement("tr");

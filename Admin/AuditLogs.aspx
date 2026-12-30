@@ -19,7 +19,11 @@
             <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
         </div>
         <span class="cmd-log-title"><asp:Label ID="lblCmdTitle" runat="server" /></span>
-        <span class="cmd-log-link" style="color:#94a3b8"><asp:Label ID="lblRowCount" runat="server" /></span>
+        <div class="no-print" style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0">
+            <asp:Button ID="btnExportCsv" runat="server" Text="Xuất CSV" CssClass="cc-tbl-btn" OnClick="btnExportCsv_Click" />
+            <button type="button" class="cc-tbl-btn cc-tbl-btn-primary" onclick="window.print()">Xuất báo cáo</button>
+            <span class="cmd-log-link" style="color:#94a3b8;margin-left:4px"><asp:Label ID="lblRowCount" runat="server" /></span>
+        </div>
     </div>
     <div class="cmd-log-body" style="max-height:calc(100dvh - 290px)">
         <asp:Literal ID="litAuditCmd" runat="server" />
