@@ -2,9 +2,13 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Hóa đơn - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Hóa đơn</h2>
-<p>Các lần thuê/gia hạn máy của bạn, kèm mức giảm giá đã áp dụng.</p></div>
+<p>Các lần thuê/gia hạn máy của bạn, kèm mã đơn hàng và mức giảm giá đã áp dụng.</p></div>
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"><Columns>
-<asp:BoundField DataField="InvoiceId" HeaderText="#" />
+<asp:TemplateField HeaderText="Mã đơn hàng">
+    <ItemTemplate>
+        <code class="mono"><%# FormatOrderCode(Eval("InvoiceId"), Eval("CreatedAt")) %></code>
+    </ItemTemplate>
+</asp:TemplateField>
 <asp:BoundField DataField="VmId" HeaderText="Máy" />
 <asp:BoundField DataField="Amount" HeaderText="Số tiền" DataFormatString="{0:N0} đ" />
 <asp:BoundField DataField="DiscountPercent" HeaderText="Giảm %" />

@@ -20,8 +20,44 @@ namespace CloudCampus
                 "WHERE Type IN ('Rent','Renew','DockerGpu','Refund')"));
             lblTickets.Text = DataAccess.Scalar("SELECT COUNT(*) FROM SupportTickets WHERE Status='Open'").ToString();
             litRevenueChart.Text = BuildRevenueChart();
-            gv.DataSource = DataAccess.Query("SELECT TOP 20 * FROM AuditLogs ORDER BY AuditId DESC");
-            gv.DataBind();
+            litAuditCmd.Text = BuildAuditConsole();
+        }
+
+        private string BuildAuditConsole()
+        {
+            var rows = DataAccess.Query(
+                "SELECT TOP 20 a.CreatedAt, a.Action, a.Detail, a.IpAddress, ISNULL(u.Email, 'system') AS UserEmail " +
+                "FROM AuditLogs a LEFT JOIN Users u ON u.UserId=a.UserId ORDER BY a.AuditId DESC");
+            if (rows.Rows.Count == 0)
+                return "<div class=\"cmd-log-empty\">(Chưa có bản ghi nhật ký nào.)</div>";
+
+            var sb = new StringBuilder();
+            foreach (System.Data.DataRow r in rows.Rows)
+            {
+                string ts = Convert.ToDateTime(r["CreatedAt"]).ToString("dd/MM/yyyy HH:mm:ss");
+                string action = Convert.ToString(r["Action"] ?? "");
+                string detail = Convert.ToString(r["Detail"] ?? "");
+                string ip = Convert.ToString(r["IpAddress"] ?? "-");
+                string email = Convert.ToString(r["UserEmail"] ?? "system");
+
+                string actClass = "act-info";
+                string actUpper = action.ToUpperInvariant();
+                if (actUpper.Contains("FAIL") || actUpper.Contains("ERR") || actUpper.Contains("DELETE") || actUpper.Contains("LOCK"))
+                    actClass = "act-err";
+                else if (actUpper.Contains("CANCEL") || actUpper.Contains("REFUND") || actUpper.Contains("WARN"))
+                    actClass = "act-warn";
+                else if (actUpper.Contains("LOGIN") || actUpper.Contains("ADD") || actUpper.Contains("RENT") || actUpper.Contains("DEPOSIT") || actUpper.Contains("CREATE"))
+                    actClass = "act-ok";
+
+                sb.Append("<div class=\"cmd-log-line\">");
+                sb.Append("<span class=\"cmd-ts\">[").Append(HttpUtility.HtmlEncode(ts)).Append("]</span> ");
+                sb.Append("<span class=\"cmd-act ").Append(actClass).Append("\">").Append(HttpUtility.HtmlEncode(action)).Append("</span> ");
+                sb.Append("<span class=\"cmd-user\">").Append(HttpUtility.HtmlEncode(email)).Append("</span> ");
+                sb.Append("<span class=\"cmd-detail\">").Append(HttpUtility.HtmlEncode(detail)).Append("</span> ");
+                sb.Append("<span class=\"cmd-ip\">@").Append(HttpUtility.HtmlEncode(ip)).Append("</span>");
+                sb.Append("</div>");
+            }
+            return sb.ToString();
         }
 
         /// <summary>

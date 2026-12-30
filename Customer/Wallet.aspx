@@ -3,7 +3,7 @@
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head-row">
     <div class="page-head">
-        <h2>Ví sinh viên</h2>
+        <h2>Ví của tôi</h2>
         <p>Thanh toán thuê máy, gia hạn và nhận hoàn tiền tức thì trong SQL Transaction nguyên tử.</p>
     </div>
     <div class="page-actions">
@@ -47,6 +47,11 @@
 <div class="table-wrap">
     <asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false">
         <Columns>
+            <asp:TemplateField HeaderText="Mã giao dịch">
+                <ItemTemplate>
+                    <code class="mono"><%# FormatTxCode(Eval("TransactionId"), Eval("CreatedAt")) %></code>
+                </ItemTemplate>
+            </asp:TemplateField>
             <asp:BoundField DataField="CreatedAt" HeaderText="Thời gian" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
             <asp:BoundField DataField="Type" HeaderText="Loại" />
             <asp:BoundField DataField="Amount" HeaderText="Số tiền" DataFormatString="{0:N0} đ" />

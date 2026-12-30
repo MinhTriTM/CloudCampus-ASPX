@@ -1,11 +1,12 @@
 <%@ Page Title="Giám sát hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Monitoring.aspx.cs" Inherits="CloudCampus.AdminMonitoring" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Giám sát hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="Monitoring.aspx" class="active">Giám sát</a></nav>
-<div class="page-head"><h2>Giám sát hệ thống</h2>
-<p>Mức dùng tài nguyên từng node, máy đang chạy và cảnh báo cần xử lý.
-Số liệu lấy trực tiếp từ database tại thời điểm tải trang
-(<asp:Label ID="lblCheckedAt" runat="server" />).</p></div>
+<uc:AdminNav runat="server" />
+<div class="page-head-row">
+    <div class="page-head"><h2>Giám sát hệ thống</h2></div>
+    <span class="badge stopped" style="font-size:12px">Cập nhật: <asp:Label ID="lblCheckedAt" runat="server" /></span>
+</div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
 <asp:Panel ID="pnlMain" runat="server">
@@ -14,6 +15,24 @@ Số liệu lấy trực tiếp từ database tại thời điểm tải trang
 <div class="kpi kpi-amber"><p class="kpi-label">Máy đang tắt / tạm ngưng</p><p class="kpi-value"><asp:Label ID="lblStopped" runat="server" /></p></div>
 <div class="kpi"><p class="kpi-label">Node đang hoạt động</p><p class="kpi-value"><asp:Label ID="lblNodes" runat="server" /></p></div>
 <div class="kpi kpi-indigo"><p class="kpi-label">Cảnh báo</p><p class="kpi-value"><asp:Label ID="lblAlerts" runat="server" /></p></div>
+</div>
+
+<!-- 4 vòng đo tổng công suất toàn cụm (CPU / RAM / SSD / GPU) -->
+<div class="card mon-gauges-card">
+    <h3 class="mon-sec-title">Tổng công suất cụm Node đang hoạt động</h3>
+    <asp:Literal ID="litClusterGauges" runat="server" />
+</div>
+
+<!-- 2 biểu đồ cạnh nhau: Donut trạng thái VM + Tải từng Node -->
+<div class="mon-charts-grid">
+    <div class="card mon-chart-card">
+        <h3 class="mon-sec-title">Phân bổ trạng thái máy ảo</h3>
+        <asp:Literal ID="litVmDonut" runat="server" />
+    </div>
+    <div class="card mon-chart-card">
+        <h3 class="mon-sec-title">Mức tải theo từng Node</h3>
+        <asp:Literal ID="litNodeBars" runat="server" />
+    </div>
 </div>
 
 <h3>Cảnh báo cần xử lý</h3>

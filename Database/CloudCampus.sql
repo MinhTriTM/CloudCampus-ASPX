@@ -291,6 +291,8 @@ IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'CreatedA
     ALTER TABLE Users ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
 IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'ReferredByUserId') IS NULL
     ALTER TABLE Users ADD ReferredByUserId INT NULL;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'LastSeenAt') IS NULL
+    ALTER TABLE Users ADD LastSeenAt DATETIME NULL;
 IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'UserId') IS NULL
     ALTER TABLE ApiKeys ADD UserId INT NOT NULL DEFAULT 0;
 IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'Name') IS NULL
@@ -325,6 +327,10 @@ IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'Descript
     ALTER TABLE Plans ADD Description NVARCHAR(500) NULL;
 IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'IsActive') IS NULL
     ALTER TABLE Plans ADD IsActive BIT NOT NULL DEFAULT 1;
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'BillingCycle') IS NULL
+    ALTER TABLE Plans ADD BillingCycle NVARCHAR(10) NOT NULL CONSTRAINT DF_Plans_BillingCycle DEFAULT 'Monthly';
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'SalePercent') IS NULL
+    ALTER TABLE Plans ADD SalePercent INT NOT NULL CONSTRAINT DF_Plans_SalePercent DEFAULT 0;
 IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Name') IS NULL
     ALTER TABLE Nodes ADD Name NVARCHAR(100) NOT NULL DEFAULT N'';
 IF OBJECT_ID('dbo.Nodes', 'U') IS NOT NULL AND COL_LENGTH('dbo.Nodes', 'Location') IS NULL
@@ -566,3 +572,72 @@ FROM (VALUES
 ) AS t(TableName);
 GO
 PRINT N'CloudCampus database sẵn sàng (script idempotent, chạy lại không xóa dữ liệu).';
+
+GO
+-- Index tối ưu quy mô 10.000+ người dùng (idempotent)
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Users_LastSeenAt' AND object_id=OBJECT_ID('dbo.Users'))
+    CREATE INDEX IX_Users_LastSeenAt ON dbo.Users(LastSeenAt DESC) INCLUDE (IsActive, RoleId);
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VirtualMachines_Status_ExpireAt' AND object_id=OBJECT_ID('dbo.VirtualMachines'))
+    CREATE INDEX IX_VirtualMachines_Status_ExpireAt ON dbo.VirtualMachines(Status, ExpireAt) INCLUDE (StartAt, UserId, PlanId, NodeId);
+IF OBJECT_ID('dbo.VirtualMachines', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_VirtualMachines_UserId_VmId' AND object_id=OBJECT_ID('dbo.VirtualMachines'))
+    CREATE INDEX IX_VirtualMachines_UserId_VmId ON dbo.VirtualMachines(UserId, VmId DESC);
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Transactions_Type_CreatedAt' AND object_id=OBJECT_ID('dbo.Transactions'))
+    CREATE INDEX IX_Transactions_Type_CreatedAt ON dbo.Transactions(Type, CreatedAt) INCLUDE (Amount);
+IF OBJECT_ID('dbo.Transactions', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Transactions_UserId_TransactionId' AND object_id=OBJECT_ID('dbo.Transactions'))
+    CREATE INDEX IX_Transactions_UserId_TransactionId ON dbo.Transactions(UserId, TransactionId DESC);
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Invoices_VmId_UserId_Status' AND object_id=OBJECT_ID('dbo.Invoices'))
+    CREATE INDEX IX_Invoices_VmId_UserId_Status ON dbo.Invoices(VmId, UserId, Status) INCLUDE (Amount, CreatedAt, PeriodStart, PeriodEnd);
+IF OBJECT_ID('dbo.Invoices', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_Invoices_UserId_InvoiceId' AND object_id=OBJECT_ID('dbo.Invoices'))
+    CREATE INDEX IX_Invoices_UserId_InvoiceId ON dbo.Invoices(UserId, InvoiceId DESC);
+IF OBJECT_ID('dbo.UsageLogs', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_UsageLogs_VmId_RecordedAt' AND object_id=OBJECT_ID('dbo.UsageLogs'))
+    CREATE INDEX IX_UsageLogs_VmId_RecordedAt ON dbo.UsageLogs(VmId, RecordedAt DESC, UsageId DESC) INCLUDE (CpuPercent, RamPercent, BandwidthMb);
+IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_AuditLogs_UserId_AuditId' AND object_id=OBJECT_ID('dbo.AuditLogs'))
+    CREATE INDEX IX_AuditLogs_UserId_AuditId ON dbo.AuditLogs(UserId, AuditId DESC);
+IF OBJECT_ID('dbo.SupportTickets', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_SupportTickets_Open' AND object_id=OBJECT_ID('dbo.SupportTickets'))
+    CREATE INDEX IX_SupportTickets_Open ON dbo.SupportTickets(Status) WHERE Status = 'Open';
+GO
+
+GO
+-- Soft-delete & thời gian tạo gói (idempotent)
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'CreatedAt') IS NULL
+    ALTER TABLE dbo.Plans ADD CreatedAt DATETIME NOT NULL CONSTRAINT DF_Plans_CreatedAt DEFAULT GETDATE();
+IF OBJECT_ID('dbo.FirewallRules', 'U') IS NOT NULL AND COL_LENGTH('dbo.FirewallRules', 'IsActive') IS NULL
+    ALTER TABLE dbo.FirewallRules ADD IsActive BIT NOT NULL CONSTRAINT DF_FirewallRules_IsActive DEFAULT 1;
+IF OBJECT_ID('dbo.Snapshots', 'U') IS NOT NULL AND COL_LENGTH('dbo.Snapshots', 'IsActive') IS NULL
+    ALTER TABLE dbo.Snapshots ADD IsActive BIT NOT NULL CONSTRAINT DF_Snapshots_IsActive DEFAULT 1;
+GO
+
+GO
+-- Trạng thái chi tiết của gói dịch vụ (Active / Scheduled / OutOfStock / Discontinued)
+IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'PlanStatus') IS NULL
+    ALTER TABLE dbo.Plans ADD PlanStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Plans_PlanStatus DEFAULT 'Active';
+GO
+
+GO
+-- Hệ thống Chat hỗ trợ & phân công KTV tối ưu công việc (idempotent)
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NULL
+CREATE TABLE dbo.ChatThreads (
+    ThreadId INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerUserId INT NOT NULL REFERENCES Users(UserId),
+    AssignedTechUserId INT NULL REFERENCES Users(UserId),
+    Subject NVARCHAR(150) NOT NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Open',
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+IF OBJECT_ID('dbo.ChatMessages', 'U') IS NULL
+CREATE TABLE dbo.ChatMessages (
+    MessageId INT IDENTITY(1,1) PRIMARY KEY,
+    ThreadId INT NOT NULL REFERENCES ChatThreads(ThreadId),
+    SenderUserId INT NOT NULL REFERENCES Users(UserId),
+    SenderRole NVARCHAR(20) NOT NULL,
+    Body NVARCHAR(1000) NOT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatThreads_Assigned_Status' AND object_id=OBJECT_ID('dbo.ChatThreads'))
+    CREATE INDEX IX_ChatThreads_Assigned_Status ON dbo.ChatThreads(AssignedTechUserId, Status, UpdatedAt DESC);
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatThreads_Customer' AND object_id=OBJECT_ID('dbo.ChatThreads'))
+    CREATE INDEX IX_ChatThreads_Customer ON dbo.ChatThreads(CustomerUserId, UpdatedAt DESC);
+IF OBJECT_ID('dbo.ChatMessages', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatMessages_ThreadId' AND object_id=OBJECT_ID('dbo.ChatMessages'))
+    CREATE INDEX IX_ChatMessages_ThreadId ON dbo.ChatMessages(ThreadId, MessageId ASC);
+GO
