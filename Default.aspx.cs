@@ -51,19 +51,16 @@ namespace CloudCampus
                     lnkKpi1.NavigateUrl = "~/Admin/Users.aspx";
                     lblKpi1Label.Text = "Người dùng";
                     lblKpi1Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM Users"));
-                    lblKpi1Sub.Text = "tài khoản hệ thống";
                     lblKpi1Cta.Text = "Quản lý người dùng →";
 
                     lnkKpi2.NavigateUrl = "~/Admin/Monitoring.aspx";
                     lblKpi2Label.Text = "Máy ảo đang chạy";
                     lblKpi2Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM VirtualMachines WHERE Status='Running'"));
-                    lblKpi2Sub.Text = "trên tất cả node";
                     lblKpi2Cta.Text = "Xem giám sát →";
 
                     lnkKpi3.NavigateUrl = "~/Admin/Nodes.aspx";
                     lblKpi3Label.Text = "Node hoạt động";
                     lblKpi3Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM Nodes WHERE IsActive=1"));
-                    lblKpi3Sub.Text = "cụm sẵn sàng";
                     lblKpi3Cta.Text = "Quản lý Node →";
 
                     lnkAct1.NavigateUrl = "~/Admin/Dashboard.aspx";
@@ -83,19 +80,16 @@ namespace CloudCampus
                     lnkKpi1.NavigateUrl = "~/Tech/Nodes.aspx";
                     lblKpi1Label.Text = "Node hoạt động";
                     lblKpi1Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM Nodes WHERE IsActive=1"));
-                    lblKpi1Sub.Text = "cụm vật lý";
                     lblKpi1Cta.Text = "Xem tài nguyên Node →";
 
                     lnkKpi2.NavigateUrl = "~/Tech/Tickets.aspx";
                     lblKpi2Label.Text = "Ticket đang mở";
                     lblKpi2Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM SupportTickets WHERE Status IN ('Open','InProgress')"));
-                    lblKpi2Sub.Text = "cần xử lý";
                     lblKpi2Cta.Text = "Xử lý ticket →";
 
                     lnkKpi3.NavigateUrl = "~/Tech/Nodes.aspx";
                     lblKpi3Label.Text = "Máy ảo hệ thống";
                     lblKpi3Value.Text = Convert.ToString(SafeScalar("SELECT COUNT(*) FROM VirtualMachines WHERE Status<>'Cancelled'"));
-                    lblKpi3Sub.Text = "đang vận hành";
                     lblKpi3Cta.Text = "Kiểm tra cụm →";
 
                     lnkAct1.NavigateUrl = "~/Tech/Nodes.aspx";
@@ -120,19 +114,16 @@ namespace CloudCampus
                     lnkKpi1.NavigateUrl = "~/Customer/MyMachines.aspx";
                     lblKpi1Label.Text = "Máy ảo của tôi";
                     lblKpi1Value.Text = Convert.ToString(vms);
-                    lblKpi1Sub.Text = "máy đang hoạt động";
                     lblKpi1Cta.Text = "Mở máy ảo của tôi →";
 
                     lnkKpi2.NavigateUrl = "~/Customer/Wallet.aspx";
                     lblKpi2Label.Text = "Ví của tôi";
                     lblKpi2Value.Text = string.Format("{0:N0} đ", bal);
-                    lblKpi2Sub.Text = "sẵn sàng thuê gói";
                     lblKpi2Cta.Text = "Đi đến ví của tôi →";
 
                     lnkKpi3.NavigateUrl = "~/Customer/Invoices.aspx";
                     lblKpi3Label.Text = "Hóa đơn";
                     lblKpi3Value.Text = Convert.ToString(inv);
-                    lblKpi3Sub.Text = "chứng từ đã lưu";
                     lblKpi3Cta.Text = "Xem hóa đơn điện tử →";
 
                     lnkAct1.NavigateUrl = "~/Customer/Plans.aspx";
