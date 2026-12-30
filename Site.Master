@@ -50,6 +50,8 @@
         <nav class="top-nav" aria-label="Điều hướng chính">
             <a href="/Default.aspx" data-group="Khám phá">Trang chủ</a>
             <a href="/Customer/Plans.aspx" data-group="Khám phá">Gói dịch vụ</a>
+            <asp:HyperLink ID="lnkAdminHeader" runat="server" Visible="false" NavigateUrl="~/Admin/Dashboard.aspx"
+                data-group="Quản trị" CssClass="top-nav-admin">Quản trị</asp:HyperLink>
         </nav>
 
         <div class="userbox">

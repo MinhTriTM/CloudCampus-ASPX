@@ -31,6 +31,7 @@ namespace CloudCampus
             phCustomer.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Customer;
             phAdmin.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             phTech.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Technician;
+            lnkAdminHeader.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             lnkHeaderCart.Visible = !loggedIn || AuthHelper.CurrentRole == Roles.Customer;
         }
 
