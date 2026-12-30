@@ -1,10 +1,7 @@
-<%@ Page Title="Cài đặt hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="SystemSettings.aspx.cs" Inherits="CloudCampus.AdminSystemSettings" %>
+<%@ Page Title="Cài đặt hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="SystemSettings.aspx.cs" Inherits="CloudCampus.AdminSystemSettings" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Cài đặt hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<p><a href="Dashboard.aspx">Tổng quan</a> · <a href="Plans.aspx">Gói</a> ·
-<a href="Nodes.aspx">Node</a> · <a href="Users.aspx">Người dùng</a> ·
-<a href="Coupons.aspx">Mã giảm giá</a> · <a href="Reports.aspx">Báo cáo</a> ·
-<a href="Monitoring.aspx">Giám sát</a> · <a href="SystemSettings.aspx">Cài đặt hệ thống</a></p>
+<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="Monitoring.aspx">Giám sát</a><a href="SystemSettings.aspx" class="active">Cài đặt hệ thống</a></nav>
 <div class="page-head"><h2>Cài đặt hệ thống</h2>
 <p>Bật/tắt thông báo bảo trì, mức giảm giá theo kỳ thuê và thưởng giới thiệu.
 Giá trị hiện tại được nạp từ bảng Settings; chưa có dòng nào thì dùng mặc định

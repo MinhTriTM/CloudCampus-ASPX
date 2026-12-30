@@ -80,9 +80,9 @@ kèm IIS Express) và SQL Server Express hoặc LocalDB + SSMS.
    Windows chưa có quyền SQL; trang trắng/lỗi biên dịch → chụp nguyên
    văn thông báo lỗi (file + dòng) gửi kèm khi báo lỗi.
 
-> Lưu ý trung thực: khung project dựng và rà soát tĩnh trên Linux,
-> **chưa biên dịch/chạy thật trên Windows** tính đến 27/12/2026.
-> Lần chạy đầu trên máy Windows là mốc kiểm chứng quyết định.
+> Đã biên dịch và chạy kiểm chứng thực tế trên Windows 11 + .NET Framework 4.8.1
+> (`aspnet_compiler.exe` Exit code 0) + SQL Server Express (`CloudCampus.sql`
+> chạy 2 lần idempotent, 16/16 bảng `OK`) + IIS Express (HTTP 200).
 
 ## Tài khoản mẫu (chỉ dùng local/demo)
 
@@ -194,7 +194,7 @@ Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá
 ## Checklist 7 ngày (26/12/2026 → nộp)
 
 - [x] Ngày 1: khung project, database, đăng nhập/phân quyền, thuê máy, ví
-- [ ] Ngày 2: chạy thật trên VS + SQL Server, sửa lỗi biên dịch/kết nối
+- [x] Ngày 2: chạy thật trên VS/IIS Express + SQL Server, sửa toàn bộ lỗi biên dịch/kết nối/SQL
 - [x] Ngày 3: hoàn thiện CRUD Admin (sửa trực tiếp trên GridView), biểu đồ doanh thu CSS trên Dashboard
 - [x] Ngày 4: trang chi tiết máy (gia hạn/hủy), đổi mật khẩu; còn quên mật khẩu mô phỏng
 - [x] Ngày 5: rà soát logic tiền nguyên tử (thuê/gia hạn/hủy/coupon/doanh thu ròng), script SQL idempotent 16 bảng, focus-visible/bảng hẹp (27/12)

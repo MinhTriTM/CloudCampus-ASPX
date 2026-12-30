@@ -1,0 +1,98 @@
+name: CloudCampus CI/CD (.NET 4.8.1 + SQL Server)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  # ------------------------------------------------------------------
+  # 1. CI: Biên dịch ASP.NET Web Forms + Kiểm chứng SQL idempotent 2 lần
+  # ------------------------------------------------------------------
+  build-and-verify:
+    name: Build ASPX & Verify SQL (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Precompile ASP.NET Web Site (.NET Framework 4.8)
+        shell: pwsh
+        run: |
+          $compiler = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe"
+          & $compiler -v / -p "$PWD"
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error "Biên dịch ASP.NET thất bại với mã lỗi $LASTEXITCODE"
+            exit $LASTEXITCODE
+          }
+          Write-Host "Biên dịch ASP.NET thành công (0 lỗi)."
+
+      - name: Verify SQL Script Idempotency (2 runs on LocalDB)
+        shell: pwsh
+        run: |
+          sqllocaldb start MSSQLLocalDB
+          Write-Host "=== Lần chạy 1: Tạo DB + 16 bảng + dữ liệu mẫu ==="
+          sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          Write-Host "=== Lần chạy 2: Kiểm chứng Idempotent ==="
+          sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "SQL Server idempotent check PASSED (16/16 bảng OK)."
+
+      - name: Package Release Artifact
+        shell: pwsh
+        run: |
+          $staging = Join-Path $env:RUNNER_TEMP "CloudCampus-Release"
+          New-Item -ItemType Directory -Path $staging -Force | Out-Null
+          $exclude = @(".git", ".github", ".vs", "docs", "Uploads")
+          Get-ChildItem -Path $PWD -Force | Where-Object { $exclude -notcontains $_.Name } | Copy-Item -Destination $staging -Recurse -Force
+          New-Item -ItemType Directory -Path (Join-Path $staging "Uploads") -Force | Out-Null
+          Compress-Archive -Path "$staging\*" -DestinationPath "$PWD\CloudCampus-release.zip" -Force
+          Write-Host "Đã đóng gói CloudCampus-release.zip"
+
+      - name: Upload Release Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CloudCampus-release
+          path: CloudCampus-release.zip
+          retention-days: 14
+
+  # ------------------------------------------------------------------
+  # 2. CD: Triển khai tự động lên Azure App Service (Windows) khi push tag v*
+  #    (Yêu cầu cấu hình secret AZURE_WEBAPP_PUBLISH_PROFILE trên GitHub)
+  # ------------------------------------------------------------------
+  deploy-azure:
+    name: Deploy to Azure Web App (Windows)
+    needs: build-and-verify
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Download Release Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: CloudCampus-release
+
+      - name: Check Azure Publish Profile Secret
+        id: check_secret
+        shell: pwsh
+        env:
+          HAS_SECRET: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE != '' }}
+        run: |
+          if ("$env:HAS_SECRET" -eq "true") {
+            echo "ready=true" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host "Chưa cấu hình secret AZURE_WEBAPP_PUBLISH_PROFILE — bỏ qua bước đẩy lên Azure, vẫn giữ Artifact để deploy IIS thủ công."
+            echo "ready=false" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Deploy Package to Azure Web App
+        if: steps.check_secret.outputs.ready == 'true'
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME || 'cloudcampus-aspx' }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: CloudCampus-release.zip

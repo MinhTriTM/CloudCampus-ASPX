@@ -1,10 +1,7 @@
-<%@ Page Title="Giám sát hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Monitoring.aspx.cs" Inherits="CloudCampus.AdminMonitoring" %>
+<%@ Page Title="Giám sát hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Monitoring.aspx.cs" Inherits="CloudCampus.AdminMonitoring" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Giám sát hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<p><a href="Dashboard.aspx">Tổng quan</a> · <a href="Plans.aspx">Gói</a> ·
-<a href="Nodes.aspx">Node</a> · <a href="Users.aspx">Người dùng</a> ·
-<a href="Coupons.aspx">Mã giảm giá</a> · <a href="Reports.aspx">Báo cáo</a> ·
-<a href="Monitoring.aspx">Giám sát</a></p>
+<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="Monitoring.aspx" class="active">Giám sát</a></nav>
 <div class="page-head"><h2>Giám sát hệ thống</h2>
 <p>Mức dùng tài nguyên từng node, máy đang chạy và cảnh báo cần xử lý.
 Số liệu lấy trực tiếp từ database tại thời điểm tải trang
@@ -12,11 +9,11 @@ Số liệu lấy trực tiếp từ database tại thời điểm tải trang
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
 <asp:Panel ID="pnlMain" runat="server">
-<div class="grid">
-<div class="card"><h3>Máy đang chạy</h3><p class="price"><asp:Label ID="lblRunning" runat="server" /></p></div>
-<div class="card"><h3>Máy đang tắt / tạm ngưng</h3><p class="price"><asp:Label ID="lblStopped" runat="server" /></p></div>
-<div class="card"><h3>Node đang hoạt động</h3><p class="price"><asp:Label ID="lblNodes" runat="server" /></p></div>
-<div class="card"><h3>Cảnh báo</h3><p class="price"><asp:Label ID="lblAlerts" runat="server" /></p></div>
+<div class="kpi-grid">
+<div class="kpi kpi-teal"><p class="kpi-label">Máy đang chạy</p><p class="kpi-value"><asp:Label ID="lblRunning" runat="server" /></p></div>
+<div class="kpi kpi-amber"><p class="kpi-label">Máy đang tắt / tạm ngưng</p><p class="kpi-value"><asp:Label ID="lblStopped" runat="server" /></p></div>
+<div class="kpi"><p class="kpi-label">Node đang hoạt động</p><p class="kpi-value"><asp:Label ID="lblNodes" runat="server" /></p></div>
+<div class="kpi kpi-indigo"><p class="kpi-label">Cảnh báo</p><p class="kpi-value"><asp:Label ID="lblAlerts" runat="server" /></p></div>
 </div>
 
 <h3>Cảnh báo cần xử lý</h3>

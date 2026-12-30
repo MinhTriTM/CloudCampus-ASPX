@@ -1,90 +1,285 @@
-<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.master.cs" Inherits="CloudCampus.SiteMaster" %>
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="CloudCampus.SiteMaster" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">CloudCampus</asp:ContentPlaceHolder></title>
-    <link href="~/Content/site.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+    <link href="~/Content/site.css?v=5-ultra" rel="stylesheet" />
     <script>
-    // Áp giao diện đã lưu trước khi vẽ trang để tránh nhấp nháy sáng/tối.
+    // Áp chế độ Sáng/Tối tức thì trước khi trình duyệt vẽ để chống nhấp nháy FOUC
     (function () {
         try {
             var t = localStorage.getItem('cloudcampus-theme');
-            if (t === 'dark' || t === 'light')
+            if (t === 'dark' || t === 'light') {
                 document.documentElement.setAttribute('data-theme', t);
-        } catch (e) { /* localStorage bị chặn: giữ giao diện sáng mặc định */ }
+            }
+        } catch (e) { }
     })();
-    function ccToggleTheme() {
-        var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        var next = cur === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('cloudcampus-theme', next); } catch (e) { }
-        var b = document.getElementById('btnTheme');
-        if (b) b.textContent = next === 'dark' ? '☀ Sáng' : '☾ Tối';
-    }
-    document.addEventListener('DOMContentLoaded', function () {
-        var b = document.getElementById('btnTheme');
-        if (b && document.documentElement.getAttribute('data-theme') === 'dark')
-            b.textContent = '☀ Sáng';
-    });
     </script>
 </head>
 <body>
 <form id="form1" runat="server">
     <header class="top">
-        <a class="logo" href="/Default.aspx"><span class="logo-mark">☁</span>CloudCampus</a>
-        <nav>
-            <a href="/Default.aspx">Trang chủ</a>
-            <a href="/Default.aspx#bang-gia">Bảng giá</a>
-            <a href="/Customer/Plans.aspx">Gói dịch vụ</a>
-            <a href="/Compare.aspx">So sánh gói</a>
-            <a href="/Status.aspx">Trạng thái</a>
-            <a href="/Guide.aspx">Hướng dẫn</a>
-            <a href="/Help.aspx">Trợ giúp</a>
-            <asp:PlaceHolder ID="phCustomer" runat="server" Visible="false">
-                <a href="/Customer/MyMachines.aspx">Máy của tôi</a>
-                <a href="/Customer/Wallet.aspx">Ví</a>
-                <a href="/Customer/Invoices.aspx">Hóa đơn</a>
-                <a href="/Customer/Notifications.aspx">Thông báo</a>
-                <a href="/Customer/ApiKeys.aspx">API Key</a>
-                <a href="/Customer/Snapshots.aspx">Snapshot</a>
-                <a href="/Customer/Marketplace.aspx">Ứng dụng</a>
-                <a href="/Customer/DockerGpu.aspx">Docker GPU</a>
-                <a href="/Customer/Reports.aspx">Báo cáo</a>
-                <a href="/Customer/Referral.aspx">Giới thiệu</a>
-                <a href="/Customer/Profile.aspx">Hồ sơ</a>
-                <a href="/Customer/Support.aspx">Hỗ trợ</a>
-            </asp:PlaceHolder>
-            <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
-                <a href="/Admin/Dashboard.aspx">Quản trị</a>
-                <a href="/Admin/Monitoring.aspx">Giám sát</a>
-                <a href="/Admin/ExportCsv.aspx">Xuất CSV</a>
-                <a href="/Admin/SystemSettings.aspx">Cài đặt hệ thống</a>
-                <a href="/Admin/AuditLogs.aspx">Nhật ký</a>
-            </asp:PlaceHolder>
-            <asp:PlaceHolder ID="phTech" runat="server" Visible="false">
-                <a href="/Tech/Nodes.aspx">Kỹ thuật</a>
-            </asp:PlaceHolder>
+        <div class="top-left">
+            <button type="button" id="btnMobileMenu" class="mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+            <a class="logo" href="/Default.aspx">
+                <span class="logo-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                    </svg>
+                </span>
+                <span>CloudCampus</span>
+                <span class="logo-badge">EDU</span>
+            </a>
+        </div>
+
+        <nav class="top-nav" aria-label="Điều hướng chính">
+            <a href="/Default.aspx" data-group="Khám phá">Trang chủ</a>
+            <a href="/Customer/Plans.aspx" data-group="Khám phá">Gói dịch vụ</a>
+            <a href="/Compare.aspx" data-group="Khám phá">So sánh</a>
+            <a href="/Status.aspx" data-group="Khám phá">Trạng thái</a>
+            <a href="/Guide.aspx" data-group="Tài liệu">Hướng dẫn</a>
+            <a href="/Help.aspx" data-group="Tài liệu">Trợ giúp</a>
         </nav>
+
         <div class="userbox">
-            <button type="button" id="btnTheme" class="theme-toggle"
-                onclick="ccToggleTheme()" title="Chuyển giao diện sáng/tối">☾ Tối</button>
-            <asp:Label ID="lblUser" runat="server" />
+            <button type="button" id="btnCmdOpen" class="cmd-trigger" title="Tìm nhanh trang &amp; thao tác (Ctrl+K)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <span class="cmd-label">Tìm nhanh...</span>
+                <span class="cmd-kbd">Ctrl K</span>
+            </button>
+            <button type="button" id="btnTheme" class="theme-toggle" onclick="ccToggleTheme()" title="Chuyển giao diện Sáng / Tối">Tối</button>
+            <a id="btnConsoleJump" class="btn btn-sm console-jump" href="/Customer/MyMachines.aspx">Vào Console</a>
+            <span id="userChip" class="user-chip">
+                <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>
+                <span class="user-chip-text"><asp:Label ID="lblUser" runat="server" /></span>
+            </span>
             <asp:HyperLink ID="lnkChangePassword" runat="server" Visible="false"
-                NavigateUrl="~/Account/ChangePassword.aspx" ForeColor="White">Đổi mật khẩu</asp:HyperLink>
+                NavigateUrl="~/Account/ChangePassword.aspx" CssClass="user-link">Đổi mật khẩu</asp:HyperLink>
             <asp:LinkButton ID="btnLogout" runat="server" Visible="false"
-                OnClick="btnLogout_Click">Đăng xuất</asp:LinkButton>
+                OnClick="btnLogout_Click" CssClass="user-link">Đăng xuất</asp:LinkButton>
             <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Account/Login.aspx"
                 CssClass="btn-login">Đăng nhập</asp:HyperLink>
             <asp:HyperLink ID="lnkRegister" runat="server" NavigateUrl="~/Account/Register.aspx"
-                CssClass="btn">Bắt đầu miễn phí</asp:HyperLink>
+                CssClass="btn btn-sm">Bắt đầu miễn phí</asp:HyperLink>
         </div>
     </header>
-    <main>
-        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
-    </main>
-    <footer>CloudCampus — nền tảng cloud cho sinh viên · Bài tập lớn ASP.NET Web Forms 4.8.1</footer>
+
+    <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <aside id="workspaceSidebar" class="workspace-sidebar" aria-label="Điều hướng bảng điều khiển">
+            <asp:PlaceHolder ID="phCustomer" runat="server" Visible="false">
+                <p class="sb-group-title">Hạ tầng Compute</p>
+                <a href="/Customer/MyMachines.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+                    Máy của tôi
+                </a>
+                <a href="/Customer/Plans.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    Thuê gói dịch vụ
+                </a>
+                <a href="/Customer/DockerGpu.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+                    Docker GPU theo giờ
+                </a>
+                <a href="/Customer/Marketplace.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                    Ứng dụng 1 chạm
+                </a>
+                <a href="/Customer/Snapshots.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Ảnh chụp Snapshot
+                </a>
+
+                <p class="sb-group-title">Tài chính &amp; Hóa đơn</p>
+                <a href="/Customer/Wallet.aspx" data-role-link="1" data-group="Tài chính">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    Ví sinh viên
+                </a>
+                <a href="/Customer/Invoices.aspx" data-role-link="1" data-group="Tài chính">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                    Hóa đơn điện tử
+                </a>
+                <a href="/Customer/Reports.aspx" data-role-link="1" data-group="Tài chính">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Báo cáo chi tiêu
+                </a>
+                <a href="/Customer/Referral.aspx" data-role-link="1" data-group="Tài chính">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    Giới thiệu bạn bè
+                </a>
+
+                <p class="sb-group-title">Bảo mật &amp; Tài khoản</p>
+                <a href="/Customer/ApiKeys.aspx" data-role-link="1" data-group="Bảo mật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                    API Keys
+                </a>
+                <a href="/Customer/Notifications.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    Thông báo
+                </a>
+                <a href="/Customer/Profile.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Hồ sơ cá nhân
+                </a>
+                <a href="/Customer/Support.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Hỗ trợ kỹ thuật
+                </a>
+            </asp:PlaceHolder>
+
+            <asp:PlaceHolder ID="phAdmin" runat="server" Visible="false">
+                <p class="sb-group-title">Điều hành hệ thống</p>
+                <a href="/Admin/Dashboard.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    Tổng quan quản trị
+                </a>
+                <a href="/Admin/Monitoring.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    Giám sát tài nguyên
+                </a>
+                <a href="/Admin/Reports.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Báo cáo doanh thu
+                </a>
+
+                <p class="sb-group-title">Danh mục &amp; Người dùng</p>
+                <a href="/Admin/Plans.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    Quản lý gói dịch vụ
+                </a>
+                <a href="/Admin/Nodes.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/></svg>
+                    Quản lý Node vật lý
+                </a>
+                <a href="/Admin/Users.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Người dùng &amp; Ví
+                </a>
+                <a href="/Admin/Coupons.aspx" data-role-link="1" data-group="Quản trị">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                    Mã giảm giá
+                </a>
+
+                <p class="sb-group-title">An toàn &amp; Cấu hình</p>
+                <a href="/Admin/AuditLogs.aspx" data-role-link="1" data-group="Hệ thống">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    Nhật ký kiểm toán
+                </a>
+                <a href="/Admin/ExportCsv.aspx" data-role-link="1" data-group="Hệ thống">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Xuất báo cáo CSV
+                </a>
+                <a href="/Admin/SystemSettings.aspx" data-role-link="1" data-group="Hệ thống">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Cài đặt hệ thống
+                </a>
+            </asp:PlaceHolder>
+
+            <asp:PlaceHolder ID="phTech" runat="server" Visible="false">
+                <p class="sb-group-title">Vận hành hạ tầng</p>
+                <a href="/Tech/Nodes.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/></svg>
+                    Tài nguyên Node
+                </a>
+                <a href="/Tech/Tickets.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    Ticket sự cố
+                </a>
+            </asp:PlaceHolder>
+
+            <p class="sb-group-title">Truy cập nhanh</p>
+            <a href="/Status.aspx" data-group="Khám phá">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Trạng thái cụm Node
+            </a>
+            <a href="/Compare.aspx" data-group="Khám phá">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                So sánh gói dịch vụ
+            </a>
+            <a href="/Guide.aspx" data-group="Tài liệu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Hướng dẫn RDP / SSH
+            </a>
+
+            <div class="sb-footer-card">
+                <strong>Phím tắt nhanh</strong>
+                Nhấn <code>Ctrl + K</code> để mở thanh tìm kiếm tức thì mọi tính năng CloudCampus.
+            </div>
+        </aside>
+
+        <main class="app-main">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--on-surface)">
+                    <span class="logo-mark" style="width:30px;height:30px;border-radius:9px">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                        </svg>
+                    </span>
+                    CloudCampus
+                </a>
+                <p>Nền tảng hạ tầng Cloud GPU &amp; VPS tối ưu cho sinh viên nghiên cứu AI, đồ án tốt nghiệp và thực hành quản trị hệ thống.</p>
+                <span class="status-pill"><span class="status-dot"></span>Tất cả cụm Node hoạt động ổn định</span>
+            </div>
+            <div class="footer-col">
+                <h4>Hạ tầng</h4>
+                <a href="/Customer/Plans.aspx">Thuê VPS &amp; GPU</a>
+                <a href="/Customer/DockerGpu.aspx">Docker GPU theo giờ</a>
+                <a href="/Compare.aspx">So sánh cấu hình</a>
+                <a href="/Status.aspx">Trạng thái cụm Node</a>
+            </div>
+            <div class="footer-col">
+                <h4>Tài liệu</h4>
+                <a href="/Guide.aspx">Hướng dẫn RDP / SSH / NAS</a>
+                <a href="/Help.aspx">Câu hỏi thường gặp (FAQ)</a>
+                <a href="/Customer/Marketplace.aspx">Kho ứng dụng 1 chạm</a>
+            </div>
+            <div class="footer-col">
+                <h4>Tài khoản</h4>
+                <a href="/Account/Login.aspx">Đăng nhập Console</a>
+                <a href="/Account/Register.aspx">Tạo tài khoản sinh viên</a>
+                <a href="/Customer/Wallet.aspx">Ví điện tử sinh viên</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 CloudCampus — ASP.NET Web Forms (.NET Framework 4.8.1 + SQL Server)</span>
+            <span class="mono">PBKDF2-SHA256 · Parameterized SQL · Atomic Billing</span>
+        </div>
+    </footer>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <div id="cmdBackdrop" class="cmd-backdrop" role="dialog" aria-modal="true" aria-label="Tìm nhanh CloudCampus">
+        <div class="cmd-dialog">
+            <div class="cmd-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="cmdInput" class="cmd-input" placeholder="Gõ tên trang hoặc thao tác (vd: GPU, Ví, Hóa đơn, Tối)..." autocomplete="off" />
+                <span class="cmd-kbd">ESC</span>
+            </div>
+            <div id="cmdList" class="cmd-list"></div>
+            <div class="cmd-foot">
+                <span>Dùng phím <strong>↑ ↓</strong> để chọn, <strong>Enter</strong> để mở</span>
+                <span class="mono">CloudCampus Quick Jump</span>
+            </div>
+        </div>
+    </div>
 </form>
+<script src="/Scripts/cloudcampus-ui.js?v=5-ultra" defer="defer"></script>
 </body>
 </html>

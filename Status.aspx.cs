@@ -45,7 +45,8 @@ namespace CloudCampus
                 lblRunningMachines.Text =
                     (running == null || running == DBNull.Value ? 0 : Convert.ToInt32(running)).ToString();
 
-                var view = BuildView(nodes, out var activeCount);
+                int activeCount;
+                var view = BuildView(nodes, out activeCount);
                 lblActiveNodes.Text = activeCount.ToString();
                 lblTotalNodes.Text = nodes.Rows.Count.ToString();
                 lblEmpty.Visible = nodes.Rows.Count == 0;

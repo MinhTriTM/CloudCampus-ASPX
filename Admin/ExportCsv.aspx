@@ -1,4 +1,4 @@
-<%@ Page Title="Xuất CSV" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ExportCsv.aspx.cs" Inherits="CloudCampus.AdminExportCsv" %>
+<%@ Page Title="Xuất CSV" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="ExportCsv.aspx.cs" Inherits="CloudCampus.AdminExportCsv" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Xuất CSV - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <nav class="subnav"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="ExportCsv.aspx" class="active">Xuất CSV</a><a href="AuditLogs.aspx">Nhật ký</a></nav>

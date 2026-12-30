@@ -422,7 +422,7 @@ namespace CloudCampus
                         DateTime expireAt;
                         decimal monthly;
                         using (var cmd = new SqlCommand(
-                            SELECT vm.NodeId, vm.ExpireAt, " +
+                            "SELECT vm.NodeId, vm.ExpireAt, " +
                             "p.CpuCores, p.RamGb, p.SsdGb, p.GpuCount, p.PricePerMonth " +
                             "FROM VirtualMachines vm WITH (UPDLOCK) " +
                             "JOIN Plans p ON p.PlanId=vm.PlanId " +

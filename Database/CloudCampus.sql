@@ -265,7 +265,7 @@ BEGIN
 END
 GO
 
-/* ---------- Bổ sung đủ cột cho DB cũ (idempotent) ----------
+/* ---------- Bổ sung đủ cột cho DB cũ (idempotent) ---------- */
 /* Bảng đã có từ bản cũ mà thiếu cột nào thì thêm cột đó kèm DEFAULT để
    không lỗi trên dữ liệu cũ; cột khóa chính identity của bảng cũ được
    giữ nguyên. Chạy lại: COL_LENGTH đã có giá trị nên bỏ qua hết. */
@@ -471,6 +471,8 @@ IF OBJECT_ID('dbo.AuditLogs', 'U') IS NOT NULL AND COL_LENGTH('dbo.AuditLogs', '
     ALTER TABLE AuditLogs ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
 
 GO
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
 /* Index tạo ở batch RIÊNG sau khi đã đủ cột: SQL Server biên dịch cả batch
    trước khi chạy, nên nếu CREATE INDEX nằm cùng batch với ALTER TABLE ADD
    cột (vd IdempotencyKey) thì DB cũ thiếu cột sẽ lỗi Invalid column name

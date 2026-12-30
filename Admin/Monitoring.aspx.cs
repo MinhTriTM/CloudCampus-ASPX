@@ -44,7 +44,8 @@ namespace CloudCampus
                 alerts.Columns.Add("Level", typeof(string));
                 alerts.Columns.Add("Message", typeof(string));
 
-                var view = BuildNodeView(nodes, alerts, out var activeCount);
+                int activeCount;
+            var view = BuildNodeView(nodes, alerts, out activeCount);
                 lblNodes.Text = activeCount + "/" + nodes.Rows.Count;
 
                 var suspended = Convert.ToInt32(c["Suspended"]);

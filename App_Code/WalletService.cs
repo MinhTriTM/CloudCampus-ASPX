@@ -37,7 +37,7 @@ namespace CloudCampus
             return ChangeBalance(userId, amount, "Deposit", note, idempotencyKey);
         }
 
-        internal static string NormalizeKey(string idempotencyKey)
+        public static string NormalizeKey(string idempotencyKey)
         {
             if (string.IsNullOrWhiteSpace(idempotencyKey)) return null;
             var key = idempotencyKey.Trim();
@@ -46,7 +46,7 @@ namespace CloudCampus
 
         /// <summary>Request token đã ghi giao dịch chưa (kiểm tra trong
         /// transaction của thao tác tiền, khóa theo index unique).</summary>
-        internal static bool HasProcessedRequest(SqlConnection conn,
+        public static bool HasProcessedRequest(SqlConnection conn,
             SqlTransaction tx, int userId, string idempotencyKey)
         {
             var key = NormalizeKey(idempotencyKey);
@@ -61,7 +61,7 @@ namespace CloudCampus
             }
         }
 
-        internal static bool IsUniqueViolation(SqlException ex)
+        public static bool IsUniqueViolation(SqlException ex)
         {
             return ex.Number == 2601 || ex.Number == 2627;
         }

@@ -1,4 +1,4 @@
-<%@ Page Title="Trạng thái hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Status.aspx.cs" Inherits="CloudCampus.SystemStatus" %>
+<%@ Page Title="Trạng thái hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Status.aspx.cs" Inherits="CloudCampus.SystemStatus" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Trạng thái hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Trạng thái hệ thống</h2>

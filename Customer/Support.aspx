@@ -1,4 +1,4 @@
-<%@ Page Title="Hỗ trợ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Support.aspx.cs" Inherits="CloudCampus.CustomerSupport" %>
+<%@ Page Title="Hỗ trợ" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Support.aspx.cs" Inherits="CloudCampus.CustomerSupport" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Hỗ trợ - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <div class="page-head"><h2>Hỗ trợ</h2>

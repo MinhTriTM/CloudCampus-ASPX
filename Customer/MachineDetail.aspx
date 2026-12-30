@@ -1,8 +1,11 @@
-<%@ Page Title="Chi tiết máy" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="MachineDetail.aspx.cs" Inherits="CloudCampus.MachineDetail" %>
+<%@ Page Title="Chi tiết máy" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="MachineDetail.aspx.cs" Inherits="CloudCampus.MachineDetail" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Chi tiết máy - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<p><a href="MyMachines.aspx">← Máy của tôi</a></p>
-<h2>Chi tiết máy <asp:Label ID="lblVmId" runat="server" /></h2>
+<div class="page-head">
+<p style="margin-bottom:8px"><a class="btn ghost btn-sm" href="MyMachines.aspx">← Quay lại Máy của tôi</a></p>
+<h2>Chi tiết máy ảo #<asp:Label ID="lblVmId" runat="server" /></h2>
+<p>Theo dõi thông số phần cứng, trạng thái sử dụng tài nguyên, gia hạn và lịch sử hóa đơn của máy.</p>
+</div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 <asp:Panel ID="pnlDetail" runat="server">
 <div class="grid">
@@ -48,13 +51,13 @@ trước khi hủy, thao tác này không khôi phục được.</div>
 <p>Gia hạn trừ tiền từ ví nội bộ; không đủ số dư máy sẽ bị tạm dừng (Suspended).
 Máy đã hủy không thể bật/gia hạn lại.</p></div>
 <h3>Hóa đơn của máy này</h3>
-<asp:GridView ID="gvInvoices" runat="server" CssClass="data" AutoGenerateColumns="false"
+<div class="table-wrap"><asp:GridView ID="gvInvoices" runat="server" CssClass="data" AutoGenerateColumns="false"
  EmptyDataText="Chưa có hóa đơn."><Columns>
 <asp:BoundField DataField="InvoiceId" HeaderText="#" />
 <asp:BoundField DataField="Amount" HeaderText="Số tiền (đ)" DataFormatString="{0:N0}" />
 <asp:BoundField DataField="DiscountPercent" HeaderText="Giảm (%)" />
 <asp:BoundField DataField="Status" HeaderText="Trạng thái" HtmlEncode="true" />
 <asp:BoundField DataField="CreatedAt" HeaderText="Ngày" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
-</Columns></asp:GridView>
+</Columns></asp:GridView></div>
 </asp:Panel>
 </asp:Content>

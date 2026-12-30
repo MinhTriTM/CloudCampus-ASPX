@@ -1,0 +1,28 @@
+# escape=`
+# CloudCampus — ASP.NET Web Forms (.NET Framework 4.8.1) Windows IIS Container
+# Lưu ý: Yêu cầu Docker Desktop chuyển sang chế độ "Switch to Windows containers".
+
+FROM mcr.microsoft.com/dotnet/framework/aspnet:4.8-windowsservercore-ltsc2022
+
+SHELL ["powershell", "-Command", "$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue';"]
+
+WORKDIR C:\inetpub\wwwroot
+
+# Dọn thư mục mặc định IIS
+RUN Remove-Item -Recurse -Force C:\inetpub\wwwroot\*
+
+# Sao chép toàn bộ mã nguồn Web Site Project
+COPY . C:\inetpub\wwwroot\
+
+# Đảm bảo thư mục Uploads tồn tại và IIS_IUSRS có quyền ghi ảnh hỗ trợ
+RUN if (!(Test-Path C:\inetpub\wwwroot\Uploads)) { New-Item -ItemType Directory -Path C:\inetpub\wwwroot\Uploads | Out-Null }; `
+    icacls C:\inetpub\wwwroot\Uploads /grant "IIS_IUSRS:(OI)(CI)M" /T | Out-Null
+
+# Biên dịch trước (precompile check) để phát hiện lỗi ngay lúc build image
+RUN & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\aspnet_compiler.exe" -v / -p C:\inetpub\wwwroot
+
+EXPOSE 80
+
+# Kiểm tra sức khỏe container qua trang Status công khai
+HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 `
+    CMD powershell -Command "try { $r = Invoke-WebRequest -Uri http://localhost/Status.aspx -UseBasicParsing -TimeoutSec 5; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"

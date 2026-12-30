@@ -1,0 +1,14 @@
+.git
+.gitignore
+.github
+.vs
+docs
+*.md
+*.log
+*.user
+*.suo
+.env
+docker-compose.yml
+Dockerfile
+Uploads/*
+!Uploads/.gitkeep
