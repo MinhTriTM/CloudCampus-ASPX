@@ -2,55 +2,35 @@
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Quản lý gói - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
 <nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx" class="active">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a></nav>
-<div class="page-head"><h2>Quản lý gói dịch vụ</h2><p>Thêm gói tháng/năm với giá gốc trước, sau này bật/điều chỉnh % giảm giá (Sale) bất kỳ lúc nào mà không mất giá gốc.</p></div>
+<div class="page-head-row">
+    <div class="page-head">
+        <h2>Quản lý gói dịch vụ</h2>
+        <p>Sửa trực tiếp chu kỳ (Tháng/Năm), giá gốc, % giảm giá (Sale) hoặc bấm <strong>+ Thêm gói mới</strong> để tạo gói.</p>
+    </div>
+    <div class="page-actions">
+        <a class="btn" href="PlanAdd.aspx">+ Thêm gói mới</a>
+    </div>
+</div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
-<div class="grid" style="margin-bottom:16px">
-    <div class="card">
-        <h3>Thêm gói mới</h3>
-        <label>Tên gói</label><asp:TextBox ID="txtName" runat="server" placeholder="VD: VPS Pro L (Năm)" />
-        <label>Danh mục</label>
-        <asp:DropDownList ID="ddlCategory" runat="server">
-            <asp:ListItem>VPS</asp:ListItem>
-            <asp:ListItem>GPU</asp:ListItem>
-            <asp:ListItem>Storage</asp:ListItem>
-            <asp:ListItem>API</asp:ListItem>
-        </asp:DropDownList>
-        <label>Chu kỳ thanh toán</label>
-        <asp:DropDownList ID="ddlBillingCycle" runat="server">
-            <asp:ListItem Value="Monthly" Text="Gói tháng (Monthly)" />
-            <asp:ListItem Value="Yearly" Text="Gói năm (Yearly)" />
-        </asp:DropDownList>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>CpuCores</label><asp:TextBox ID="txtCpuCores" runat="server" Text="0" /></div>
-            <div><label>RamGb</label><asp:TextBox ID="txtRamGb" runat="server" Text="0" /></div>
-            <div><label>SsdGb</label><asp:TextBox ID="txtSsdGb" runat="server" Text="0" /></div>
-            <div><label>GpuCount</label><asp:TextBox ID="txtGpuCount" runat="server" Text="0" /></div>
+<div class="card" style="margin-bottom:16px">
+    <h3 style="margin-top:0">Áp Sale (%) nhanh</h3>
+    <div style="display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div style="min-width:210px">
+            <label style="margin-top:0">Phạm vi áp dụng</label>
+            <asp:DropDownList ID="ddlSaleTarget" runat="server" style="margin-bottom:0">
+                <asp:ListItem Value="ALL_MONTHLY" Text="Tất cả Gói tháng" />
+                <asp:ListItem Value="ALL_YEARLY" Text="Tất cả Gói năm" />
+                <asp:ListItem Value="ALL" Text="Tất cả mọi gói" />
+            </asp:DropDownList>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-            <div><label>Giá theo giờ (đ)</label><asp:TextBox ID="txtPricePerHour" runat="server" Text="0" /></div>
-            <div><label>Giá gốc / kỳ (đ)</label><asp:TextBox ID="txtPricePerMonth" runat="server" placeholder="VD: 199000" /></div>
+        <div style="width:150px">
+            <label style="margin-top:0">Mức Sale (0–90%)</label>
+            <asp:TextBox ID="txtBulkSale" runat="server" Text="0" TextMode="Number" style="margin-bottom:0" />
         </div>
-        <label>Sale ban đầu (%) — để 0 nếu chưa sale</label>
-        <asp:TextBox ID="txtSalePercent" runat="server" Text="0" TextMode="Number" />
-        <label>Mô tả ngắn</label>
-        <asp:TextBox ID="txtDescription" runat="server" placeholder="Phù hợp cho..." />
-        <asp:Button ID="btnAdd" runat="server" Text="Thêm gói" CssClass="btn" OnClick="btnAdd_Click" />
+        <asp:Button ID="btnApplySale" runat="server" Text="Áp dụng Sale" CssClass="btn secondary" OnClick="btnApplySale_Click" style="margin:0" />
     </div>
-
-    <div class="card">
-        <h3>Áp Sale (%) nhanh</h3>
-        <p class="muted" style="margin-top:0;font-size:13px">Chọn gói (hoặc toàn bộ gói tháng / gói năm) rồi đặt % giảm giá. Giá gốc được giữ nguyên — đặt về <strong>0%</strong> để hủy sale.</p>
-        <label>Phạm vi áp dụng</label>
-        <asp:DropDownList ID="ddlSaleTarget" runat="server">
-            <asp:ListItem Value="ALL_MONTHLY" Text="Tất cả Gói tháng" />
-            <asp:ListItem Value="ALL_YEARLY" Text="Tất cả Gói năm" />
-            <asp:ListItem Value="ALL" Text="Tất cả mọi gói" />
-        </asp:DropDownList>
-        <label>Mức giảm giá Sale (%) — 0 đến 90</label>
-        <asp:TextBox ID="txtBulkSale" runat="server" Text="0" TextMode="Number" />
-        <asp:Button ID="btnApplySale" runat="server" Text="Áp dụng Sale" CssClass="btn secondary" OnClick="btnApplySale_Click" />
-    </div>
+    <p class="muted" style="margin:8px 0 0;font-size:12.5px">Giá gốc luôn được giữ nguyên — đặt về <strong>0%</strong> để hủy sale.</p>
 </div>
 
 <p>Bấm <strong>Sửa</strong> trên từng dòng để sửa trực tiếp <strong>Chu kỳ</strong>, <strong>Giá gốc</strong>, <strong>Sale (%)</strong>, rồi <strong>Lưu</strong> hoặc <strong>Hủy</strong>.</p>

@@ -8,7 +8,16 @@ namespace CloudCampus
     public partial class AdminPlans : Page
     {
         protected void Page_Load(object sender, EventArgs e)
-        { AuthHelper.RequireRole(Roles.Admin); if (!IsPostBack) Bind(); }
+        {
+            AuthHelper.RequireRole(Roles.Admin);
+            if (!IsPostBack)
+            {
+                var added = Request.QueryString["added"];
+                if (!string.IsNullOrWhiteSpace(added))
+                    ShowMsg("Đã thêm gói mới: " + added + ".", true);
+                Bind();
+            }
+        }
 
         private void Bind()
         { gv.DataSource = DataAccess.Query("SELECT * FROM Plans ORDER BY BillingCycle, PricePerMonth, PlanId"); gv.DataBind(); }
@@ -51,38 +60,6 @@ namespace CloudCampus
         {
             return category == "VPS" || category == "GPU" ||
                    category == "Storage" || category == "API";
-        }
-
-        protected void btnAdd_Click(object sender, EventArgs e)
-        {
-            int cpu, ram, ssd, gpu, salePct; decimal priceHour, priceMonth;
-            var name = txtName.Text.Trim();
-            var category = ddlCategory.SelectedValue;
-            var cycle = PlanPricing.NormalizeCycle(ddlBillingCycle.SelectedValue);
-            var desc = txtDescription.Text.Trim();
-            if (name.Length == 0 || !IsValidCategory(category) ||
-                !TryNonNegativeInt(txtCpuCores.Text, out cpu) ||
-                !TryNonNegativeInt(txtRamGb.Text, out ram) ||
-                !TryNonNegativeInt(txtSsdGb.Text, out ssd) ||
-                !TryNonNegativeInt(txtGpuCount.Text, out gpu) ||
-                !TryNonNegativeDecimal(txtPricePerHour.Text, out priceHour) ||
-                !TryNonNegativeDecimal(txtPricePerMonth.Text, out priceMonth) ||
-                !TrySalePercent(txtSalePercent.Text, out salePct))
-            { ShowMsg("Dữ liệu gói không hợp lệ: kiểm tra tên, giá không âm và Sale từ 0 đến 90%.", false); return; }
-
-            DataAccess.Execute(
-                "INSERT INTO Plans(Name,Category,BillingCycle,CpuCores,RamGb,SsdGb,GpuCount,PricePerHour,PricePerMonth,SalePercent,Description) " +
-                "VALUES(@Name,@Category,@Cycle,@CpuCores,@RamGb,@SsdGb,@GpuCount,@PricePerHour,@PricePerMonth,@SalePercent,@Description)",
-                DataAccess.Param("@Name", name), DataAccess.Param("@Category", category),
-                DataAccess.Param("@Cycle", cycle),
-                DataAccess.Param("@CpuCores", cpu), DataAccess.Param("@RamGb", ram),
-                DataAccess.Param("@SsdGb", ssd), DataAccess.Param("@GpuCount", gpu),
-                DataAccess.Param("@PricePerHour", priceHour), DataAccess.Param("@PricePerMonth", priceMonth),
-                DataAccess.Param("@SalePercent", salePct),
-                DataAccess.Param("@Description", desc.Length == 0 ? (object)DBNull.Value : desc));
-            AuditLog.Write("AdminAdd", "Plans " + name + " (" + cycle + ", sale " + salePct + "%)");
-            ShowMsg("Đã thêm gói " + name + " (" + (cycle == "Yearly" ? "Gói năm" : "Gói tháng") + ").", true);
-            Bind();
         }
 
         protected void btnApplySale_Click(object sender, EventArgs e)
