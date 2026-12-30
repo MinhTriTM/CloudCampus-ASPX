@@ -148,7 +148,10 @@
     var isConsoleRoute = path.indexOf("/customer/") === 0 ||
                          path.indexOf("/admin/") === 0 ||
                          path.indexOf("/tech/") === 0 ||
-                         path === "/" || path === "/default.aspx";
+                         path === "/" || path === "/default.aspx" ||
+                         path === "/status.aspx" || path === "/compare.aspx" ||
+                         path === "/guide.aspx" || path === "/help.aspx" ||
+                         path === "/account/changepassword.aspx";
     if (isConsoleRoute && hasRoleLinks) {
       document.body.classList.add("is-console");
     }
