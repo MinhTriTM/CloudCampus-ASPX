@@ -14,6 +14,19 @@ namespace CloudCampus
             lnkUserChip.Visible = loggedIn;
             if (loggedIn)
             {
+                // Cập nhật LastSeenAt để Admin theo dõi trạng thái Online/Offline (giới hạn 30 giây/lần)
+                try
+                {
+                    var lastPing = Session["CC_LAST_SEEN_PING"] as DateTime?;
+                    if (!lastPing.HasValue || (DateTime.Now - lastPing.Value).TotalSeconds >= 30)
+                    {
+                        DataAccess.Execute("UPDATE Users SET LastSeenAt=GETDATE() WHERE UserId=@uid",
+                            DataAccess.Param("@uid", AuthHelper.CurrentUserId.Value));
+                        Session["CC_LAST_SEEN_PING"] = DateTime.Now;
+                    }
+                }
+                catch { /* Không làm gián đoạn tải trang nếu DB cũ chưa có cột LastSeenAt */ }
+
                 // HtmlEncode chống XSS khi hiển thị tên người dùng.
                 lblUser.Text = HttpUtility.HtmlEncode(AuthHelper.CurrentUserName) + " (" +
                     HttpUtility.HtmlEncode(AuthHelper.CurrentRole) + ")";

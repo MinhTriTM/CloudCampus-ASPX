@@ -291,6 +291,8 @@ IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'CreatedA
     ALTER TABLE Users ADD CreatedAt DATETIME NOT NULL DEFAULT (GETDATE());
 IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'ReferredByUserId') IS NULL
     ALTER TABLE Users ADD ReferredByUserId INT NULL;
+IF OBJECT_ID('dbo.Users', 'U') IS NOT NULL AND COL_LENGTH('dbo.Users', 'LastSeenAt') IS NULL
+    ALTER TABLE Users ADD LastSeenAt DATETIME NULL;
 IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'UserId') IS NULL
     ALTER TABLE ApiKeys ADD UserId INT NOT NULL DEFAULT 0;
 IF OBJECT_ID('dbo.ApiKeys', 'U') IS NOT NULL AND COL_LENGTH('dbo.ApiKeys', 'Name') IS NULL
