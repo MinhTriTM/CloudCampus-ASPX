@@ -1236,6 +1236,44 @@ aside.workspace-sidebar a.nav-active svg { opacity: 1; color: var(--primary); }
   gap: 8px;
 }
 
+/* Nút xem giỏ hàng trên Header (cạnh phải thanh tìm kiếm) */
+.header-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface);
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.header-cart-btn:hover {
+  background: var(--surface-container);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+.header-cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;

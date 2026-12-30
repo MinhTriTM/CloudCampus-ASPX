@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=26-cart" rel="stylesheet" />
+    <link href="~/Content/site.css?v=27-hcart" rel="stylesheet" />
     <script>
     // Áp chế độ Sáng/Tối & trạng thái thu gọn sidebar tức thì để chống nhấp nháy FOUC
     (function () {
@@ -60,6 +60,14 @@
                 <span class="cmd-label">Tìm nhanh...</span>
                 <span class="cmd-kbd">Ctrl K</span>
             </button>
+            <asp:HyperLink ID="lnkHeaderCart" runat="server" NavigateUrl="~/Customer/Cart.aspx"
+                CssClass="header-cart-btn" ToolTip="Xem giỏ hàng" aria-label="Xem giỏ hàng">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <asp:Label ID="lblHeaderCartBadge" runat="server" Visible="false" CssClass="header-cart-badge" />
+            </asp:HyperLink>
             <a id="btnConsoleJump" class="btn btn-sm console-jump" href="/Customer/MyMachines.aspx">Vào Console</a>
             <asp:HyperLink ID="lnkUserChip" runat="server" Visible="false" CssClass="user-chip" ToolTip="Mở hồ sơ &amp; cài đặt tài khoản">
                 <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>

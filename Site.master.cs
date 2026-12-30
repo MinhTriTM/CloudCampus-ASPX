@@ -31,6 +31,18 @@ namespace CloudCampus
             phCustomer.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Customer;
             phAdmin.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Admin;
             phTech.Visible = loggedIn && AuthHelper.CurrentRole == Roles.Technician;
+            lnkHeaderCart.Visible = !loggedIn || AuthHelper.CurrentRole == Roles.Customer;
+        }
+
+        protected override void OnPreRender(EventArgs e)
+        {
+            base.OnPreRender(e);
+            if (lnkHeaderCart.Visible)
+            {
+                int count = CartService.Count;
+                lblHeaderCartBadge.Visible = count > 0;
+                lblHeaderCartBadge.Text = count > 99 ? "99+" : count.ToString();
+            }
         }
     }
 }
