@@ -1348,6 +1348,101 @@ aside.workspace-sidebar a.nav-active svg { opacity: 1; color: var(--primary); }
   box-shadow: 0 3px 10px rgba(239, 68, 68, 0.28);
 }
 
+/* ==========================================================================
+   Khung Nhật ký thao tác kiểu dòng lệnh CMD (Admin/Dashboard.aspx)
+   ========================================================================== */
+.cmd-log-win {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  background: #0b1120;
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.28);
+  margin-bottom: 24px;
+}
+.cmd-log-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #111827;
+  border-bottom: 1px solid #1f2937;
+}
+.cmd-log-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cmd-log-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  display: inline-block;
+}
+.cmd-log-dots .dot-r { background: #ef4444; }
+.cmd-log-dots .dot-y { background: #f59e0b; }
+.cmd-log-dots .dot-g { background: #10b981; }
+.cmd-log-title {
+  flex: 1;
+  min-width: 0;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cmd-log-link {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 11.5px;
+  color: #38bdf8;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.cmd-log-link:hover { text-decoration: underline; }
+.cmd-log-body {
+  padding: 14px 16px 16px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #e2e8f0;
+}
+.cmd-log-line {
+  padding: 2px 6px;
+  border-radius: 6px;
+  word-break: break-word;
+}
+.cmd-log-line:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+.cmd-ts { color: #64748b; }
+.cmd-act { font-weight: 700; padding: 0 5px; border-radius: 4px; }
+.cmd-act.act-ok { color: #34d399; background: rgba(16, 185, 129, 0.12); }
+.cmd-act.act-info { color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+.cmd-act.act-warn { color: #fbbf24; background: rgba(245, 158, 11, 0.14); }
+.cmd-act.act-err { color: #f87171; background: rgba(239, 68, 68, 0.14); }
+.cmd-user { color: #a5b4fc; }
+.cmd-detail { color: #e2e8f0; }
+.cmd-ip { color: #64748b; font-size: 11.5px; }
+.cmd-log-empty { color: #94a3b8; font-style: italic; }
+.cmd-log-prompt {
+  margin-top: 8px;
+  padding-left: 6px;
+  color: #34d399;
+}
+.cmd-log-cursor {
+  display: inline-block;
+  color: #38bdf8;
+  font-weight: 700;
+  animation: cmdBlink 1.1s step-end infinite;
+}
+@keyframes cmdBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
 main.app-main {
   max-width: 1320px;
   width: 100%;
