@@ -11,9 +11,6 @@ namespace CloudCampus
         protected void Page_Load(object sender, EventArgs e)
         {
             AuthHelper.RequireRole(Roles.Technician, Roles.Admin);
-            bool isAdmin = AuthHelper.CurrentRole == Roles.Admin;
-            phAdminNav.Visible = isAdmin;
-            phTechNav.Visible = !isAdmin;
             if (!IsPostBack) Bind();
         }
         private void Bind()

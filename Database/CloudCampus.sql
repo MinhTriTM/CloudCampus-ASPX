@@ -612,3 +612,32 @@ GO
 IF OBJECT_ID('dbo.Plans', 'U') IS NOT NULL AND COL_LENGTH('dbo.Plans', 'PlanStatus') IS NULL
     ALTER TABLE dbo.Plans ADD PlanStatus NVARCHAR(20) NOT NULL CONSTRAINT DF_Plans_PlanStatus DEFAULT 'Active';
 GO
+
+GO
+-- Hệ thống Chat hỗ trợ & phân công KTV tối ưu công việc (idempotent)
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NULL
+CREATE TABLE dbo.ChatThreads (
+    ThreadId INT IDENTITY(1,1) PRIMARY KEY,
+    CustomerUserId INT NOT NULL REFERENCES Users(UserId),
+    AssignedTechUserId INT NULL REFERENCES Users(UserId),
+    Subject NVARCHAR(150) NOT NULL,
+    Status NVARCHAR(20) NOT NULL DEFAULT 'Open',
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+    UpdatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+IF OBJECT_ID('dbo.ChatMessages', 'U') IS NULL
+CREATE TABLE dbo.ChatMessages (
+    MessageId INT IDENTITY(1,1) PRIMARY KEY,
+    ThreadId INT NOT NULL REFERENCES ChatThreads(ThreadId),
+    SenderUserId INT NOT NULL REFERENCES Users(UserId),
+    SenderRole NVARCHAR(20) NOT NULL,
+    Body NVARCHAR(1000) NOT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()
+);
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatThreads_Assigned_Status' AND object_id=OBJECT_ID('dbo.ChatThreads'))
+    CREATE INDEX IX_ChatThreads_Assigned_Status ON dbo.ChatThreads(AssignedTechUserId, Status, UpdatedAt DESC);
+IF OBJECT_ID('dbo.ChatThreads', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatThreads_Customer' AND object_id=OBJECT_ID('dbo.ChatThreads'))
+    CREATE INDEX IX_ChatThreads_Customer ON dbo.ChatThreads(CustomerUserId, UpdatedAt DESC);
+IF OBJECT_ID('dbo.ChatMessages', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatMessages_ThreadId' AND object_id=OBJECT_ID('dbo.ChatMessages'))
+    CREATE INDEX IX_ChatMessages_ThreadId ON dbo.ChatMessages(ThreadId, MessageId ASC);
+GO

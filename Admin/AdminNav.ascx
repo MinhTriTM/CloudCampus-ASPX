@@ -17,6 +17,7 @@
             case "audit": active = path.EndsWith("/admin/auditlogs.aspx"); break;
             case "settings": active = path.EndsWith("/admin/systemsettings.aspx"); break;
             case "tickets": active = path.EndsWith("/tech/tickets.aspx"); break;
+            case "chat": active = path.EndsWith("/tech/chat.aspx"); break;
         }
         return active ? "active" : "";
     }
@@ -32,4 +33,5 @@
     <a href="/Admin/ExportCsv.aspx" class="<%= NavClass("export") %>">Xuất CSV</a>
     <a href="/Admin/AuditLogs.aspx" class="<%= NavClass("audit") %>">Nhật ký</a>
     <a href="/Tech/Tickets.aspx" class="<%= NavClass("tickets") %>">Ticket</a>
+    <a href="/Tech/Chat.aspx" class="<%= NavClass("chat") %>">Chat</a>
 </nav>
