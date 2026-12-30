@@ -77,7 +77,7 @@ namespace CloudCampus
                 }
 
                 bool active = ((CheckBox)row.FindControl("chkActive")).Checked;
-                updates.Add(Tuple.Create(nodeId, name, location, cpu, ram, ssd, gpu, Tuple.Create(active)));
+                updates.Add(Tuple.Create(nodeId, name, location, cpu, ram, ssd, gpu, active));
             }
 
             foreach (var u in updates)
