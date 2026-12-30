@@ -1,7 +1,8 @@
 <%@ Page Title="Quản lý node" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Nodes.aspx.cs" Inherits="CloudCampus.AdminNodes" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Quản lý node - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx" class="active">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a></nav>
+<uc:AdminNav runat="server" />
 <div class="page-head-row">
     <div class="page-head">
         <h2>Quản lý Node vật lý</h2>

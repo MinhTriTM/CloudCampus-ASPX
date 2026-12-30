@@ -1,7 +1,8 @@
 <%@ Page Title="Mã giảm giá" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Coupons.aspx.cs" Inherits="CloudCampus.AdminCoupons" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Mã giảm giá - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Monitoring.aspx">Giám sát</a><a href="Coupons.aspx" class="active">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="AuditLogs.aspx">Nhật ký</a><a href="/Tech/Tickets.aspx">Ticket</a></nav>
+<uc:AdminNav runat="server" />
 <div class="page-head"><h2>Mã giảm giá</h2><p>Tạo mới, chỉnh sửa giới hạn lượt dùng hoặc ngừng hiệu lực mã khuyến mãi.</p></div>
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 <div class="card"><h3>Thêm mới</h3><label>Code</label><asp:TextBox ID="txtCode" runat="server" />

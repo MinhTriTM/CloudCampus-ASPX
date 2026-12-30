@@ -1,7 +1,8 @@
 <%@ Page Title="Nhật ký hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="AuditLogs.aspx.cs" Inherits="CloudCampus.AdminAuditLogs" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Nhật ký hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Monitoring.aspx">Giám sát</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="AuditLogs.aspx" class="active">Nhật ký</a><a href="/Tech/Tickets.aspx">Ticket</a></nav>
+<uc:AdminNav runat="server" />
 <div class="page-head"><h2>Nhật ký hệ thống</h2></div>
 <div class="filter-bar">
 <div class="field"><label>Hành động chứa</label>

@@ -1,17 +1,8 @@
 <%@ Page Title="Quản trị" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Dashboard.aspx.cs" Inherits="CloudCampus.AdminDashboard" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Quản trị - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav" aria-label="Điều hướng quản trị">
-    <a href="Dashboard.aspx" class="active">Tổng quan</a>
-    <a href="Plans.aspx">Gói</a>
-    <a href="Nodes.aspx">Node</a>
-    <a href="Users.aspx">Người dùng</a>
-    <a href="Monitoring.aspx">Giám sát</a>
-    <a href="Coupons.aspx">Mã giảm giá</a>
-    <a href="Reports.aspx">Báo cáo</a>
-    <a href="AuditLogs.aspx">Nhật ký</a>
-    <a href="/Tech/Tickets.aspx">Ticket</a>
-</nav>
+<uc:AdminNav runat="server" />
 
 <div class="page-head">
     <h2>Tổng quan điều hành hệ thống</h2>

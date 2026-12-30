@@ -1,7 +1,8 @@
 <%@ Page Title="Giám sát hệ thống" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Monitoring.aspx.cs" Inherits="CloudCampus.AdminMonitoring" %>
+<%@ Register Src="~/Admin/AdminNav.ascx" TagPrefix="uc" TagName="AdminNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Giám sát hệ thống - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav" aria-label="Điều hướng quản trị"><a href="Dashboard.aspx">Tổng quan</a><a href="Plans.aspx">Gói</a><a href="Nodes.aspx">Node</a><a href="Users.aspx">Người dùng</a><a href="Coupons.aspx">Mã giảm giá</a><a href="Reports.aspx">Báo cáo</a><a href="Monitoring.aspx" class="active">Giám sát</a></nav>
+<uc:AdminNav runat="server" />
 <div class="page-head"><h2>Giám sát hệ thống</h2>
 <p>Mức dùng tài nguyên từng node, máy đang chạy và cảnh báo cần xử lý.
 Số liệu lấy trực tiếp từ database tại thời điểm tải trang

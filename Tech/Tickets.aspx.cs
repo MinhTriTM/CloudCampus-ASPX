@@ -9,7 +9,13 @@ namespace CloudCampus
     {
 
         protected void Page_Load(object sender, EventArgs e)
-        { AuthHelper.RequireRole(Roles.Technician, Roles.Admin); if (!IsPostBack) Bind(); }
+        {
+            AuthHelper.RequireRole(Roles.Technician, Roles.Admin);
+            bool isAdmin = AuthHelper.CurrentRole == Roles.Admin;
+            phAdminNav.Visible = isAdmin;
+            phTechNav.Visible = !isAdmin;
+            if (!IsPostBack) Bind();
+        }
         private void Bind()
         {
             gv.DataSource = DataAccess.Query("SELECT * FROM SupportTickets ORDER BY TicketId DESC");
