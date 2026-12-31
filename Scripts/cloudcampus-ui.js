@@ -29,19 +29,30 @@
   };
 
   function updateThemeButton() {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     var btn = document.getElementById("btnTheme");
-    if (!btn) return;
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    btn.innerHTML = (isDark ? ICONS.sun : ICONS.moon) + "<span>" + (isDark ? "Sáng" : "Tối") + "</span>";
-    btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    if (btn) {
+      var isDark = cur === "dark";
+      btn.innerHTML = (isDark ? ICONS.sun : ICONS.moon) + "<span>" + (isDark ? "Sáng" : "Tối") + "</span>";
+      btn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    }
+    document.querySelectorAll("[data-theme-choice]").forEach(function (el) {
+      var active = el.getAttribute("data-theme-choice") === cur;
+      el.classList.toggle("secondary", !active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+    });
   }
 
-  window.ccToggleTheme = function () {
-    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    var next = cur === "dark" ? "light" : "dark";
+  window.ccSetTheme = function (theme) {
+    var next = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", next);
     try { localStorage.setItem("cloudcampus-theme", next); } catch (e) { }
     updateThemeButton();
+  };
+
+  window.ccToggleTheme = function () {
+    var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    window.ccSetTheme(cur === "dark" ? "light" : "dark");
   };
 
   // Điền nhanh tài khoản Demo (Account/Login.aspx)
@@ -136,7 +147,11 @@
 
     var isConsoleRoute = path.indexOf("/customer/") === 0 ||
                          path.indexOf("/admin/") === 0 ||
-                         path.indexOf("/tech/") === 0;
+                         path.indexOf("/tech/") === 0 ||
+                         path === "/" || path === "/default.aspx" ||
+                         path === "/status.aspx" || path === "/compare.aspx" ||
+                         path === "/guide.aspx" || path === "/help.aspx" ||
+                         path === "/account/changepassword.aspx";
     if (isConsoleRoute && hasRoleLinks) {
       document.body.classList.add("is-console");
     }
@@ -152,21 +167,6 @@
         if (!activeLabel) activeLabel = (a.textContent || "").trim();
       }
     });
-
-    if (isConsoleRoute) {
-      var mainEl = document.querySelector("main.app-main");
-      if (mainEl && !mainEl.querySelector(".cc-breadcrumb")) {
-        var area = path.indexOf("/admin/") === 0 ? "Quản trị"
-                 : path.indexOf("/tech/") === 0 ? "Kỹ thuật"
-                 : "Khách hàng";
-        var bc = document.createElement("div");
-        bc.className = "cc-breadcrumb";
-        bc.innerHTML = '<a href="/Default.aspx">CloudCampus</a><span class="sep">/</span>' +
-          '<span>' + area + '</span>' +
-          (activeLabel ? '<span class="sep">/</span><span class="cur">' + activeLabel + '</span>' : '');
-        mainEl.insertBefore(bc, mainEl.firstChild);
-      }
-    }
 
     var userLabel = document.querySelector('[id$="lblUser"]');
     var avatar = document.getElementById("userAvatar");
@@ -188,17 +188,64 @@
     var backdrop = document.getElementById("drawerBackdrop");
     if (!btn || !sidebar || !backdrop) return;
 
-    function toggle(open) {
+    // Gắn tooltip tên mục cho icon khi thanh bên thu gọn (kiểu VisionCleanse)
+    sidebar.querySelectorAll("a").forEach(function (a) {
+      if (!a.getAttribute("title")) {
+        var label = (a.textContent || "").trim();
+        if (label) a.setAttribute("title", label);
+      }
+    });
+
+    function isDesktop() {
+      return window.innerWidth > 960;
+    }
+
+    function syncButtonState() {
+      if (isDesktop()) {
+        var collapsed = document.documentElement.getAttribute("data-sidebar") === "collapsed";
+        var msg = collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên";
+        btn.setAttribute("title", msg);
+        btn.setAttribute("aria-label", msg);
+        btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      } else {
+        var open = sidebar.classList.contains("drawer-open");
+        var msgM = open ? "Đóng menu điều hướng" : "Mở menu điều hướng";
+        btn.setAttribute("title", msgM);
+        btn.setAttribute("aria-label", msgM);
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+    }
+
+    function toggleDrawer(open) {
       sidebar.classList.toggle("drawer-open", open);
       backdrop.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      syncButtonState();
     }
+
+    function toggleCollapse() {
+      var collapsed = document.documentElement.getAttribute("data-sidebar") === "collapsed";
+      if (collapsed) {
+        document.documentElement.removeAttribute("data-sidebar");
+        try { localStorage.setItem("cloudcampus-sidebar-collapsed", "0"); } catch (e) { }
+      } else {
+        document.documentElement.setAttribute("data-sidebar", "collapsed");
+        try { localStorage.setItem("cloudcampus-sidebar-collapsed", "1"); } catch (e) { }
+      }
+      syncButtonState();
+    }
+
+    syncButtonState();
     btn.addEventListener("click", function () {
-      toggle(!sidebar.classList.contains("drawer-open"));
+      if (isDesktop()) {
+        toggleCollapse();
+      } else {
+        toggleDrawer(!sidebar.classList.contains("drawer-open"));
+      }
     });
-    backdrop.addEventListener("click", function () { toggle(false); });
+    backdrop.addEventListener("click", function () { toggleDrawer(false); });
+    window.addEventListener("resize", syncButtonState);
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") toggle(false);
+      if (e.key === "Escape") toggleDrawer(false);
     });
   }
 
@@ -300,35 +347,189 @@
     });
   }
 
-  // Tự động gắn thanh lọc nhanh tức thì cho mọi bảng dữ liệu dài (>= 4 dòng)
+  // Trích văn bản sạch của ô bảng (hỗ trợ cả <input>, <select>, checkbox bên trong ô)
+  function cellValue(td) {
+    if (!td) return "";
+    var sel = td.querySelector("select");
+    if (sel) {
+      var opt = sel.options[sel.selectedIndex];
+      return opt ? (opt.text || "").trim() : "";
+    }
+    var inp = td.querySelector('input[type="text"], input[type="number"], input[type="email"]');
+    if (inp) return (inp.value || "").trim();
+    var chk = td.querySelector('input[type="checkbox"]');
+    if (chk) return chk.checked ? "Có" : "Không";
+    return (td.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  // Bảo vệ chống CSV injection khi xuất file mở bằng Excel
+  function csvCell(val) {
+    var s = String(val == null ? "" : val).replace(/\r?\n/g, " ");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  // Tự động gắn tìm kiếm nhanh, lọc theo từng cột, Xuất CSV & Xuất báo cáo cho mọi bảng dữ liệu
   function initTableInstantFilters() {
-    document.querySelectorAll(".table-wrap").forEach(function (wrap) {
-      if (wrap.querySelector(".cc-table-tools")) return;
-      var table = wrap.querySelector("table.data");
-      if (!table) return;
+    var pageTitle = "";
+    var h = document.querySelector("main.app-main h2, main.app-main h1");
+    if (h) pageTitle = (h.textContent || "").replace(/\?$/, "").trim();
+
+    document.querySelectorAll("table.data").forEach(function (table) {
+      var wrap = table.closest(".table-wrap") || table.parentNode;
+      if (!wrap || wrap.querySelector('.cc-table-tools[data-for="' + (table.id || "tbl") + '"]')) return;
+      if (table.previousElementSibling && table.previousElementSibling.classList.contains("cc-table-tools")) return;
       var allRows = Array.prototype.slice.call(table.querySelectorAll("tr"));
-      var dataRows = allRows.filter(function (tr) { return tr.querySelectorAll("td").length > 1; });
-      if (dataRows.length < 4) return;
+      if (!allRows.length) return;
+      var headerRow = allRows.find(function (tr) { return tr.querySelectorAll("th").length > 0; });
+      if (!headerRow) return;
+      var dataRows = allRows.filter(function (tr) { return tr !== headerRow && tr.querySelectorAll("td").length > 0 && !(tr.querySelectorAll("td").length === 1 && tr.querySelector("td").colSpan > 1); });
+
+      var ths = Array.prototype.slice.call(headerRow.querySelectorAll("th"));
+      var colMeta = ths.map(function (th, idx) {
+        var text = (th.textContent || "").replace(/\s+/g, " ").trim();
+        var isAction = /^(thao tác|xóa|xử lý|quản trị máy)$/i.test(text) || text === "";
+        return { idx: idx, label: text || ("Cột " + (idx + 1)), isAction: isAction };
+      });
+      var exportCols = colMeta.filter(function (c) { return !c.isAction; });
+      var exportHeaders = exportCols.map(function (c) { return c.label; });
 
       var tools = document.createElement("div");
-      tools.className = "cc-table-tools";
+      tools.className = "cc-table-tools no-print";
+      if (table.id) tools.setAttribute("data-for", table.id);
       tools.innerHTML =
         '<div class="cc-table-search">' + ICONS.search +
-        '<input type="text" placeholder="Lọc nhanh trong bảng..." aria-label="Lọc nhanh trong bảng" /></div>' +
-        '<span class="cc-table-count">' + dataRows.length + ' dòng</span>';
-      wrap.insertBefore(tools, table);
+        '<input type="text" placeholder="Lọc nhanh toàn bảng..." aria-label="Lọc nhanh toàn bảng" /></div>' +
+        '<div class="cc-table-btns">' +
+          '<button type="button" class="cc-tbl-btn" data-act="toggle-cols" title="Bật/tắt lọc theo từng cột">Lọc cột</button>' +
+          '<button type="button" class="cc-tbl-btn" data-act="csv" title="Xuất các dòng đang hiển thị ra Excel (.csv)">Xuất CSV</button>' +
+          '<button type="button" class="cc-tbl-btn cc-tbl-btn-primary" data-act="report" title="Mở bản báo cáo in / lưu PDF">Xuất báo cáo</button>' +
+          '<span class="cc-table-count">' + dataRows.length + ' dòng</span>' +
+        '</div>';
+      table.parentNode.insertBefore(tools, table);
 
-      var inp = tools.querySelector("input");
+      // Tạo hàng lọc theo từng cột (ẩn mặc định để giao diện gọn sạch)
+      var filterRow = document.createElement("tr");
+      filterRow.className = "cc-col-filter-row no-print";
+      filterRow.style.display = "none";
+      var colInputs = [];
+      colMeta.forEach(function (c) {
+        var td = document.createElement("th");
+        if (!c.isAction) {
+          var ci = document.createElement("input");
+          ci.type = "text";
+          ci.className = "cc-col-filter-inp";
+          ci.placeholder = "Lọc " + c.label + "...";
+          ci.setAttribute("aria-label", "Lọc theo cột " + c.label);
+          td.appendChild(ci);
+          colInputs.push({ idx: c.idx, inp: ci });
+        }
+        filterRow.appendChild(td);
+      });
+      headerRow.parentNode.insertBefore(filterRow, headerRow.nextSibling);
+
+      var globalInp = tools.querySelector("input");
       var counter = tools.querySelector(".cc-table-count");
-      inp.addEventListener("input", function () {
-        var q = foldVi(inp.value.trim());
-        var shown = 0;
-        dataRows.forEach(function (tr) {
-          var ok = !q || foldVi(tr.textContent).indexOf(q) !== -1;
-          tr.style.display = ok ? "" : "none";
-          if (ok) shown++;
+
+      function getFilteredRows() {
+        var q = foldVi(globalInp.value.trim());
+        var colFilters = colInputs
+          .map(function (ci) { return { idx: ci.idx, q: foldVi(ci.inp.value.trim()) }; })
+          .filter(function (f) { return f.q.length > 0; });
+
+        return dataRows.filter(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          if (q) {
+            var rowText = colMeta.map(function (c) { return cellValue(tds[c.idx]); }).join(" ");
+            if (foldVi(rowText).indexOf(q) === -1) return false;
+          }
+          for (var i = 0; i < colFilters.length; i++) {
+            var f = colFilters[i];
+            if (foldVi(cellValue(tds[f.idx])).indexOf(f.q) === -1) return false;
+          }
+          return true;
         });
-        counter.textContent = shown + " / " + dataRows.length + " dòng";
+      }
+
+      function applyFilter() {
+        var shownSet = getFilteredRows();
+        dataRows.forEach(function (tr) {
+          tr.style.display = shownSet.indexOf(tr) !== -1 ? "" : "none";
+        });
+        counter.textContent = shownSet.length === dataRows.length
+          ? dataRows.length + " dòng"
+          : shownSet.length + " / " + dataRows.length + " dòng";
+      }
+
+      globalInp.addEventListener("input", applyFilter);
+      colInputs.forEach(function (ci) { ci.inp.addEventListener("input", applyFilter); });
+
+      var btnToggle = tools.querySelector('[data-act="toggle-cols"]');
+      btnToggle.addEventListener("click", function () {
+        var open = filterRow.style.display === "none";
+        filterRow.style.display = open ? "" : "none";
+        btnToggle.classList.toggle("active", open);
+        if (open && colInputs.length) colInputs[0].inp.focus();
+      });
+
+      tools.querySelector('[data-act="csv"]').addEventListener("click", function () {
+        var visible = getFilteredRows();
+        var mappedTable = { headers: exportHeaders, idxs: exportCols.map(function (c) { return c.idx; }) };
+        var lines = [mappedTable.headers.map(csvCell).join(",")];
+        visible.forEach(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          lines.push(mappedTable.idxs.map(function (idx) { return csvCell(cellValue(tds[idx])); }).join(","));
+        });
+        var csv = "\uFEFF" + lines.join("\r\n");
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var slug = foldVi(pageTitle || "cloudcampus").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "baocao";
+        var stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        a.href = url;
+        a.download = slug + "-" + stamp + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        window.ccToast("Đã xuất " + visible.length + " dòng ra file CSV!", "ok");
+      });
+
+      tools.querySelector('[data-act="report"]').addEventListener("click", function () {
+        var visible = getFilteredRows();
+        var idxs = exportCols.map(function (c) { return c.idx; });
+        var w = window.open("", "_blank", "width=1024,height=720");
+        if (!w) {
+          window.ccToast("Trình duyệt đang chặn popup — hãy cho phép để xuất báo cáo.", "err");
+          return;
+        }
+        var esc = function (s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+          });
+        };
+        var thead = "<tr>" + exportHeaders.map(function (lb) { return "<th>" + esc(lb) + "</th>"; }).join("") + "</tr>";
+        var tbody = visible.map(function (tr) {
+          var tds = tr.querySelectorAll("td");
+          return "<tr>" + idxs.map(function (idx) { return "<td>" + esc(cellValue(tds[idx])) + "</td>"; }).join("") + "</tr>";
+        }).join("");
+        var reportTitle = pageTitle || "Báo cáo CloudCampus";
+        var now = new Date().toLocaleString("vi-VN");
+        var html =
+          '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8" /><title>' + esc(reportTitle) + '</title>' +
+          '<style>body{font-family:Inter,Arial,sans-serif;padding:24px;color:#0f172a}' +
+          '.hd{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #3D60BF;padding-bottom:12px;margin-bottom:18px}' +
+          '.hd img{height:52px}h1{font-size:18px;margin:0}p{font-size:12px;color:#475569;margin:4px 0 0}' +
+          'table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}' +
+          'th{background:#f1f5f9;font-weight:700;text-transform:uppercase;font-size:11px}tr:nth-child(even) td{background:#f8fafc}' +
+          '@media print{body{padding:0}}</style></head><body>' +
+          '<div class="hd"><img src="/Content/images/logo-full.png?v=1" alt="CloudCampus" />' +
+          '<div style="text-align:right"><h1>' + esc(reportTitle) + '</h1><p>Ngày xuất: ' + esc(now) + ' · ' + visible.length + ' dòng</p></div></div>' +
+          '<table><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
+          '<script>window.onload=function(){window.print();};<\/script></body></html>';
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
       });
     });
   }
@@ -418,6 +619,218 @@
     }, { passive: true });
   }
 
+  function initNeuralCanvas() {
+    var canvas = document.getElementById("ccNetCanvas");
+    if (!canvas || !canvas.getContext) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var ctx = canvas.getContext("2d");
+    var width = window.innerWidth;
+    var height = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var linkDist = 140;
+    var mouseRadius = 200;
+    var nodes = [];
+    var mouse = { x: -9999, y: -9999, active: false };
+
+    function build() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.min(72, Math.max(28, Math.floor((width * height) / 20000)));
+      nodes = [];
+      for (var i = 0; i < count; i++) {
+        nodes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: 2 + Math.random() * 1.6,
+          energy: 0
+        });
+      }
+    }
+
+    build();
+    var spot = document.getElementById("ccCursorSpot");
+
+    window.addEventListener("mousemove", function (e) {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
+      if (spot) {
+        spot.style.transform = "translate3d(" + (e.clientX - 210) + "px," + (e.clientY - 210) + "px,0)";
+        spot.style.opacity = "1";
+      }
+    }, { passive: true });
+    document.addEventListener("mouseleave", function () {
+      mouse.active = false;
+      if (spot) spot.style.opacity = "0";
+    });
+    window.addEventListener("resize", build);
+
+    function tick() {
+      ctx.clearRect(0, 0, width, height);
+      var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 0 || n.x > width) n.vx *= -1;
+        if (n.y < 0 || n.y > height) n.vy *= -1;
+        var target = 0;
+        if (mouse.active) {
+          var d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          if (d < mouseRadius) {
+            var p = 1 - d / mouseRadius;
+            target = p * p * (3 - 2 * p);
+          }
+        }
+        n.energy += (target - n.energy) * 0.12;
+      }
+
+      for (var aIdx = 0; aIdx < nodes.length; aIdx++) {
+        var a = nodes[aIdx];
+        for (var bIdx = aIdx + 1; bIdx < nodes.length; bIdx++) {
+          var b = nodes[bIdx];
+          var dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < linkDist) {
+            var fade = 1 - dist / linkDist;
+            var e = Math.max(a.energy, b.energy);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            if (e > 0.04) {
+              ctx.strokeStyle = "rgba(14,165,233," + (fade * (0.2 + e * 0.62)).toFixed(3) + ")";
+              ctx.lineWidth = 0.7 + e * 1.2;
+            } else {
+              ctx.strokeStyle = isDark
+                ? "rgba(148,163,184," + (fade * 0.14).toFixed(3) + ")"
+                : "rgba(148,163,184," + (fade * 0.22).toFixed(3) + ")";
+              ctx.lineWidth = 0.7;
+            }
+            ctx.stroke();
+          }
+        }
+        if (mouse.active && a.energy > 0.05) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = "rgba(2,132,199," + (a.energy * 0.42).toFixed(3) + ")";
+          ctx.lineWidth = 0.6 + a.energy * 1.1;
+          ctx.stroke();
+        }
+      }
+
+      for (var k = 0; k < nodes.length; k++) {
+        var nd = nodes[k];
+        var rad = nd.r * (1 + nd.energy * 1.05);
+        if (nd.energy > 0.05) {
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, rad * 2.1, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(14,165,233," + (nd.energy * 0.16).toFixed(3) + ")";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, rad, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(2,132,199," + (0.45 + nd.energy * 0.5).toFixed(3) + ")";
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(nd.x, nd.y, rad, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? "rgba(148,163,184,0.22)" : "rgba(148,163,184,0.34)";
+          ctx.fill();
+        }
+      }
+      window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
+  }
+
+  function initScrollReveal() {
+    var items = document.querySelectorAll(".vc-reveal");
+    if (!items.length) return;
+    if (typeof IntersectionObserver === "undefined") {
+      items.forEach(function (el) { el.classList.add("vc-visible"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("vc-visible");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
+  function initProgressiveHelp() {
+    var path = (window.location.pathname || "").toLowerCase();
+    // Giữ nguyên nội dung trên 2 trang tài liệu chuyên biệt
+    if (path === "/guide.aspx" || path === "/help.aspx") return;
+    var main = document.querySelector("main.app-main");
+    if (!main) return;
+
+    var blocks = [];
+    main.querySelectorAll(".page-head > p, .warn-box, .note-box").forEach(function (el) {
+      var text = (el.textContent || "").trim();
+      if (!text) return;
+      // Chỉ giữ lại nếu là khối hướng dẫn / cảnh báo giới hạn demo / mô tả tiêu đề
+      var isWarn = el.classList.contains("warn-box");
+      blocks.push({ html: el.innerHTML, isWarn: isWarn });
+      el.classList.add("cc-help-hidden");
+    });
+
+    if (!blocks.length) return;
+
+    var heading = main.querySelector(".page-head h2, .page-head h1, h2");
+    if (!heading) return;
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cc-help-btn";
+    btn.textContent = "?";
+    btn.title = "Hướng dẫn & lưu ý";
+    btn.setAttribute("aria-label", "Mở cửa sổ hướng dẫn trang này");
+    heading.classList.add("cc-heading-with-help");
+    heading.appendChild(btn);
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "cc-help-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Hướng dẫn & lưu ý");
+
+    var bodyHtml = blocks.map(function (b) {
+      return '<div class="cc-help-item' + (b.isWarn ? ' warn' : '') + '">' + b.html + '</div>';
+    }).join("");
+
+    backdrop.innerHTML =
+      '<div class="cc-help-dialog">' +
+        '<div class="cc-help-head">' +
+          '<strong>Hướng dẫn &amp; lưu ý</strong>' +
+          '<button type="button" class="cc-help-close" aria-label="Đóng">×</button>' +
+        '</div>' +
+        '<div class="cc-help-body">' + bodyHtml + '</div>' +
+      '</div>';
+
+    document.body.appendChild(backdrop);
+
+    function open() { backdrop.classList.add("open"); }
+    function close() { backdrop.classList.remove("open"); }
+
+    btn.addEventListener("click", open);
+    backdrop.querySelector(".cc-help-close").addEventListener("click", close);
+    backdrop.addEventListener("click", function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && backdrop.classList.contains("open")) close();
+    });
+  }
+
   function boot() {
     updateThemeButton();
     initWorkspaceShell();
@@ -429,6 +842,9 @@
     initCopyButtons();
     initServerMessageToasts();
     initProgressAndScrollTop();
+    initNeuralCanvas();
+    initScrollReveal();
+    initProgressiveHelp();
   }
 
   if (document.readyState === "loading") {

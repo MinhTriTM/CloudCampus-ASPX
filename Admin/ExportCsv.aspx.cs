@@ -29,12 +29,12 @@ namespace CloudCampus
             switch (type)
             {
                 case "revenue":
-                    // Doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền.
-                    sql = "SELECT FORMAT(CreatedAt,'yyyy-MM') AS Month, " +
+                    // Doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền. Dùng YEAR/MONTH thay vì CLR FORMAT().
+                    sql = "SELECT CAST(YEAR(CreatedAt) AS VARCHAR(4)) + '-' + RIGHT('0' + CAST(MONTH(CreatedAt) AS VARCHAR(2)), 2) AS Month, " +
                           "SUM(CASE WHEN Type<>'Refund' THEN 1 ELSE 0 END) AS Orders, " +
                           "ISNULL(-SUM(Amount),0) AS Revenue FROM Transactions " +
                           "WHERE Type IN ('Rent','Renew','DockerGpu','Refund') " +
-                          "GROUP BY FORMAT(CreatedAt,'yyyy-MM') ORDER BY Month DESC";
+                          "GROUP BY YEAR(CreatedAt), MONTH(CreatedAt) ORDER BY YEAR(CreatedAt) DESC, MONTH(CreatedAt) DESC";
                     filePrefix = "cloudcampus-revenue";
                     break;
                 case "transactions":

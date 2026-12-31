@@ -13,21 +13,8 @@ namespace CloudCampus
             AuthHelper.RequireRole(Roles.Admin);
             if (!IsPostBack)
             {
-                BindUsers();
                 Bind();
             }
-        }
-
-        private void BindUsers()
-        {
-            ddlUser.Items.Clear();
-            ddlUser.Items.Add(new ListItem("Tất cả người dùng", ""));
-            var users = DataAccess.Query(
-                "SELECT UserId, Email FROM Users ORDER BY Email");
-            foreach (System.Data.DataRow row in users.Rows)
-                ddlUser.Items.Add(new ListItem(
-                    Convert.ToString(row["Email"]),
-                    Convert.ToInt32(row["UserId"]).ToString()));
         }
 
         protected void btnFilter_Click(object sender, EventArgs e)
@@ -35,23 +22,28 @@ namespace CloudCampus
             Bind();
         }
 
-        private void Bind()
+        private System.Data.DataTable QueryLogs(out string action, out string email, out string ip)
         {
-            // Chỉ ghép mảnh WHERE cố định; mọi giá trị lọc đều qua SqlParameter.
             var where = new List<string>();
             var parameters = new List<SqlParameter>();
 
-            string action = txtAction.Text.Trim();
+            action = txtAction.Text.Trim();
             if (action.Length > 0)
             {
                 where.Add("a.Action LIKE '%' + @action + '%'");
                 parameters.Add(DataAccess.Param("@action", action));
             }
-            int userId;
-            if (int.TryParse(ddlUser.SelectedValue, out userId))
+            email = txtUserEmail.Text.Trim();
+            if (email.Length > 0)
             {
-                where.Add("a.UserId=@uid");
-                parameters.Add(DataAccess.Param("@uid", userId));
+                where.Add("u.Email LIKE '%' + @email + '%'");
+                parameters.Add(DataAccess.Param("@email", email));
+            }
+            ip = txtIp.Text.Trim();
+            if (ip.Length > 0)
+            {
+                where.Add("a.IpAddress LIKE @ip + '%'");
+                parameters.Add(DataAccess.Param("@ip", ip));
             }
 
             string sql =
@@ -60,8 +52,66 @@ namespace CloudCampus
                 "FROM AuditLogs a LEFT JOIN Users u ON u.UserId=a.UserId" +
                 (where.Count > 0 ? " WHERE " + string.Join(" AND ", where.ToArray()) : "") +
                 " ORDER BY a.AuditId DESC";
-            gv.DataSource = DataAccess.Query(sql, parameters.ToArray());
-            gv.DataBind();
+            return DataAccess.Query(sql, parameters.ToArray());
+        }
+
+        protected void btnExportCsv_Click(object sender, EventArgs e)
+        {
+            AuthHelper.RequireRole(Roles.Admin);
+            string action, email, ip;
+            var rows = QueryLogs(out action, out email, out ip);
+            string csv = CsvExport.BuildCsv(rows);
+            AuditLog.Write("ExportCsv", "AuditLogs rows=" + rows.Rows.Count);
+            CsvExport.Download("cloudcampus-auditlogs-" + DateTime.Now.ToString("yyyyMMdd") + ".csv", csv);
+        }
+
+        private void Bind()
+        {
+            // Chỉ ghép mảnh WHERE cố định; mọi giá trị lọc đều qua SqlParameter.
+            // Không nạp toàn bộ bảng Users vào DropDownList để đảm bảo scale 10.000+ user.
+            string action, email, ip;
+            var rows = QueryLogs(out action, out email, out ip);
+
+            var cmdLine = new System.Text.StringBuilder("C:\\CloudCampus\\Logs> audit --limit 200");
+            if (action.Length > 0) cmdLine.Append(" --action=\"").Append(action).Append("\"");
+            if (email.Length > 0) cmdLine.Append(" --user=\"").Append(email).Append("\"");
+            if (ip.Length > 0) cmdLine.Append(" --ip=\"").Append(ip).Append("\"");
+            lblCmdTitle.Text = System.Web.HttpUtility.HtmlEncode(cmdLine.ToString());
+            lblRowCount.Text = rows.Rows.Count + " dòng";
+
+            if (rows.Rows.Count == 0)
+            {
+                litAuditCmd.Text = "<div class=\"cmd-log-empty\">(Không có nhật ký nào khớp bộ lọc.)</div>";
+                return;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            foreach (System.Data.DataRow r in rows.Rows)
+            {
+                string ts = Convert.ToDateTime(r["CreatedAt"]).ToString("dd/MM/yyyy HH:mm:ss");
+                string act = Convert.ToString(r["Action"] ?? "");
+                string detail = Convert.ToString(r["Detail"] ?? "");
+                string rowIp = Convert.ToString(r["IpAddress"] ?? "-");
+                string rowEmail = Convert.ToString(r["UserEmail"] ?? "system");
+
+                string actClass = "act-info";
+                string actUpper = act.ToUpperInvariant();
+                if (actUpper.Contains("FAIL") || actUpper.Contains("ERR") || actUpper.Contains("DELETE") || actUpper.Contains("LOCK"))
+                    actClass = "act-err";
+                else if (actUpper.Contains("CANCEL") || actUpper.Contains("REFUND") || actUpper.Contains("WARN"))
+                    actClass = "act-warn";
+                else if (actUpper.Contains("LOGIN") || actUpper.Contains("ADD") || actUpper.Contains("RENT") || actUpper.Contains("DEPOSIT") || actUpper.Contains("CREATE"))
+                    actClass = "act-ok";
+
+                sb.Append("<div class=\"cmd-log-line\">");
+                sb.Append("<span class=\"cmd-ts\">[").Append(System.Web.HttpUtility.HtmlEncode(ts)).Append("]</span> ");
+                sb.Append("<span class=\"cmd-act ").Append(actClass).Append("\">").Append(System.Web.HttpUtility.HtmlEncode(act)).Append("</span> ");
+                sb.Append("<span class=\"cmd-user\">").Append(System.Web.HttpUtility.HtmlEncode(rowEmail)).Append("</span> ");
+                sb.Append("<span class=\"cmd-detail\">").Append(System.Web.HttpUtility.HtmlEncode(detail)).Append("</span> ");
+                sb.Append("<span class=\"cmd-ip\">@").Append(System.Web.HttpUtility.HtmlEncode(rowIp)).Append("</span>");
+                sb.Append("</div>");
+            }
+            litAuditCmd.Text = sb.ToString();
         }
     }
 }

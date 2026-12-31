@@ -33,7 +33,8 @@ namespace CloudCampus
             AuthHelper.SignIn(Convert.ToInt32(u["UserId"]), u["FullName"].ToString(), u["RoleName"].ToString());
             AuditLog.Write("Login", email);
             var ret = Request.QueryString["returnUrl"];
-            Response.Redirect(string.IsNullOrEmpty(ret) ? AuthHelper.HomeForRole(u["RoleName"].ToString()) : ret);
+            bool safeLocal = !string.IsNullOrEmpty(ret) && ret.StartsWith("/") && !ret.StartsWith("//");
+            Response.Redirect(safeLocal ? ret : "~/Default.aspx");
         }
         private void ShowError()
         { lblError.Text = "Email hoặc mật khẩu không đúng."; lblError.Visible = true; }

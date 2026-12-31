@@ -34,20 +34,10 @@ namespace CloudCampus
             if (name.Length < 1 || name.Length > 100)
             { ShowMsg("Tên key phải từ 1 đến 100 ký tự.", false); return; }
 
-            // Sinh key bằng bộ sinh ngẫu nhiên mật mã học: cc_live_ + 32 byte
-            // ngẫu nhiên mã hoá base64url (43 ký tự). Chỉ hash SHA-256 (hex,
-            // 64 ký tự) của toàn bộ key được lưu vào database.
-            var bytes = new byte[32];
-            using (var rng = RandomNumberGenerator.Create())
-                rng.GetBytes(bytes);
-            string key = "cc_live_" + Convert.ToBase64String(bytes)
-                .TrimEnd('=').Replace('+', '-').Replace('/', '_');
-            string prefix = key.Substring(0, "cc_live_".Length + 6) + "…";
-            string keyHash;
-            using (var sha = SHA256.Create())
-                keyHash = BitConverter.ToString(
-                    sha.ComputeHash(Encoding.UTF8.GetBytes(key)))
-                    .Replace("-", "").ToLowerInvariant();
+            // Sinh key qua helper tập trung: 256-bit CSPRNG base64url,
+            // chỉ lưu hash SHA-256 (64 ký tự hex) trong database.
+            string key, prefix, keyHash;
+            EntityCode.GenerateApiKey(out key, out prefix, out keyHash);
 
             // INSERT ... SELECT kèm điều kiện đếm: giới hạn 10 key đang hoạt
             // động được kiểm tra ngay trong câu lệnh ghi (UPDLOCK/HOLDLOCK

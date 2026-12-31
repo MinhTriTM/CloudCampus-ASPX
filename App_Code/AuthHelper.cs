@@ -52,7 +52,10 @@ namespace CloudCampus
             HttpContext.Current.Session.Abandon();
         }
 
-        /// <summary>Gọi ở Page_Load của mọi trang cần quyền. Sai quyền thì chuyển hướng.</summary>
+        /// <summary>Gọi ở Page_Load của mọi trang cần quyền. Sai quyền thì chuyển hướng.
+        /// Kiểm lại IsActive + Role ở DB mỗi request (#24): tài khoản vừa bị
+        /// khóa bị cắt session ngay ở request tiếp theo, đổi vai cũng có
+        /// hiệu lực ngay thay vì chờ session hết hạn.</summary>
         public static void RequireRole(params string[] allowedRoles)
         {
             var ctx = HttpContext.Current;
@@ -62,8 +65,21 @@ namespace CloudCampus
                     HttpUtility.UrlEncode(ctx.Request.RawUrl), true);
                 return;
             }
+            var rows = DataAccess.Query(
+                "SELECT r.Name AS RoleName FROM Users u " +
+                "JOIN Roles r ON r.RoleId=u.RoleId " +
+                "WHERE u.UserId=@uid AND u.IsActive=1",
+                DataAccess.Param("@uid", CurrentUserId.Value));
+            if (rows.Rows.Count == 0)
+            {
+                SignOut();
+                ctx.Response.Redirect("~/Account/Login.aspx?error=locked", true);
+                return;
+            }
+            string freshRole = Convert.ToString(rows.Rows[0]["RoleName"]);
+            ctx.Session["Role"] = freshRole;
             foreach (var role in allowedRoles)
-                if (string.Equals(role, CurrentRole, StringComparison.OrdinalIgnoreCase)) return;
+                if (string.Equals(role, freshRole, StringComparison.OrdinalIgnoreCase)) return;
             ctx.Response.Redirect("~/Default.aspx?error=forbidden", true);
         }
 
