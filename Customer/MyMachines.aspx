@@ -15,33 +15,87 @@
 
 <asp:Label ID="lblMsg" runat="server" Visible="false" />
 
-<div class="table-wrap">
-    <asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false" OnRowCommand="gv_RowCommand" DataKeyNames="VmId">
-        <Columns>
-            <asp:BoundField DataField="VmId" HeaderText="#" />
-            <asp:BoundField DataField="PlanName" HeaderText="Gói" />
-            <asp:BoundField DataField="IpAddress" HeaderText="IP" />
-            <asp:BoundField DataField="OsName" HeaderText="HĐH" />
-            <asp:TemplateField HeaderText="Trạng thái"><ItemTemplate>
-                <span class="badge <%# Eval("Status").ToString().ToLower() %>"><%# Eval("Status") %></span>
-            </ItemTemplate></asp:TemplateField>
-            <asp:BoundField DataField="ExpireAt" HeaderText="Hết hạn" DataFormatString="{0:dd/MM/yyyy}" />
-            <asp:TemplateField HeaderText="Quản trị máy"><ItemTemplate>
-                <asp:HyperLink runat="server" Text="Chi tiết" CssClass="btn secondary btn-sm" NavigateUrl='<%# "MachineDetail.aspx?id=" + Eval("VmId") %>' />
-                <asp:HyperLink runat="server" Text="Console" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Console.aspx?id=" + Eval("VmId") %>' />
-                <asp:HyperLink runat="server" Text="Snapshot" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Snapshots.aspx?vm=" + Eval("VmId") %>' />
-                <asp:HyperLink runat="server" Text="Tường lửa" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Firewall.aspx?vm=" + Eval("VmId") %>' />
-            </ItemTemplate></asp:TemplateField>
-            <asp:TemplateField HeaderText="Thao tác"><ItemTemplate>
-                <asp:Button runat="server" Text="Bật" CssClass="btn secondary btn-sm" CommandName="Start" CommandArgument='<%# Eval("VmId") %>' />
-                <asp:Button runat="server" Text="Tắt" CssClass="btn secondary btn-sm" CommandName="Stop" CommandArgument='<%# Eval("VmId") %>' />
-                <asp:Button runat="server" Text="Gia hạn 1T" CssClass="btn btn-sm" CommandName="Renew" CommandArgument='<%# Eval("VmId") %>' />
-                <asp:Button runat="server" Text="Hủy" CssClass="btn danger btn-sm" CommandName="Cancel" CommandArgument='<%# Eval("VmId") %>'
-                    OnClientClick="return confirm('Hủy máy và hoàn tiền phần chưa dùng?');" />
-            </ItemTemplate></asp:TemplateField>
-        </Columns>
-    </asp:GridView>
-</div>
+<asp:Panel ID="pnlEmpty" runat="server" Visible="false" CssClass="vm-empty">
+    <div class="vm-empty-ico" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/>
+            <line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
+        </svg>
+    </div>
+    <h3>Bạn chưa có máy ảo nào</h3>
+    <p>Thuê gói VPS hoặc GPU đầu tiên bằng số dư ví nội bộ để bắt đầu làm bài tập &amp; nghiên cứu.</p>
+    <a class="btn" href="Plans.aspx">+ Thuê gói dịch vụ</a>
+</asp:Panel>
 
-<p class="muted">Chưa có máy nào? <a href="Plans.aspx">Thuê gói đầu tiên</a> bằng số dư ví nội bộ.</p>
+<div class="vm-list">
+    <asp:Repeater ID="rptMachines" runat="server" OnItemCommand="rptMachines_ItemCommand">
+        <ItemTemplate>
+            <article class="vm-card is-<%# Eval("Status").ToString().ToLower() %>">
+                <a class="vm-card-cover"
+                   href='<%# "MachineDetail.aspx?id=" + Eval("VmId") %>'
+                   aria-label='<%# "Xem chi tiết " + HttpUtility.HtmlAttributeEncode(Convert.ToString(Eval("PlanName"))) + " (" + CloudCampus.EntityCode.MachineCode(Eval("VmId"), Eval("StartAt")) + ")" %>'></a>
+
+                <div class="vm-card-main">
+                    <div class="vm-card-icon" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/>
+                            <line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>
+                        </svg>
+                    </div>
+
+                    <div class="vm-card-info">
+                        <div class="vm-card-top">
+                            <h3 class="vm-card-title"><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("PlanName"))) %></h3>
+                            <span class="badge <%# Eval("Status").ToString().ToLower() %>"><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("Status"))) %></span>
+                            <code class="mono vm-code"><%# CloudCampus.EntityCode.MachineCode(Eval("VmId"), Eval("StartAt")) %></code>
+                            <span class="vm-cat"><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("Category"))) %></span>
+                        </div>
+
+                        <div class="vm-card-specs">
+                            <span class="vm-spec"><strong><%# Eval("CpuCores") %></strong> vCPU</span>
+                            <span class="vm-spec"><strong><%# Eval("RamGb") %></strong> GB RAM</span>
+                            <span class="vm-spec"><strong><%# Eval("SsdGb") %></strong> GB SSD</span>
+                            <asp:PlaceHolder runat="server" Visible='<%# Convert.ToInt32(Eval("GpuCount")) > 0 %>'>
+                                <span class="vm-spec vm-spec-gpu"><strong><%# Eval("GpuCount") %></strong> GPU</span>
+                            </asp:PlaceHolder>
+                        </div>
+
+                        <div class="vm-card-meta">
+                            <span>HĐH: <strong><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("OsName"))) %></strong></span>
+                            <span>IP: <code class="mono"><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("IpAddress"))) %></code></span>
+                            <span>Node: <strong><%# HttpUtility.HtmlEncode(Convert.ToString(Eval("NodeName"))) %></strong></span>
+                            <span>Hết hạn: <strong><%# Convert.ToDateTime(Eval("ExpireAt")).ToString("dd/MM/yyyy") %></strong> (<%# FormatDaysLeft(Eval("ExpireAt"), Eval("Status")) %>)</span>
+                        </div>
+                    </div>
+
+                    <div class="vm-card-chevron" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="vm-card-actions">
+                    <div class="vm-action-links">
+                        <asp:HyperLink runat="server" Text="Chi tiết" CssClass="btn secondary btn-sm" NavigateUrl='<%# "MachineDetail.aspx?id=" + Eval("VmId") %>' />
+                        <asp:HyperLink runat="server" Text="Console" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Console.aspx?id=" + Eval("VmId") %>' />
+                        <asp:HyperLink runat="server" Text="Snapshot" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Snapshots.aspx?vm=" + Eval("VmId") %>' />
+                        <asp:HyperLink runat="server" Text="Tường lửa" CssClass="btn ghost btn-sm" NavigateUrl='<%# "Firewall.aspx?vm=" + Eval("VmId") %>' />
+                    </div>
+                    <div class="vm-action-btns">
+                        <asp:Button runat="server" Text="Bật" CssClass="btn secondary btn-sm" CommandName="Start" CommandArgument='<%# Eval("VmId") %>'
+                            Enabled='<%# Convert.ToString(Eval("Status")) != "Cancelled" && Convert.ToString(Eval("Status")) != "Running" %>' />
+                        <asp:Button runat="server" Text="Tắt" CssClass="btn secondary btn-sm" CommandName="Stop" CommandArgument='<%# Eval("VmId") %>'
+                            Enabled='<%# Convert.ToString(Eval("Status")) == "Running" %>' />
+                        <asp:Button runat="server" Text='<%# RenewButtonText(Eval("BillingCycle")) %>' CssClass="btn btn-sm" CommandName="Renew" CommandArgument='<%# Eval("VmId") %>'
+                            Enabled='<%# Convert.ToString(Eval("Status")) != "Cancelled" %>' />
+                        <asp:Button runat="server" Text="Hủy" CssClass="btn danger btn-sm" CommandName="Cancel" CommandArgument='<%# Eval("VmId") %>'
+                            Enabled='<%# Convert.ToString(Eval("Status")) != "Cancelled" %>'
+                            OnClientClick="return confirm('Hủy máy và hoàn tiền phần chưa dùng?');" />
+                    </div>
+                </div>
+            </article>
+        </ItemTemplate>
+    </asp:Repeater>
+</div>
 </asp:Content>

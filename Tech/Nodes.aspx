@@ -1,9 +1,9 @@
 <%@ Page Title="Node kỹ thuật" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Nodes.aspx.cs" Inherits="CloudCampus.TechNodes" %>
+<%@ Register Src="~/Tech/TechNav.ascx" TagPrefix="uc" TagName="TechNav" %>
 <asp:Content ID="c1" ContentPlaceHolderID="TitleContent" runat="server">Node kỹ thuật - CloudCampus</asp:Content>
 <asp:Content ID="c2" ContentPlaceHolderID="MainContent" runat="server">
-<nav class="subnav"><a href="Nodes.aspx" class="active">Node</a><a href="Tickets.aspx">Ticket sự cố</a></nav>
-<div class="page-head"><h2>Tài nguyên node</h2>
-<p>Mức sử dụng CPU/RAM/GPU của từng node vật lý trong hệ thống.</p></div>
+<uc:TechNav runat="server" />
+<div class="page-head"><h2>Tài nguyên node</h2></div>
 <div class="table-wrap"><asp:GridView ID="gv" runat="server" CssClass="data" AutoGenerateColumns="false"><Columns>
 <asp:BoundField DataField="Name" HeaderText="Node" HtmlEncode="true" />
 <asp:BoundField DataField="Location" HeaderText="Vị trí" HtmlEncode="true" />

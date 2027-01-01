@@ -1,99 +1,196 @@
-# CloudCampus — Web bán/thuê cloud cho sinh viên
+<p align="center">
+  <img src="Content/images/readme-banner.jpg" alt="CloudCampus — Hạ tầng GPU Cloud & VPS cho sinh viên" width="100%" />
+</p>
 
-Bài tập lớn **ASP.NET Web Forms (.NET Framework 4.8.1) + SQL Server**.
-Thuê VPS làm bài tập, GPU train AI theo giờ, lưu trữ dataset, gói API —
-trả bằng ví nội bộ, không cần thẻ ngân hàng. Cấp máy mô phỏng có kiểm tra
-tài nguyên node thật trong database.
+<p align="center">
+  <img src="https://img.shields.io/badge/ASP.NET-Web%20Forms%204.8.1-3D60BF?style=flat-square&logo=dotnet&logoColor=white" alt="ASP.NET Web Forms 4.8.1" />
+  <img src="https://img.shields.io/badge/Database-SQL%20Server%20(18%20Tables)-FF751F?style=flat-square&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/Security-PBKDF2%20%7C%20SqlParameter%20%7C%20RBAC-0EA5E9?style=flat-square" alt="Security" />
+  <img src="https://img.shields.io/badge/Architecture-Soft--Delete%20%7C%20Idempotent%20TX-10B981?style=flat-square" alt="Soft-Delete & Atomic TX" />
+  <img src="https://img.shields.io/badge/UI-Light%20%26%20Dark%20Mode-334155?style=flat-square" alt="Light & Dark Mode" />
+</p>
 
-Repo: https://github.com/MinhTriTM/CloudCampus-ASPX
+<p align="center">
+  <strong>Nền tảng mô phỏng bán & thuê VPS, GPU Cloud, Lưu trữ và API cho sinh viên</strong><br />
+  Thanh toán qua ví nội bộ, không cần thẻ ngân hàng — kiểm tra tài nguyên Node thời gian thực trong SQL Server.
+</p>
 
-## Kiến trúc
+<p align="center">
+  <a href="#-tổng-quan">Tổng quan</a> •
+  <a href="#-tính-năng-nổi-bật">Tính năng</a> •
+  <a href="#-kiến-trúc-dự-án">Kiến trúc</a> •
+  <a href="#-hướng-dẫn-cài-đặt">Cài đặt</a> •
+  <a href="#-tài-khoản-demo">Tài khoản Demo</a> •
+  <a href="#-bảo-mật--nghiệp-vụ">Bảo mật</a> •
+  <a href="#-tài-liệu">Tài liệu</a>
+</p>
 
+---
+
+## 📌 Tổng quan
+
+**CloudCampus** là đồ án **ASP.NET Web Forms (.NET Framework 4.8.1) + SQL Server** xây dựng hệ sinh thái quản lý hạ tầng cloud hoàn chỉnh dành cho sinh viên học tập, làm đồ án và huấn luyện AI. Giao diện được thiết kế tối giản, hiện đại theo bộ nhận diện **Cloud** (`#3D60BF`) & **Campus** (`#FF751F`), hỗ trợ chuyển đổi **Sáng/Tối**, thanh điều hướng thu gọn và xuất/in báo cáo trực tiếp.
+
+| Quy mô hệ thống | Số lượng | Ghi chú |
+| :--- | :---: | :--- |
+| **Trang giao diện (`.aspx`)** | `52` | Public, Account, Customer, Technician, Admin |
+| **Lớp dịch vụ (`App_Code/*.cs`)** | `13` | Bảo mật, ví, giỏ hàng, cấp phát, phân công chat, CSV |
+| **Bảng cơ sở dữ liệu (SQL Server)** | `18` | Có khóa ngoại, ràng buộc `CHECK`, 13 index tối ưu |
+| **Vai trò phân quyền (RBAC)** | `3` | `Customer` · `Technician` · `Admin` |
+
+---
+
+## ✨ Tính năng nổi bật
+
+### 🎓 Khách hàng (`Customer`)
+- **Kho gói dịch vụ & Giỏ hàng:** Chia rõ gói **Tháng / Năm**, hiển thị giá gốc & **Sale (%)**, 4 trạng thái gói (*Đang bán, Sắp bán, Hết hàng, Ngừng bán*), nút *Thuê ngay* gọn gàng kết hợp **Giỏ hàng** trên header.
+- **Máy của tôi & Chi tiết máy:** Danh sách dạng thẻ có thể nhấn xem chi tiết; hiển thị icon thông số, thanh tải CPU/RAM và biểu đồ đường SVG trực quan.
+- **Hạ tầng mô phỏng phong phú:**
+  - **Docker GPU theo giờ:** PyTorch, TensorFlow, JupyterLab, Ollama (1–72 giờ, transaction nguyên tử).
+  - **Console**, **Snapshot** (tối đa 10/máy), **Firewall** (TCP/UDP, IPv4/CIDR, tối đa 50 quy tắc/máy), **Marketplace một chạm**.
+- **Tài chính & Tiện ích:** Ví nội bộ, Hóa đơn có cột mã đơn (`DH-`), Báo cáo cá nhân xuất CSV, **API Key** (`cc_live_…`), Mã giới thiệu (`?ref=`), Ticket & **Chat hỗ trợ trực tuyến**, trang Cài đặt & Dark/Light Mode.
+
+### 🛠️ Kỹ thuật viên (`Technician`)
+- **Trung tâm vận hành bên sidebar trái:** Kiểm tra tình trạng **Node**, **Gói dịch vụ**, **Người dùng** và **Đơn hàng** (hỗ trợ xử lý trả hàng / hoàn tiền nguyên tử).
+- **Quản lý Ticket & Chat hỗ trợ (trên header):** Nhận và trả lời tin nhắn khách hàng theo thời gian thực. Người tiếp nhận được phân bổ tự động bằng thuật toán **cân bằng tải tối ưu**.
+- **Trang Hồ sơ & Cài đặt riêng** tách biệt khỏi giao diện đổi mật khẩu.
+
+### 🛡️ Quản trị viên (`Admin`)
+- **Tổng quan & Giám sát (`Monitoring`):** Bổ sung 3 sơ đồ SVG/CSS trực quan (**Gauge** công suất cụm, **Donut** trạng thái VM, **Biểu đồ cột** tải từng Node) và cảnh báo tài nguyên vượt ngưỡng 85%.
+- **Quản lý quy mô lớn (sẵn sàng 10.000 người dùng):**
+  - Tìm kiếm, lọc, phân trang phía server; theo dõi trạng thái **Online / Offline** (`LastSeenAt`).
+  - Xem chi tiết toàn bộ máy ảo, hóa đơn, giao dịch, lượt sử dụng của từng khách hàng (`UserDetail`).
+- **Quản lý Gói & Node chuyên nghiệp:** Tách riêng trang *Thêm mới* và *Chi tiết* (cấu hình Sale % bên trong chi tiết gói); chế độ **Chỉnh sửa hàng loạt** (nút *Lưu tất cả / Hủy thay đổi* chỉ hiện khi bật chỉnh sửa).
+- **Báo cáo doanh thu & Nhật ký kiểu CMD:**
+  - Chọn kỳ **Theo tháng / Theo năm**, xem dạng **Biểu đồ** hoặc **Bảng Excel**, hỗ trợ **In báo cáo** (`@media print` có logo & ngày in).
+  - **Nhật ký hệ thống (`AuditLogs`)** hiển thị theo phong cách cửa sổ dòng lệnh CMD.
+- **Lọc & Xuất dữ liệu toàn hệ thống:** Mọi bảng dữ liệu đều tích hợp **lọc nhanh theo từng cột**, **Xuất CSV** (UTF-8 BOM, chống CSV Injection) và **Xuất báo cáo (In/PDF)**.
+
+---
+
+## 🏗️ Kiến trúc dự án
+
+```mermaid
+flowchart LR
+    U["Người dùng\n(Customer / Tech / Admin)"] --> P["ASP.NET Web Forms\n52 trang .aspx + Site.Master"]
+    P --> UI["cloudcampus-ui.js + site.css\nFilter · Export CSV · Print · Dark Mode"]
+    P --> SVC["App_Code Services (13 lớp)\nAuth · Wallet · Provisioning · Chat · Cart · EntityCode"]
+    SVC --> DA["DataAccess.cs\n100% SqlParameter + Transaction"]
+    DA --> DB[("SQL Server\nCloudCampus (18 bảng + 13 index)")]
 ```
-CloudCampus/
+
+<details>
+<summary><strong>Xem cây thư mục chi tiết</strong></summary>
+
+```text
+CloudCampus-ASPX/
 ├── App_Code/
-│   ├── DataAccess.cs          Truy cập DB, 100% SqlParameter (chống SQL Injection)
-│   ├── PasswordHasher.cs      PBKDF2 + salt, so sánh hằng thời gian
-│   ├── AuthHelper.cs          Session + phân quyền server-side + AuditLog
-│   ├── WalletService.cs       Ví, giao dịch, token chống bấm đúp (transaction + khóa dòng)
-│   ├── RequestToken.cs        Token idempotency cho form thuê/nạp/gia hạn/Docker GPU
-│   ├── ProvisioningService.cs Cấp máy, kiểm tra node, gia hạn, hủy/hoàn tiền
-│   ├── ReferralCode.cs        Mã giới thiệu suy ra từ UserId + số kiểm tra
-│   ├── SystemSettings.cs      Cài đặt hệ thống mô phỏng (bảng Settings, đọc fail-safe)
-│   ├── PlanPricing.cs         Tính giá gói theo kỳ (tháng/quý/năm, giảm giá kỳ, giá/giờ GPU)
-│   └── CsvExport.cs           Xuất CSV dùng chung: quote chuẩn + chống CSV injection
-├── Account/    Login, Register (khóa 15 phút sau 5 lần sai, nhận ?ref= giới thiệu),
-│               ChangePassword
-├── Customer/   Plans (tìm/lọc/thuê), MyMachines, MachineDetail, Console (mô phỏng),
-│               Snapshots (mô phỏng), Marketplace (ứng dụng một chạm, mô phỏng),
-│               Firewall (quy tắc theo máy, mô phỏng), DockerGpu (thuê container GPU
-│               theo giờ, mô phỏng), Reports (báo cáo cá nhân + xuất CSV),
-│               Referral, Wallet, Invoices, Notifications, ApiKeys, Profile, Support
-├── Admin/      Dashboard (biểu đồ doanh thu CSS), Monitoring (giám sát node/cảnh báo),
-│               Plans/Nodes/Coupons (sửa trực tiếp trên GridView), Users, Reports,
-│               ExportCsv, SystemSettings (bảo trì/giảm kỳ/thưởng giới thiệu), AuditLogs
-├── Guide.aspx  Hướng dẫn RDP/SSH/NAS/nạp ví công khai; Status.aspx trạng thái node
-│               công khai (uptime mô phỏng), Compare, Help, Error
-├── Tech/       Nodes, Tickets
-├── Database/   CloudCampus.sql (1 script idempotent: tạo DB/bảng/cột/seed còn thiếu, chạy lại không xóa dữ liệu)
-├── Scripts/    TaoHashMatKhau.ps1 (tạo hash mật khẩu), deploy-iis.ps1 (deploy IIS 1 chạm:
-│               chạy SQL + assert 16 OK, cập nhật Web.config đích, cấp quyền SQL AppPool,
-│               tắt debug bản deploy, kiểm tra Status.aspx), cloudcampus-ui.js (JS giao diện dùng chung)
-├── docs/       deploy-guide.md (Docker/CI/IIS), báo cáo đồ án, slide thuyết trình
-├── Dockerfile + docker-compose.yml + .env.example
-│               Windows container IIS; compose truyền CLOUDCAMPUS_DB_CONNECTION
-│               (SQL authentication qua host.docker.internal, không Integrated Security)
-├── .github/workflows/ci-cd.yml
-│               CI biên dịch + chạy SQL 2 lần assert 16 dòng OK, đóng gói
-│               CloudCampus-release.zip (deploy) và CloudCampus-submission.zip (nộp bài)
-├── Site.Master + Content/site.css
-└── Web.config  Chuỗi kết nối CloudCampusDb (dev; Docker/production ghi đè bằng
-                biến môi trường CLOUDCAMPUS_DB_CONNECTION)
+│   ├── AuthHelper.cs            Session, RBAC server-side, theo dõi Online/Offline, AuditLog
+│   ├── CartService.cs           Giỏ hàng theo Session (giá & coupon kiểm chứng lại khi checkout)
+│   ├── ChatAssignmentService.cs Phân công chat hỗ trợ: Weighted Least-Load + Online + Round-Robin
+│   ├── CsvExport.cs             Xuất CSV UTF-8 BOM + chống CSV Injection
+│   ├── DataAccess.cs            Truy cập SQL Server, 100% SqlParameter
+│   ├── EntityCode.cs            Mã định danh chuẩn mod-97 (KH, GOI, ND, KM, TK, VM, DH, GD)
+│   ├── PasswordHasher.cs        PBKDF2-SHA256 (100.000 vòng) + salt + so sánh hằng thời gian
+│   ├── PlanPricing.cs           Kiểm tra slot Node còn trống, tính giá kỳ dài & Sale (%)
+│   ├── ProvisioningService.cs   Cấp máy, gia hạn, hủy & hoàn tiền nguyên tử theo kỳ hóa đơn
+│   ├── ReferralCode.cs          Mã giới thiệu suy ra từ UserId + số kiểm tra
+│   ├── RequestToken.cs          Idempotency token chống bấm đúp / F5
+│   ├── SystemSettings.cs        Cấu hình bảo trì, giảm kỳ, thưởng giới thiệu (fail-safe)
+│   └── WalletService.cs         Ví nội bộ & biến động giao dịch có khóa dòng
+├── Account/        Login, Register (?ref=), ForgotPassword, ChangePassword
+├── Customer/       Plans, Cart, MyMachines, MachineDetail, Console, Snapshots, Firewall,
+│                   DockerGpu, Marketplace, Wallet, Invoices, Reports, ApiKeys, Referral,
+│                   Notifications, Support, Chat, Profile, Settings
+├── Tech/           Nodes, Orders (hoàn tiền), Plans, Users, Tickets, Chat, Profile, Settings, TechNav.ascx
+├── Admin/          Dashboard, Monitoring, Plans, PlanAdd, PlanDetail, Nodes, NodeAdd,
+│                   Coupons, Users, UserDetail, Reports, ExportCsv, AuditLogs,
+│                   SystemSettings, Profile, AdminNav.ascx
+├── Content/
+│   ├── site.css                 Hệ thống thiết kế Cloud (#3D60BF) & Campus (#FF751F), Light/Dark, @media print
+│   └── images/                  logo-full.png, logo-icon.png, readme-banner.jpg
+├── Database/
+│   └── CloudCampus.sql          Script idempotent duy nhất: 18 bảng, seed & index tối ưu
+├── Scripts/
+│   ├── cloudcampus-ui.js        Sidebar thu gọn, lọc theo cột, xuất CSV & in báo cáo
+│   ├── TaoHashMatKhau.ps1       Sinh hash PBKDF2 đổi mật khẩu
+│   └── deploy-iis.ps1           Hỗ trợ triển khai IIS
+├── docs/                        Báo cáo, kịch bản 10.000 user, quy trình chuẩn học phần, slide
+├── Default.aspx, Status.aspx, Compare.aspx, Guide.aspx, Help.aspx, Error.aspx
+├── Site.Master + Web.config
+└── Dockerfile + docker-compose.yml (Windows IIS container)
 ```
 
-Bảng dữ liệu: `Roles, Users, ApiKeys, Plans, Nodes, Wallets, VirtualMachines,
-Snapshots, FirewallRules, Settings, Transactions, Invoices, Coupons, UsageLogs,
-SupportTickets, AuditLogs`
-— khóa ngoại và ràng buộc CHECK đầy đủ (tài nguyên dùng không vượt tổng,
-số dư không âm, trạng thái máy/ticket theo danh sách).
+</details>
 
-## Cách chạy (Windows + Visual Studio + SQL Server)
+**18 bảng SQL Server:** `Roles`, `Users`, `ApiKeys`, `Plans`, `Nodes`, `Wallets`, `VirtualMachines`, `Snapshots`, `FirewallRules`, `Settings`, `Transactions`, `Invoices`, `Coupons`, `UsageLogs`, `SupportTickets`, `AuditLogs`, `ChatThreads`, `ChatMessages`.
 
-Chuẩn bị: Visual Studio 2022 (workload **ASP.NET and web development**,
-kèm IIS Express) và SQL Server Express hoặc LocalDB + SSMS.
+---
 
-1. **Tạo/nâng cấp database** — mở SSMS, kết nối instance SQL của máy,
-   mở file `Database/CloudCampus.sql`, bấm **Execute** chạy toàn bộ.
-   Script là **idempotent**: tạo database `CloudCampus` nếu chưa có,
-   tạo đủ **16 bảng** (`Roles, Users, ApiKeys, Plans, Nodes, Wallets,
-   VirtualMachines, Snapshots, FirewallRules, Settings, Transactions,
-   Invoices, Coupons, UsageLogs, SupportTickets, AuditLogs`), bổ sung
-   cột/index còn thiếu cho DB cũ và chèn dữ liệu mẫu còn thiếu.
-   **Chạy lại nhiều lần không lỗi và không xóa dữ liệu** — không cần
-   chạy migration tay riêng nữa. Cuối script có bảng đối chiếu 16 bảng,
-   tất cả phải hiện `OK`.
-2. **Mở project** — Visual Studio → **File → Open → Web Site…** → chọn
-   thư mục gốc của repo (thư mục chứa `Web.config` và `Default.aspx`).
-   Đây là Web Site Project: code trong `App_Code` biên dịch động,
-   không có file `.sln`/`.csproj`/`.designer.cs`, không cần NuGet restore.
-3. **Chuỗi kết nối** — mở `Web.config`, khóa `CloudCampusDb` mặc định là
-   `Server=.\SQLEXPRESS;Database=CloudCampus;Trusted_Connection=True;...`.
-   Nếu dùng LocalDB, đổi thành
-   `Server=(localdb)\MSSQLLocalDB;Database=CloudCampus;Trusted_Connection=True;...`.
-   Tài khoản Windows đăng nhập VS phải có quyền vào database (Trusted_Connection).
-4. **Chạy** — đặt `Default.aspx` làm trang bắt đầu (chuột phải →
-   *Set As Start Page* nếu cần) rồi nhấn **F5** (IIS Express, cổng ngẫu
-   nhiên dạng `http://localhost:xxxxx/`). Trang chủ hiện danh sách gói mẫu.
-5. **Đăng nhập demo** bằng tài khoản ở mục dưới; thuê thử một gói bằng
-   ví mẫu 500.000 đ, kiểm tra trang Máy của tôi, Ví, Hóa đơn.
-6. **Lỗi thường gặp**: *Cannot open database* → chưa chạy script ở bước 1
-   hoặc sai tên instance trong `Web.config`; *Login failed* → tài khoản
-   Windows chưa có quyền SQL; trang trắng/lỗi biên dịch → chụp nguyên
-   văn thông báo lỗi (file + dòng) gửi kèm khi báo lỗi.
+## ⚙️ Cơ chế nghiệp vụ & Thuật toán
 
-> Đã biên dịch và chạy kiểm chứng thực tế trên Windows 11 + .NET Framework 4.8.1
-> (`aspnet_compiler.exe` Exit code 0) + SQL Server Express (`CloudCampus.sql`
-> chạy 2 lần idempotent, 16/16 bảng `OK`) + IIS Express (HTTP 200).
+- **Transaction nguyên tử & Chống race condition:** Khóa gói / ví / node / coupon (`SqlTransaction` + `UPDLOCK`) khi thuê máy, gia hạn, hoàn tiền và Docker GPU. Thiếu tiền hoặc hết slot sẽ rollback hoàn toàn, không tiêu lượt coupon.
+- **Chống bấm đúp (Idempotency):** Form nhạy cảm mang token lưu trong `ViewState` và ràng buộc unique `Transactions.IdempotencyKey` theo người dùng — bấm đúp hay nhấn F5 không trừ/cộng tiền hai lần.
+- **Hoàn tiền chính xác theo từng kỳ:** Tính theo `PeriodStart`/`PeriodEnd` từng hóa đơn; hủy nhiều lần không hoàn trùng; gia hạn sớm khi ví thiếu tiền không làm máy đang còn hạn bị `Suspended`.
+- **Thuật toán phân công Chat hỗ trợ tối ưu (`ChatAssignmentService`):**
+  ```text
+  Score = (ActiveChats × 10) + (OpenTickets × 2) − (IsOnline ? 100 : 0)
+  ```
+  Ưu tiên **Technician** đang online có điểm tải thấp nhất; nếu hòa điểm thì chọn người được phân công lâu nhất (*Round-Robin tie-break*), fallback sang Admin nếu chưa có KTV khả dụng.
+- **Soft-Delete & Mã định danh chuẩn hóa:** Toàn bộ hệ thống chỉ cập nhật trạng thái (`IsActive` / `PlanStatus`), **không xóa cứng** dữ liệu lịch sử. Mã nghiệp vụ (`KH-`, `GOI-`, `ND-`, `KM-`, `TK-`, `VM-`, `DH-`, `GD-`) kèm checksum `mod-97` chống gõ nhầm.
+
+---
+
+## 🔐 Bảo mật & Nghiệp vụ
+
+| Hạng mục | Cơ chế bảo vệ |
+| :--- | :--- |
+| **SQL Injection** | 100% truy vấn qua `DataAccess` với `SqlParameter`, không nối chuỗi input |
+| **Mật khẩu** | PBKDF2-SHA256 (100.000 vòng) + salt ngẫu nhiên 16 byte, so sánh hằng thời gian, khóa 15 phút sau 5 lần sai |
+| **XSS** | `HtmlEncode` toàn bộ dữ liệu do người dùng nhập khi render |
+| **Phân quyền (RBAC)** | `AuthHelper.RequireRole` kiểm tra phía server trên từng trang (ẩn menu chỉ là UI) |
+| **API Key** | CSPRNG `cc_live_…` hiển thị đúng 1 lần, DB chỉ lưu hash **SHA-256** + prefix |
+| **Upload file** | Whitelist `jpg/png`, tối đa 2 MB, đổi tên ngẫu nhiên bằng `GUID` |
+| **CSV Injection** | Tiền tố `'` cho ô bắt đầu bằng `=`, `+`, `-`, `@` |
+| **Audit Log** | Ghi nhận đăng nhập, thuê/gia hạn/hủy, nạp/hoàn tiền và thao tác quản trị kèm IP |
+
+---
+
+## 🚀 Hướng dẫn cài đặt
+
+### Yêu cầu
+- Windows 10/11
+- Visual Studio 2022 (workload **ASP.NET and web development**, kèm IIS Express)
+- SQL Server / SQL Server Express / LocalDB + SSMS
+
+### Các bước chạy nhanh
+
+1. **Khởi tạo cơ sở dữ liệu**
+   - Mở SSMS, kết nối SQL Server, mở file [`Database/CloudCampus.sql`](Database/CloudCampus.sql) và bấm **Execute**.
+   - Script hoàn toàn **idempotent**: tạo database `CloudCampus`, đủ **18 bảng**, bổ sung cột/index còn thiếu và seed dữ liệu mẫu. Chạy lại nhiều lần không lỗi và không mất dữ liệu.
+
+2. **Kiểm tra chuỗi kết nối trong [`Web.config`](Web.config)**
+   ```xml
+   <!-- Mặc định trong Web.config -->
+   <add name="CloudCampusDb"
+        connectionString="Data Source=localhost;Initial Catalog=CloudCampus;Integrated Security=True;TrustServerCertificate=True"
+        providerName="System.Data.SqlClient" />
+   ```
+   > Đổi `Data Source` thành `.\SQLEXPRESS` hoặc `(localdb)\MSSQLLocalDB` nếu máy bạn dùng instance khác.
+
+3. **Mở và chạy ứng dụng**
+   - Trong Visual Studio: **File → Open → Web Site…** → chọn thư mục gốc `CloudCampus-ASPX/`.
+   - Đặt `Default.aspx` làm trang bắt đầu rồi nhấn **F5** (IIS Express).
+   - Đây là **Web Site Project** (.NET Framework 4.8.1): `App_Code` biên dịch động, không cần `.sln`/`.csproj` hay NuGet restore.
+
+4. **Docker (tùy chọn)**
+   - Dự án kèm [`Dockerfile`](Dockerfile) và [`docker-compose.yml`](docker-compose.yml) (yêu cầu Docker Desktop chuyển sang chế độ **Windows containers**).
+
+5. **Lỗi thường gặp**
+   - *Cannot open database* → chưa chạy `Database/CloudCampus.sql` hoặc sai tên instance trong `Web.config`.
+   - *Login failed* → tài khoản Windows chưa được cấp quyền truy cập database (`Integrated Security=True`).
+
+---
 
 ## Triển khai (Docker / IIS / CI)
 
@@ -115,148 +212,45 @@ Chi tiết đầy đủ: [`docs/deploy-guide.md`](docs/deploy-guide.md). Tóm t�
   Database/Docker/compose/README/.env.example) và
   `CloudCampus-submission.zip` (nộp bài: source + SQL + báo cáo/slide).
 
-## Tài khoản mẫu (chỉ dùng local/demo)
+---
 
-> Cảnh báo: các tài khoản và mật khẩu dưới đây chỉ dành cho chạy local và
-> demo trên lớp. Trước khi triển khai thật phải đổi mật khẩu hoặc xóa
-> toàn bộ dữ liệu seed mẫu.
+## 🧪 Tài khoản Demo
 
-| Vai trò | Email | Mật khẩu |
-|---|---|---|
-| Admin | admin@cloudcampus.local | Admin@123 |
-| Technician | tech@cloudcampus.local | Tech@123 |
-| Customer | user@cloudcampus.local | User@123 |
+> **Cảnh báo:** Chỉ dùng cho môi trường local và demo học phần. Hãy đổi mật khẩu bằng [`Scripts/TaoHashMatKhau.ps1`](Scripts/TaoHashMatKhau.ps1) hoặc xóa dữ liệu seed trước khi triển khai thật.
 
-Ví của Customer mẫu có sẵn 500.000 đ để thuê thử. Mã giảm giá mẫu:
-`SINHVIEN20` (giảm 20%), `GPU10` (giảm 10% gói GPU T4).
-Đổi mật khẩu: chạy `Scripts/TaoHashMatKhau.ps1` lấy hash rồi UPDATE Users.
+| Vai trò | Email | Mật khẩu | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `admin@cloudcampus.local` | `Admin@123` | Toàn quyền quản trị, giám sát, báo cáo, cài đặt |
+| **Technician** | `tech@cloudcampus.local` | `Tech@123` | Xử lý đơn hàng/hoàn tiền, Node, Ticket, Chat |
+| **Customer** | `user@cloudcampus.local` | `User@123` | Có sẵn **500.000 đ** trong ví mẫu |
 
-## Cơ chế nghiệp vụ
+**Mã giảm giá mẫu:** `SINHVIEN20` (giảm 20%) · `GPU10` (giảm 10% gói GPU T4).
 
-- **Tính giá** theo tháng (và hiển thị giá/giờ cho GPU), áp mã giảm giá
-  có hạn dùng, giới hạn lượt, giới hạn theo gói.
-- **Cấp máy**: chỉ cấp khi node còn đủ CPU/RAM/SSD/GPU; khóa gói/ví/node/
-  coupon và trừ ví + cấp máy + hóa đơn trong **một transaction** chống
-  race condition; thiếu tiền/hết node thì không tiêu lượt coupon. Coupon
-  đã nhập mà sai/hết hạn/hết lượt/không đúng gói thì báo lỗi rõ và không
-  thuê, không lặng lẽ thuê giá đầy đủ.
-- **Chống bấm đúp**: thuê/nạp/gia hạn/Docker GPU mang token idempotency
-  trong ViewState, lưu ở `Transactions.IdempotencyKey` với index unique
-  theo người dùng; bấm đúp hoặc F5 gửi lại không trừ/cộng tiền lần hai.
-  Sau mỗi lần thành công token được đổi mới cho thao tác chủ đích tiếp theo.
-- **Bật/tắt máy**: chỉ bật `Running` khi máy không `Suspended`, không
-  `Cancelled` và còn hạn; máy tạm dừng/quá hạn phải nạp tiền + gia hạn,
-  không bật trực tiếp miễn phí và không lách qua trạng thái `Stopped`.
-- **Gia hạn**: thiếu số dư chỉ tạm dừng máy **đã quá hạn**; máy còn hạn
-  đã trả giữ nguyên trạng thái khi gia hạn sớm thất bại.
-- **Hủy máy**: trả tài nguyên về node, hoàn tiền cộng theo từng kỳ hóa
-  đơn (`PeriodStart`/`PeriodEnd`) nên gia hạn sớm chồng kỳ không hoàn
-  trùng phần đã dùng; mỗi kỳ trần bằng số đã trả của kỳ đó, hủy hai lần
-  không hoàn hai lần.
-- **Ví**: nạp mô phỏng, mọi biến động ghi `Transactions`.
-- **API Key**: khách tự tạo/thu hồi key `cc_live_…`, hiển thị key gốc đúng
-  một lần, database chỉ lưu hash SHA-256 + prefix; tối đa 10 key đang
-  hoạt động mỗi tài khoản.
-- **Console**: khối console mô phỏng theo từng máy (không SSH/RDP thật),
-  kèm lệnh mẫu chỉ-đọc và nhật ký sử dụng.
-- **Xuất CSV**: Admin xuất doanh thu/giao dịch/người dùng (không xuất
-  mật khẩu/hash), có BOM UTF-8 cho Excel và chống CSV injection.
-- **Trạng thái hệ thống**: trang `Status.aspx` công khai hiện mức dùng
-  node và tổng máy đang chạy; uptime là mô phỏng, ghi rõ trên trang.
-- **Giao diện sáng/tối**: nút chuyển theme trên header, lưu lựa chọn ở
-  `localStorage` khóa `cloudcampus-theme`, không dùng CDN.
-- **Snapshot**: mỗi máy tối đa 10 ảnh chụp mô phỏng (chỉ ghi siêu dữ liệu
-  tên/dung lượng ước lượng, không sao lưu đĩa thật); tạo/xóa đều kiểm tra
-  quyền sở hữu máy ở server và ghi audit log.
-- **Marketplace một chạm**: WordPress/JupyterLab/Ollama/n8n/MySQL/Redis theo
-  danh mục whitelist trong code; cài mô phỏng lên máy đang chạy của chính
-  mình, ghi `UsageLogs` + `AuditLogs` làm lịch sử cài đặt.
-- **Giới thiệu bạn bè**: mã `CC-000123-45` suy ra từ UserId kèm số kiểm tra,
-  link đăng ký `?ref=MÃ`; đăng ký kiểm tra lại người giới thiệu tồn tại/đang
-  hoạt động rồi lưu `Users.ReferredByUserId`. Trang thống kê che email người
-  được giới thiệu; thưởng 20.000 đ/người chỉ là con số mô phỏng, chưa cộng ví.
-- **Giám sát Admin**: mức dùng CPU/RAM/SSD/GPU từng node, máy đang chạy và
-  cảnh báo node tạm ngưng/tài nguyên từ 85%/máy tạm ngưng/sắp hết hạn 7 ngày.
-- **Hướng dẫn công khai** (`Guide.aspx`): kết nối RDP cho Windows, SSH cho
-  Linux, NAS bền vững (ổ Z: / `/mnt/nas`), nạp ví/gia hạn và cảnh báo
-  hủy máy mất dữ liệu vĩnh viễn.
-- **Tường lửa theo máy** (`Customer/Firewall.aspx?vm=`): CRUD quy tắc
-  cổng/giao thức TCP-UDP/Cho phép-Chặn/IP nguồn (IPv4 hoặc CIDR, validate
-  ở server), tối đa 50 quy tắc/máy; cảnh báo rõ khi mở cổng quản trị
-  22/3389 cho `0.0.0.0/0`. Quy tắc là mô phỏng, chưa áp lên firewall thật.
-- **Docker GPU theo giờ** (`Customer/DockerGpu.aspx`): chọn image whitelist
-  PyTorch/TensorFlow/JupyterLab/Ollama, gói GPU và số giờ (1–72); trừ ví,
-  giữ tài nguyên node, tạo máy/container mô phỏng, ghi `Transactions` +
-  `UsageLogs` + `AuditLogs` trong **một transaction SQL nguyên tử** —
-  thiếu số dư hoặc hết GPU trống thì rollback, không trừ tiền.
-- **Báo cáo cá nhân** (`Customer/Reports.aspx`): lọc theo khoảng ngày
-  (tối đa 366 ngày), tổng nạp/chi/hoàn, giao dịch và máy thuê trong kỳ,
-  xuất CSV giao dịch của chính mình có chống CSV injection.
-- **Cài đặt hệ thống** (`Admin/SystemSettings.aspx`): bật/tắt banner bảo trì
-  trên `Status.aspx` (không khóa đăng nhập/thuê máy), % giảm giá kỳ
-  3/6/12 tháng áp vào hiển thị giá theo kỳ, thưởng giới thiệu áp vào con số
-  mô phỏng trang Referral. Lưu bảng `Settings`, ghi audit; đọc cài đặt
-  fail-safe nên DB cũ chưa có bảng vẫn chạy với giá trị mặc định.
+---
 
-## Bảo mật (phần trình bày với thầy)
+## 📚 Tài liệu
 
-- **SQL Injection**: mọi truy vấn qua `DataAccess` với `SqlParameter`,
-  không nối chuỗi SQL với input người dùng ở bất kỳ đâu.
-- **Mật khẩu**: PBKDF2-SHA256 100.000 vòng + salt ngẫu nhiên 16 byte,
-  so sánh hằng thời gian; khóa tài khoản 15 phút sau 5 lần đăng nhập sai.
-- **XSS**: `HtmlEncode` khi hiển thị tên/ghi chú/tiêu đề do người dùng nhập.
-- **Phân quyền**: `AuthHelper.RequireRole` kiểm tra ở server từng trang
-  (Admin/Technician/Customer), ẩn menu chỉ là giao diện.
-- **Upload ảnh hỗ trợ**: whitelist jpg/png, tối đa 2MB, đổi tên ngẫu nhiên GUID.
-- **Audit log**: đăng nhập, thuê/hủy máy, nạp tiền, thao tác admin đều ghi log kèm IP.
-- Session timeout 30 phút; thông báo lỗi đăng nhập không tiết lộ email có tồn tại hay không.
-- **API Key**: sinh bằng bộ ngẫu nhiên mật mã học, chỉ lưu SHA-256 hex,
-  key gốc không vào ViewState/audit log; thu hồi kiểm tra đúng chủ sở hữu.
-- **CSV injection**: ô bắt đầu bằng `=`, `+`, `-`, `@` được tiền tố dấu
-  nháy đơn khi xuất CSV để Excel không chạy công thức.
+- [Kịch bản quản lý & tự phản biện cho 10.000 người dùng](docs/kich-ban-quan-ly-10000-user.md)
+- [Quy trình nâng cấp chuẩn hóa theo học phần IN4309N](docs/quy-trinh-nang-cap-chuan-hoc-phan.md)
+- [Báo cáo đồ án 10 chương](docs/bao-cao-do-an.md)
+- [Slide thuyết trình](docs/slide-thuyet-trinh.html)
+- [Hướng dẫn triển khai](docs/deploy-guide.md)
 
-## Phân công
+### Lưu ý phần mô phỏng
+Cấp phát máy ảo, nạp ví, Console SSH/RDP, Snapshot, Firewall, container Docker GPU, Marketplace, thưởng giới thiệu, banner bảo trì, uptime trên `Status.aspx` và quên mật khẩu đều là **mô phỏng nghiệp vụ trong SQL Server** (không tạo VM thật hay kết nối cổng thanh toán thực tế). API Key mới quản lý vòng đời khóa, chưa có endpoint xác thực API bên ngoài. Doanh thu Admin là **doanh thu ròng** (tổng thu trừ hoàn tiền hủy/trả hàng).
 
-- **Ly Ly**: khung project, App_Code (bảo mật, ví, cấp máy), database, trang khách.
-- **Trinh (TrinhTrinh-TM)**: UI/design system, trang người dùng, review code
-  (gồm logic ví/hóa đơn), kiểm thử, tài liệu/demo.
-- **MinhTriTM**: chốt yêu cầu, demo, nộp bài.
+---
 
-## Checklist 7 ngày (26/12/2026 → nộp)
+## 👥 Phân công nhóm
 
-- [x] Ngày 1: khung project, database, đăng nhập/phân quyền, thuê máy, ví
-- [x] Ngày 2: chạy thật trên VS/IIS Express + SQL Server, sửa toàn bộ lỗi biên dịch/kết nối/SQL
-- [x] Ngày 3: hoàn thiện CRUD Admin (sửa trực tiếp trên GridView), biểu đồ doanh thu CSS trên Dashboard
-- [x] Ngày 4: trang chi tiết máy (gia hạn/hủy), đổi mật khẩu; còn quên mật khẩu mô phỏng
-- [x] Ngày 5: rà soát logic tiền nguyên tử (thuê/gia hạn/hủy/coupon/doanh thu ròng), script SQL idempotent 16 bảng, focus-visible/bảng hẹp (27/12)
-- [x] Ngày 6: báo cáo 10 chương + slide 14 trang trong `docs/` (chụp màn hình thật sau khi chạy Windows)
-- [ ] Ngày 7: đóng gói nộp, rehearsal vấn đáp
+| Thành viên | Phụ trách |
+| :--- | :--- |
+| **Ly Ly** | Khung project, `App_Code` (bảo mật, ví, cấp máy), database, trang khách hàng |
+| **Trinh (`TrinhTrinh-TM`)** | UI/design system, trang người dùng, review code (gồm logic ví/hóa đơn), kiểm thử, tài liệu/demo |
+| **MinhTriTM** | Chốt yêu cầu, quản lý repo, demo, nộp bài |
 
-## Checklist nộp bài
+---
 
-- [ ] Chạy `Database/CloudCampus.sql` trong SSMS, bảng đối chiếu đủ 16 dòng `OK`
-- [ ] Mở Web Site trong Visual Studio, F5 không lỗi biên dịch, trang chủ hiện gói mẫu
-- [ ] Đăng nhập đủ 3 vai trò demo (Admin/Technician/Customer)
-- [ ] Thuê thử 1 gói bằng ví mẫu + mã `SINHVIEN20`, thấy máy ở Máy của tôi, hóa đơn và giao dịch ví khớp
-- [ ] Gia hạn và hủy máy thử: hoàn tiền phần chưa dùng vào ví, hủy lần hai không hoàn nữa
-- [ ] Chạy lại `Database/CloudCampus.sql` lần hai trong SSMS: vẫn đủ 16 dòng `OK`, dữ liệu cũ còn nguyên
-- [ ] Test DB cũ thiếu cột `Transactions.IdempotencyKey`/`Invoices.PeriodStart`/`PeriodEnd`: chạy script không lỗi `Invalid column name` (khối bổ sung cột và khối tạo index đã tách batch bằng `GO`)
-- [ ] Test hủy máy trộn hóa đơn cũ `PeriodStart`/`PeriodEnd` NULL với hóa đơn gia hạn có kỳ: hoàn cả phần chưa dùng của hóa đơn cũ, tổng hoàn không vượt tổng đã trả
-- [ ] Test máy `Suspended`/quá hạn: bấm Bật máy bị chặn kèm thông báo, phải gia hạn mới mở lại được
-- [ ] Test gia hạn sớm khi ví thiếu tiền nhưng máy còn hạn: báo thiếu tiền, máy không bị `Suspended`
-- [ ] Test coupon sai/hết hạn: báo lỗi, không thuê và không trừ ví; bấm đúp thuê/nạp/gia hạn không trừ/cộng hai lần
-- [ ] Thuê Docker GPU theo giờ thử, hủy máy hoàn theo số đã trả
-- [ ] Kiểm tra dark mode, thu nhỏ cửa sổ (bảng Admin cuộn ngang), Tab thấy vòng focus
-- [ ] Chụp màn hình thật thay/đối chiếu ảnh Stitch trong báo cáo + slide
-- [ ] Đóng gói: source (không kèm `Uploads/` dữ liệu thật), `Database/CloudCampus.sql`, báo cáo, slide; ghi rõ phần mô phỏng khi trình bày
-
-## Giới hạn đã biết
-
-- Cấp máy và nạp tiền là **mô phỏng** (không tạo VM thật, không cổng thanh toán).
-  Console, snapshot, cài ứng dụng Marketplace, thưởng giới thiệu, quy tắc tường
-  lửa, container Docker GPU, banner bảo trì và uptime trên trang trạng thái cũng
-  là mô phỏng, không kết nối máy thật. Máy Docker GPU hết giờ không tự xóa —
-  hủy máy để trả tài nguyên về node.
-  API Key mới quản lý vòng đời key, chưa có endpoint API thật để xác thực key.
-- Quên mật khẩu là trang mô phỏng (chưa gửi email thật). Doanh thu Admin là doanh thu ròng: thuê/gia hạn/Docker GPU trừ hoàn tiền hủy máy.
-- Cần kiểm chứng chạy thật trên Windows/VS (khung dựng trên Linux).
+<p align="center">
+  <sub>Repo gốc: <a href="https://github.com/MinhTriTM/CloudCampus-ASPX">MinhTriTM/CloudCampus-ASPX</a> · Xây dựng với ASP.NET Web Forms & SQL Server</sub>
+</p>

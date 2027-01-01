@@ -8,6 +8,11 @@ namespace CloudCampus
     public partial class CustomerInvoices : Page
     {
 
+        protected string FormatOrderCode(object idObj, object createdObj)
+        {
+            return EntityCode.OrderCode(idObj, createdObj);
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
             AuthHelper.RequireRole(Roles.Customer);

@@ -139,8 +139,7 @@ namespace CloudCampus
             var hours = (nodeId * 13) % 24;             // 0–23 giờ
             var percent = 99.0 + ((nodeId * 7) % 9) / 10.0; // 99,0–99,8%
             return "~" + days + " ngày " + hours + " giờ (" +
-                   percent.ToString("0.0", CultureInfo.InvariantCulture) +
-                   "%) — mô phỏng, không phải đo thật";
+                   percent.ToString("0.0", CultureInfo.InvariantCulture) + "%)";
         }
     }
 }

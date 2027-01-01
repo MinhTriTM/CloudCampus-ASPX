@@ -4,39 +4,41 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/Content/images/logo-icon.png?v=1" />
     <title><asp:ContentPlaceHolder ID="TitleContent" runat="server">CloudCampus</asp:ContentPlaceHolder></title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
-    <link href="~/Content/site.css?v=5-ultra" rel="stylesheet" />
+    <link href="~/Content/site.css?v=37-chat" rel="stylesheet" />
     <script>
-    // Áp chế độ Sáng/Tối tức thì trước khi trình duyệt vẽ để chống nhấp nháy FOUC
+    // Áp chế độ Sáng/Tối & trạng thái thu gọn sidebar tức thì để chống nhấp nháy FOUC
     (function () {
         try {
             var t = localStorage.getItem('cloudcampus-theme');
             if (t === 'dark' || t === 'light') {
                 document.documentElement.setAttribute('data-theme', t);
             }
+            if (localStorage.getItem('cloudcampus-sidebar-collapsed') === '1') {
+                document.documentElement.setAttribute('data-sidebar', 'collapsed');
+            }
         } catch (e) { }
     })();
     </script>
 </head>
 <body>
+<canvas id="ccNetCanvas" class="vc-net-canvas" aria-hidden="true"></canvas>
+<div id="ccCursorSpot" class="vc-cursor-spot" aria-hidden="true"></div>
 <form id="form1" runat="server">
     <header class="top">
         <div class="top-left">
-            <button type="button" id="btnMobileMenu" class="mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false">
+            <button type="button" id="btnMobileMenu" class="mobile-menu-btn" title="Thu gọn thanh bên" aria-label="Thu gọn thanh bên" aria-expanded="true">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
                 </svg>
             </button>
             <a class="logo" href="/Default.aspx">
-                <span class="logo-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                    </svg>
-                </span>
-                <span>CloudCampus</span>
+                <img src="/Content/images/logo-icon.png?v=1" alt="CloudCampus" class="logo-img" />
+                <span><span class="logo-cloud">Cloud</span><span class="logo-accent">Campus</span></span>
                 <span class="logo-badge">EDU</span>
             </a>
         </div>
@@ -44,10 +46,10 @@
         <nav class="top-nav" aria-label="Điều hướng chính">
             <a href="/Default.aspx" data-group="Khám phá">Trang chủ</a>
             <a href="/Customer/Plans.aspx" data-group="Khám phá">Gói dịch vụ</a>
-            <a href="/Compare.aspx" data-group="Khám phá">So sánh</a>
-            <a href="/Status.aspx" data-group="Khám phá">Trạng thái</a>
-            <a href="/Guide.aspx" data-group="Tài liệu">Hướng dẫn</a>
-            <a href="/Help.aspx" data-group="Tài liệu">Trợ giúp</a>
+            <asp:HyperLink ID="lnkAdminHeader" runat="server" Visible="false" NavigateUrl="~/Admin/Dashboard.aspx"
+                data-group="Quản trị" CssClass="top-nav-admin">Quản trị</asp:HyperLink>
+            <asp:HyperLink ID="lnkChatHeader" runat="server" Visible="false" NavigateUrl="~/Tech/Chat.aspx"
+                data-group="Hỗ trợ" CssClass="top-nav-chat">Chat hỗ trợ</asp:HyperLink>
         </nav>
 
         <div class="userbox">
@@ -58,16 +60,19 @@
                 <span class="cmd-label">Tìm nhanh...</span>
                 <span class="cmd-kbd">Ctrl K</span>
             </button>
-            <button type="button" id="btnTheme" class="theme-toggle" onclick="ccToggleTheme()" title="Chuyển giao diện Sáng / Tối">Tối</button>
+            <asp:HyperLink ID="lnkHeaderCart" runat="server" NavigateUrl="~/Customer/Cart.aspx"
+                CssClass="header-cart-btn" ToolTip="Xem giỏ hàng" aria-label="Xem giỏ hàng">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <asp:Label ID="lblHeaderCartBadge" runat="server" Visible="false" CssClass="header-cart-badge" />
+            </asp:HyperLink>
             <a id="btnConsoleJump" class="btn btn-sm console-jump" href="/Customer/MyMachines.aspx">Vào Console</a>
-            <span id="userChip" class="user-chip">
+            <asp:HyperLink ID="lnkUserChip" runat="server" Visible="false" CssClass="user-chip" ToolTip="Mở hồ sơ &amp; cài đặt tài khoản">
                 <span id="userAvatar" class="user-avatar" aria-hidden="true">U</span>
                 <span class="user-chip-text"><asp:Label ID="lblUser" runat="server" /></span>
-            </span>
-            <asp:HyperLink ID="lnkChangePassword" runat="server" Visible="false"
-                NavigateUrl="~/Account/ChangePassword.aspx" CssClass="user-link">Đổi mật khẩu</asp:HyperLink>
-            <asp:LinkButton ID="btnLogout" runat="server" Visible="false"
-                OnClick="btnLogout_Click" CssClass="user-link">Đăng xuất</asp:LinkButton>
+            </asp:HyperLink>
             <asp:HyperLink ID="lnkLogin" runat="server" NavigateUrl="~/Account/Login.aspx"
                 CssClass="btn-login">Đăng nhập</asp:HyperLink>
             <asp:HyperLink ID="lnkRegister" runat="server" NavigateUrl="~/Account/Register.aspx"
@@ -89,6 +94,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                     Thuê gói dịch vụ
                 </a>
+                <a href="/Customer/Cart.aspx" data-role-link="1" data-group="Khách hàng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Giỏ hàng
+                </a>
                 <a href="/Customer/DockerGpu.aspx" data-role-link="1" data-group="Khách hàng">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
                     Docker GPU theo giờ
@@ -105,7 +114,7 @@
                 <p class="sb-group-title">Tài chính &amp; Hóa đơn</p>
                 <a href="/Customer/Wallet.aspx" data-role-link="1" data-group="Tài chính">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    Ví sinh viên
+                    Ví của tôi
                 </a>
                 <a href="/Customer/Invoices.aspx" data-role-link="1" data-group="Tài chính">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
@@ -136,6 +145,14 @@
                 <a href="/Customer/Support.aspx" data-role-link="1" data-group="Tài khoản">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                     Hỗ trợ kỹ thuật
+                </a>
+                <a href="/Customer/Chat.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Chat hỗ trợ
+                </a>
+                <a href="/Customer/Settings.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Cài đặt
                 </a>
             </asp:PlaceHolder>
 
@@ -185,6 +202,14 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                     Cài đặt hệ thống
                 </a>
+                <a href="/Tech/Tickets.aspx" data-role-link="1" data-group="Hệ thống">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Ticket sự cố
+                </a>
+                <a href="/Tech/Chat.aspx" data-role-link="1" data-group="Hệ thống">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Chat hỗ trợ
+                </a>
             </asp:PlaceHolder>
 
             <asp:PlaceHolder ID="phTech" runat="server" Visible="false">
@@ -196,6 +221,30 @@
                 <a href="/Tech/Tickets.aspx" data-role-link="1" data-group="Kỹ thuật">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                     Ticket sự cố
+                </a>
+                <a href="/Tech/Orders.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    Đơn hàng &amp; Hoàn tiền
+                </a>
+                <a href="/Tech/Plans.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    Tình trạng gói
+                </a>
+                <a href="/Tech/Users.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    Tình trạng người dùng
+                </a>
+                <a href="/Tech/Chat.aspx" data-role-link="1" data-group="Kỹ thuật">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    Chat hỗ trợ
+                </a>
+                <a href="/Tech/Profile.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Hồ sơ cá nhân
+                </a>
+                <a href="/Tech/Settings.aspx" data-role-link="1" data-group="Tài khoản">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Cài đặt
                 </a>
             </asp:PlaceHolder>
 
@@ -212,10 +261,14 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
                 Hướng dẫn RDP / SSH
             </a>
+            <a href="/Help.aspx" data-group="Tài liệu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Trợ giúp (FAQ)
+            </a>
 
             <div class="sb-footer-card">
-                <strong>Phím tắt nhanh</strong>
-                Nhấn <code>Ctrl + K</code> để mở thanh tìm kiếm tức thì mọi tính năng CloudCampus.
+                <strong>Ctrl + K</strong>
+                Tìm nhanh trang.
             </div>
         </aside>
 
@@ -224,16 +277,12 @@
         </main>
     </div>
 
-    <footer class="site-footer">
+    <footer class="site-footer vc-footer">
         <div class="footer-inner">
             <div class="footer-brand">
-                <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:var(--on-surface)">
-                    <span class="logo-mark" style="width:30px;height:30px;border-radius:9px">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-                        </svg>
-                    </span>
-                    CloudCampus
+                <a class="logo" href="/Default.aspx" style="display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:18px;color:#F8FAFC">
+                    <span class="footer-logo-badge"><img src="/Content/images/logo-icon.png?v=1" alt="CloudCampus" class="footer-logo-img" /></span>
+                    <span><span class="logo-cloud-light">Cloud</span><span class="logo-accent-light">Campus</span></span>
                 </a>
                 <p>Nền tảng hạ tầng Cloud GPU &amp; VPS tối ưu cho sinh viên nghiên cứu AI, đồ án tốt nghiệp và thực hành quản trị hệ thống.</p>
                 <span class="status-pill"><span class="status-dot"></span>Tất cả cụm Node hoạt động ổn định</span>
@@ -255,13 +304,14 @@
                 <h4>Tài khoản</h4>
                 <a href="/Account/Login.aspx">Đăng nhập Console</a>
                 <a href="/Account/Register.aspx">Tạo tài khoản sinh viên</a>
-                <a href="/Customer/Wallet.aspx">Ví điện tử sinh viên</a>
+                <a href="/Customer/Wallet.aspx">Ví của tôi</a>
             </div>
         </div>
         <div class="footer-bottom">
             <span>© 2026 CloudCampus — ASP.NET Web Forms (.NET Framework 4.8.1 + SQL Server)</span>
             <span class="mono">PBKDF2-SHA256 · Parameterized SQL · Atomic Billing</span>
         </div>
+        <div class="vc-watermark" aria-hidden="true">CLOUDCAMPUS</div>
     </footer>
 
     <!-- Command Palette (Ctrl+K) -->
@@ -274,12 +324,11 @@
             </div>
             <div id="cmdList" class="cmd-list"></div>
             <div class="cmd-foot">
-                <span>Dùng phím <strong>↑ ↓</strong> để chọn, <strong>Enter</strong> để mở</span>
-                <span class="mono">CloudCampus Quick Jump</span>
+                <span><strong>↑ ↓</strong> chọn · <strong>Enter</strong> mở</span>
             </div>
         </div>
     </div>
 </form>
-<script src="/Scripts/cloudcampus-ui.js?v=5-ultra" defer="defer"></script>
+<script src="/Scripts/cloudcampus-ui.js?v=18-tbl" defer="defer"></script>
 </body>
 </html>
