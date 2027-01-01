@@ -560,17 +560,6 @@ FROM Plans p WHERE p.Name = N'GPU Train AI T4'
   AND NOT EXISTS (SELECT 1 FROM Coupons WHERE Code = 'GPU10');
 GO
 
-/* ---------- Đối chiếu đủ 16 bảng ---------- */
-SELECT t.TableName,
-       CASE WHEN OBJECT_ID('dbo.' + t.TableName, 'U') IS NOT NULL
-            THEN N'OK' ELSE N'THIẾU' END AS TrangThai
-FROM (VALUES
-    ('Roles'), ('Users'), ('ApiKeys'), ('Plans'), ('Nodes'), ('Wallets'),
-    ('VirtualMachines'), ('Snapshots'), ('FirewallRules'), ('Settings'),
-    ('Transactions'), ('Invoices'), ('Coupons'), ('UsageLogs'),
-    ('SupportTickets'), ('AuditLogs')
-) AS t(TableName);
-GO
 PRINT N'CloudCampus database sẵn sàng (script idempotent, chạy lại không xóa dữ liệu).';
 
 GO
@@ -640,4 +629,16 @@ IF OBJECT_ID('dbo.ChatThreads', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM s
     CREATE INDEX IX_ChatThreads_Customer ON dbo.ChatThreads(CustomerUserId, UpdatedAt DESC);
 IF OBJECT_ID('dbo.ChatMessages', 'U') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_ChatMessages_ThreadId' AND object_id=OBJECT_ID('dbo.ChatMessages'))
     CREATE INDEX IX_ChatMessages_ThreadId ON dbo.ChatMessages(ThreadId, MessageId ASC);
+GO
+
+/* ---------- Đối chiếu đủ 18 bảng (đặt cuối script, sau ChatThreads/ChatMessages) ---------- */
+SELECT t.TableName,
+       CASE WHEN OBJECT_ID('dbo.' + t.TableName, 'U') IS NOT NULL
+            THEN N'OK' ELSE N'THIẾU' END AS TrangThai
+FROM (VALUES
+    ('Roles'), ('Users'), ('ApiKeys'), ('Plans'), ('Nodes'), ('Wallets'),
+    ('VirtualMachines'), ('Snapshots'), ('FirewallRules'), ('Settings'),
+    ('Transactions'), ('Invoices'), ('Coupons'), ('UsageLogs'),
+    ('SupportTickets'), ('AuditLogs'), ('ChatThreads'), ('ChatMessages')
+) AS t(TableName);
 GO

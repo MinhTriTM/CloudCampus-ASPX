@@ -96,6 +96,42 @@ namespace CloudCampus
                 return;
             }
 
+            // Lý do hoàn tiền bắt buộc 5–300 ký tự, ghi vào audit.
+            string reason = (txtRefundReason.Text ?? "").Trim();
+            if (reason.Length < 5 || reason.Length > 300)
+            {
+                ShowMsg("Vui lòng nhập lý do hoàn tiền từ 5 đến 300 ký tự trước khi xử lý.", false);
+                Bind();
+                return;
+            }
+
+            // Hóa đơn phải khớp đúng đơn/máy/khách; trần hoàn là tổng đã trả của máy.
+            object matchObj = DataAccess.Scalar(
+                "SELECT COUNT(*) FROM Invoices WHERE InvoiceId=@inv AND VmId=@vm AND UserId=@uid",
+                DataAccess.Param("@inv", invId),
+                DataAccess.Param("@vm", vmId),
+                DataAccess.Param("@uid", ownerId));
+            if (matchObj == null || Convert.ToInt32(matchObj) != 1)
+            {
+                ShowMsg("Hóa đơn không khớp đơn hàng/máy/khách hàng, không xử lý hoàn tiền.", false);
+                Bind();
+                return;
+            }
+            object paidObj = DataAccess.Scalar(
+                "SELECT ISNULL(SUM(Amount),0) FROM Invoices WHERE VmId=@vm AND UserId=@uid AND Status='Paid'",
+                DataAccess.Param("@vm", vmId),
+                DataAccess.Param("@uid", ownerId));
+            decimal paidTotal = paidObj == null || paidObj == DBNull.Value ? 0m : Convert.ToDecimal(paidObj);
+
+            // Kỹ thuật viên chỉ tự hoàn tối đa 500.000 đ; trên ngưỡng cần Admin duyệt cấp hai.
+            if (AuthHelper.CurrentRole != Roles.Admin && paidTotal > 500000m)
+            {
+                ShowMsg("Tổng đã trả của máy là " + paidTotal.ToString("N0") +
+                    " đ, vượt ngưỡng 500.000 đ của kỹ thuật viên. Cần Admin duyệt và xử lý.", false);
+                Bind();
+                return;
+            }
+
             // Sử dụng đúng transaction nguyên tử CancelMachine để hoàn tiền đúng phần chưa dùng và trả tài nguyên node.
             string err = ProvisioningService.CancelMachine(ownerId, vmId);
             if (err != null)
@@ -105,7 +141,8 @@ namespace CloudCampus
             else
             {
                 AuditLog.Write("TechRefund",
-                    "Actor=" + AuthHelper.CurrentUserId.Value + "; InvoiceId=" + invId + "; VmId=" + vmId + "; Owner=" + ownerId);
+                    "Actor=" + AuthHelper.CurrentUserId.Value + "; InvoiceId=" + invId + "; VmId=" + vmId +
+                    "; Owner=" + ownerId + "; PaidTotal=" + paidTotal.ToString("N0") + "; Reason=" + reason);
                 ShowMsg("Đã xử lý trả hàng & hoàn tiền phần chưa dùng cho đơn #" + invId + " (VM #" + vmId + ").", true);
             }
             Bind();
