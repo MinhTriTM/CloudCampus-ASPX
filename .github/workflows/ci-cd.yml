@@ -34,14 +34,20 @@ jobs:
         shell: pwsh
         run: |
           sqllocaldb start MSSQLLocalDB
-          Write-Host "=== Lần chạy 1: Tạo DB + 16 bảng + dữ liệu mẫu ==="
-          sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "=== Lần chạy 1: Tạo DB + 18 bảng + dữ liệu mẫu ==="
+          $out1 = sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
+          if ($LASTEXITCODE -ne 0) { $out1; exit $LASTEXITCODE }
+          $ok1 = ($out1 | Select-String -Pattern '\bOK\b').Count
+          Write-Host "Lần 1: $ok1 dòng OK"
+          if ($ok1 -ne 18) { $out1; Write-Error "Đối chiếu bảng lần 1 không đủ 18 OK (thấy $ok1)"; exit 1 }
 
           Write-Host "=== Lần chạy 2: Kiểm chứng Idempotent ==="
-          sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Write-Host "SQL Server idempotent check PASSED (16/16 bảng OK)."
+          $out2 = sqlcmd -S "(localdb)\MSSQLLocalDB" -E -i "Database\CloudCampus.sql" -b
+          if ($LASTEXITCODE -ne 0) { $out2; exit $LASTEXITCODE }
+          $ok2 = ($out2 | Select-String -Pattern '\bOK\b').Count
+          Write-Host "Lần 2: $ok2 dòng OK"
+          if ($ok2 -ne 18) { $out2; Write-Error "Đối chiếu bảng lần 2 không đủ 18 OK (thấy $ok2)"; exit 1 }
+          Write-Host "SQL Server idempotent check PASSED (18/18 bảng OK, hai lần chạy)."
 
       - name: Package Release Artifact
         shell: pwsh

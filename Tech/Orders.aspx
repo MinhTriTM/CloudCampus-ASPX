@@ -24,6 +24,13 @@
     <asp:Button ID="btnFilter" runat="server" Text="Tìm &amp; Lọc" CssClass="btn secondary" OnClick="btnFilter_Click" />
 </div>
 
+<div class="filter-bar">
+    <div class="field" style="flex:2;min-width:280px">
+        <label>Lý do hoàn tiền (bắt buộc, 5–300 ký tự; kỹ thuật viên chỉ tự hoàn tối đa 500.000 đ, trên ngưỡng cần Admin duyệt)</label>
+        <asp:TextBox ID="txtRefundReason" runat="server" MaxLength="300" placeholder="VD: Khách báo máy lỗi node, xác nhận qua ticket #..." />
+    </div>
+</div>
+
 <div class="table-wrap">
     <asp:GridView ID="gvOrders" runat="server" CssClass="data" AutoGenerateColumns="false"
         OnRowCommand="gvOrders_RowCommand" EmptyDataText="Không tìm thấy đơn hàng nào.">

@@ -24,7 +24,7 @@
 <div class="card">
 <h3><%#: Eval("Name") %>
 <span class="badge <%#: Eval("StatusClass") %>"><%#: Eval("StatusText") %></span></h3>
-<p class="muted">Vị trí: <%#: Eval("LocationText") %> · Uptime: <%#: Eval("UptimeSim") %></p>
+<p class="muted">Vị trí: <%#: Eval("LocationText") %> · Uptime (mô phỏng): <%#: Eval("UptimeSim") %></p>
 <div class="chart">
 <div class="bar-row"><span class="bar-label">CPU</span>
 <span class="bar-track"><span class="bar-fill" style='width:<%# Eval("CpuPct") %>%'></span></span>
