@@ -92,7 +92,7 @@ trang trạng thái dịch vụ công khai.
 
 ## Chương 4. Thiết kế cơ sở dữ liệu
 
-Database `CloudCampus` (script `Database/CloudCampus.sql`) gồm **14 bảng**:
+Database `CloudCampus` (script `Database/CloudCampus.sql`) gồm **18 bảng**:
 
 | Bảng | Vai trò | Quan hệ chính |
 |---|---|---|
@@ -110,6 +110,10 @@ Database `CloudCampus` (script `Database/CloudCampus.sql`) gồm **14 bảng**:
 | UsageLogs | Nhật ký sử dụng CPU/RAM theo máy | VmId → VirtualMachines |
 | SupportTickets | Ticket hỗ trợ, trạng thái, người xử lý | UserId, VmId, AssignedTo → Users |
 | AuditLogs | Nhật ký kiểm toán kèm IP | UserId → Users (nullable) |
+| FirewallRules | Quy tắc tường lửa mô phỏng theo máy | VmId → VirtualMachines |
+| Settings | Cấu hình hệ thống (khóa–giá trị) | — |
+| ChatThreads | Phiên chat hỗ trợ, người được giao, trạng thái | UserId, AssignedTo → Users |
+| ChatMessages | Tin nhắn trong phiên chat hỗ trợ | ThreadId → ChatThreads, SenderId → Users |
 
 Ràng buộc tiêu biểu: tài nguyên đã dùng không vượt tổng
 (`CpuUsed <= CpuTotal`…), số dư ví `>= 0`, danh mục gói và trạng thái
@@ -140,7 +144,7 @@ Trình duyệt
         PlanPricing.cs          Badge còn slot, giá theo kỳ
         ReferralCode.cs         Mã giới thiệu + số kiểm tra
    │  ADO.NET (SqlConnection/SqlCommand tham số hóa)
-SQL Server — database CloudCampus (14 bảng)
+SQL Server — database CloudCampus (18 bảng)
 ```
 
 Nguyên tắc: trang `.aspx` chỉ lo giao diện/sự kiện; nghiệp vụ tiền và cấp
